@@ -157,20 +157,32 @@ ecology. Appendix §A.9.
 | `k_high` | **Band 3.2** | at/above ⇒ high-K (center or colony); below ⇒ a mineral-rich world is an outpost |
 | `mineral_high` | 2.0 | at/above ⇒ a low-K world is an outpost |
 | `hub_high` | Band 0.8 | at/above ⇒ a high-K world is a production center |
-| `centrality_scale` | 150.0 ly | decay scale of centrality to holdings |
+| `centrality_scale` | **150.0 ly** | decay scale of centrality with distance to the nearest center; **measured** — no value in 25–400 ly beats it on the tree composite by more than 2 SE (T-07, appendix §D.67.1) |
 | `mineral_pressure_gain` | 1.0 | gain on the live mineral-pressure term |
 | `holdings_price_gain` | 1.0 | gain on the empire's color prices (§3.9); measured, placeholder against other objectives |
 
 **`k_high = 3.2` is confirmed and is a knife-edge, not a slope** — ±25% collapses
 coverage in *both* directions. **R-AC17 resolved**; appendix §A.7, §A.2.
 
-**3.4 `RATIFIED` — centrality is evaluated by `transcendental::exp_fast`,
-four multiplies, relative error 7.5e-5** (T-130, author's four-multiply
-budget). It supersedes T-102's `math::exp_decay` (degree 7, 5.4e-7, eight
-multiplies), which is deleted: under the budget a single degree-4 fit over the
-measured `[−2, 0]` reaches 5.0e-4, and the range-reduced `2^f` form reaches
-7.5e-5. Built from IEEE-exact operations, so bit-identical native and wasm32.
-Appendix §D.8.
+**3.3a `RATIFIED` — centrality is measured from the nearest center** (T-07,
+the author's ruling of 2026-11-28). `hub_value = K · exp(−d / centrality_scale)`
+with `d` the distance in ly to the deciding empire's nearest colony, so a world
+beside a new frontier center reads as central. It replaces the distance to the
+unweighted centroid of the empire's colonies, which lies between the lobes of a
+spread empire. The engine keeps the field per planet as a running maximum,
+raised at each founding and rebuilt when a center is lost, so `rank` reads it
+rather than computing it. A sum over centers was measured and rejected: it
+trades about 6% of development for 6% of colony-years, and its composite is
+2.8 SE below the centroid's (appendix §D.67.2). Nearest center measures inside
+1 SE of the centroid (§D.67.3).
+
+**3.4 `RATIFIED` — centrality is evaluated by `transcendental::exp` once per
+planet at each founding, not in `rank`** (T-07). The field moves ~3,400 times a
+run on the standard bed and `rank` runs 45.4 M times, so the accurate `exp` off
+the hot path replaces T-130's four-multiply `exp_fast` in `rank` (relative
+error 7.5e-5), which itself replaced T-102's degree-7 fit. Both are IEEE-exact
+constructions, so bit-identical native and wasm32. Appendix §D.8 records the
+fits this supersedes.
 
 **3.5 `RATIFIED` — the mineral term reads Bands, memoized on the field's own
 bits.** `rank` scores ore as `Σ_c color_price_c · Band(m_c)`; `PlanetView` carries

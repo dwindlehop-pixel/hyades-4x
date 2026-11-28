@@ -74,7 +74,8 @@ pub struct RankWeights {
     pub mineral_high: f64,
     /// hub_value at/above which a high-K world is a production center.
     pub hub_high: Band,
-    /// ly scale over which centrality-to-holdings decays (hub value falloff).
+    /// ly scale over which centrality decays with distance to the nearest
+    /// center (hub value falloff).
     pub centrality_scale: f64,
     /// How strongly live mineral *scarcity* (the empire running short for its
     /// builds) inflates a world's mineral_value — i.e. how much the ranking
@@ -870,6 +871,13 @@ pub struct PlanetView {
     pub mineral_bands: [f64; 3],
     pub owner: Option<PlayerId>,
     pub pop_level: BandTier,
+    /// **The deciding empire's centrality at this world** (T-07, the author's
+    /// ruling of 2026-11-28): `exp(−d / centrality_scale)` with `d` the
+    /// distance in ly to the empire's **nearest** center. It replaces the
+    /// distance to the centroid of the empire's holdings, so a world beside a
+    /// new frontier center reads as central. Player-relative, so the view is
+    /// built for one seat (`Simulation::view_for`).
+    pub centrality: f64,
 }
 
 impl PlanetView {
@@ -932,8 +940,6 @@ pub struct RankContext {
     /// (higher = a larger gap in its holdings = more valued) —
     /// `Simulation::color_prices`, holdings-based pricing (T-147).
     pub color_price: [f64; 3],
-    /// Centroid of the empire's current holdings (for centrality / hub value).
-    pub holdings_centroid: Vec3,
     /// Live mineral pressure `∈ [0, 1]`: 0 when the deciding center can comfortably
     /// fund its builds, →1 when it is starved. Raises the value of mining targets
     /// so the ranking reflects the *current* need for minerals (optimal growth).
@@ -1305,14 +1311,11 @@ impl Autopilot for BaselineAutopilot {
         let base_mineral = view.mineral_bands.iter().zip(ctx.color_price.iter()).map(|(b, w)| w * b).sum::<f64>();
         let mineral_value = base_mineral * (1.0 + w.mineral_pressure_gain * ctx.mineral_pressure);
 
-        // hub_value: high-K worlds near the empire's center of mass are hubs.
-        let dist = view.position.distance(ctx.holdings_centroid);
-        // **Four multiplies** (T-130): `exp_fast`, relative error 7.5e-5. This
-        // is 45.4 M calls a run and the result is a classification *weight*.
-        // It replaced T-102's degree-7 `math::exp_decay` (5.4e-7, eight
-        // multiplies in Estrin form) on the author's four-multiply budget; a
-        // single degree-4 fit over the measured `[−2, 0]` reaches only 5.0e-4.
-        let centrality = crate::transcendental::exp_fast(-dist / w.centrality_scale);
+        // hub_value: high-K worlds near one of the empire's centers are hubs.
+        // The field is maintained by the engine as centers are founded (T-07),
+        // so it is read here, not computed: `rank` runs 45.4 M times a run and
+        // the field moves ~3,400 times.
+        let centrality = view.centrality;
         // `Band` has no `Mul` since the units fix, and rightly: scaling a
         // position on a log ladder is not scaling a quantity. This is not a
         // quantity — it is a **classification score**, a `k_potential` reading
@@ -2468,6 +2471,8 @@ mod tests {
             ],
             owner: None,
             pop_level: BandTier::Empty,
+            // One center, at the origin.
+            centrality: crate::transcendental::exp(-pos.norm() / Doctrine::default().rank.centrality_scale),
         }
     }
 
@@ -2475,7 +2480,7 @@ mod tests {
     fn rich_low_hab_world_is_a_mining_outpost() {
         let ap = BaselineAutopilot::default();
         let doctrine = Doctrine::default();
-        let ctx = RankContext { color_price: [1.0, 1.0, 1.0], holdings_centroid: Vec3::ZERO, mineral_pressure: 0.0 };
+        let ctx = RankContext { color_price: [1.0, 1.0, 1.0], mineral_pressure: 0.0 };
         let v = view(
             1,
             Vec3::new(10.0, 0.0, 0.0),
@@ -2494,7 +2499,7 @@ mod tests {
     fn habitable_central_world_is_a_production_center() {
         let ap = BaselineAutopilot::default();
         let doctrine = Doctrine::default();
-        let ctx = RankContext { color_price: [1.0, 1.0, 1.0], holdings_centroid: Vec3::ZERO, mineral_pressure: 0.0 };
+        let ctx = RankContext { color_price: [1.0, 1.0, 1.0], mineral_pressure: 0.0 };
         let v = view(2, Vec3::new(5.0, 0.0, 0.0), 3.5, 3.5, MineralField::default());
         assert_eq!(ap.rank(&doctrine, &v, &ctx).class, PlanetClass::ProductionCenter);
     }
@@ -2503,7 +2508,7 @@ mod tests {
     fn distant_habitable_world_is_a_colony() {
         let ap = BaselineAutopilot::default();
         let doctrine = Doctrine::default();
-        let ctx = RankContext { color_price: [1.0, 1.0, 1.0], holdings_centroid: Vec3::ZERO, mineral_pressure: 0.0 };
+        let ctx = RankContext { color_price: [1.0, 1.0, 1.0], mineral_pressure: 0.0 };
         // far from holdings ⇒ low hub value ⇒ colony, not center
         let v = view(3, Vec3::new(900.0, 0.0, 0.0), 3.5, 3.5, MineralField::default());
         assert_eq!(ap.rank(&doctrine, &v, &ctx).class, PlanetClass::Colony);
@@ -2685,7 +2690,7 @@ mod tests {
         let ap = BaselineAutopilot::default();
         let doctrine = Doctrine::default();
         let ctx = prod_ctx(BandTier::III, 3.0, 2.0);
-        let rctx = RankContext { color_price: [1.0, 1.0, 1.0], holdings_centroid: Vec3::ZERO, mineral_pressure: 0.0 };
+        let rctx = RankContext { color_price: [1.0, 1.0, 1.0], mineral_pressure: 0.0 };
         let v = view(5, Vec3::new(10.0, 0.0, 0.0), 3.5, 3.5, MineralField::default());
         let ranked = ap.rank(&doctrine, &v, &rctx);
         let cands = vec![Candidate {
@@ -2714,7 +2719,7 @@ mod tests {
     fn a_colonizer_prefers_held_ground_to_a_better_unheld_world() {
         let ap = BaselineAutopilot::default();
         let doctrine = Doctrine::default();
-        let rctx = RankContext { color_price: [1.0, 1.0, 1.0], holdings_centroid: Vec3::ZERO, mineral_pressure: 0.0 };
+        let rctx = RankContext { color_price: [1.0, 1.0, 1.0], mineral_pressure: 0.0 };
         let cand = |id: u32, hab: f64, held: bool| {
             let v = view(id, Vec3::new(10.0, 0.0, 0.0), hab, hab, MineralField::default());
             let ranked = ap.rank(&doctrine, &v, &rctx);
@@ -3088,7 +3093,7 @@ mod tests {
 
     /// One `Candidate` a mature center would happily colonize.
     fn one_colony_candidate(ap: &BaselineAutopilot, doctrine: &Doctrine) -> Vec<Candidate> {
-        let rctx = RankContext { color_price: [1.0, 1.0, 1.0], holdings_centroid: Vec3::ZERO, mineral_pressure: 0.0 };
+        let rctx = RankContext { color_price: [1.0, 1.0, 1.0], mineral_pressure: 0.0 };
         let v = view(5, Vec3::new(10.0, 0.0, 0.0), 3.5, 3.5, MineralField::default());
         let ranked = ap.rank(doctrine, &v, &rctx);
         vec![Candidate {

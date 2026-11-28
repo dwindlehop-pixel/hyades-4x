@@ -3671,11 +3671,17 @@ pub struct Simulation {
     /// and a store and carries no borrow flag.
     mineral_band_cache: Vec<core::cell::Cell<([f64; 3], [f64; 3])>>,
     player_entity: Vec<Entity>,
-    /// Memoized holdings centroid per seat; `None` means "recompute".
-    /// Invalidated only by [`Simulation::claim_planet`] — see
-    /// [`Simulation::holdings_centroid`] for why this is a memo and not a
-    /// running sum.
-    centroid_cache: Vec<Option<Vec3>>,
+    /// **Each seat's centrality field, per planet** (T-07): `exp(−d / s)` with
+    /// `d` the distance to the seat's **nearest** center, indexed by
+    /// `PlanetId`. Raised by one center's term in [`Simulation::claim_planet`],
+    /// rebuilt by
+    /// [`Simulation::ensure_hub_field`] when a seat loses a center or its
+    /// `centrality_scale` moves — see `hub_field_scale`.
+    hub_field: Vec<Vec<f64>>,
+    /// The `centrality_scale` each seat's `hub_field` was built at; `NaN`
+    /// means stale. `NaN` compares unequal to every scale, so one test covers
+    /// both a loss of a center and a Doctrine write.
+    hub_field_scale: Vec<f64>,
     /// **The planets each seat owns, in entity order** — an index over
     /// `world.owner`, written with it in [`Simulation::claim_planet`] and at
     /// construction, so a freight decision walks an empire's own centers
@@ -4107,7 +4113,8 @@ impl Simulation {
                 .collect(),
             planet_entity,
             player_entity,
-            centroid_cache: vec![None; n],
+            hub_field: vec![Vec::new(); n],
+            hub_field_scale: vec![f64::NAN; n],
             owned_planets: vec![Vec::new(); n],
             autopilots,
             queue: BinaryHeap::new(),
@@ -4345,14 +4352,13 @@ impl Simulation {
     /// same seat would settle (a colony mines itself, `sys_production_tick`).
     fn known_rocks(&mut self, p: usize, home: Entity) -> Vec<Entity> {
         let pe = self.player_entity[p];
-        let holdings_centroid = self.holdings_centroid(p);
+        self.ensure_hub_field(p);
         let (Some(knowledge), Some(doctrine)) = (self.world.knowledge.get(pe), self.world.doctrine.get(pe)) else {
             return Vec::new();
         };
         let from = *self.world.position.get(home).unwrap();
         let ctx = RankContext {
             color_price: self.color_prices(p, &doctrine.rank),
-            holdings_centroid,
             mineral_pressure: self.mineral_pressure_of(home),
         };
         let mut rocks: Vec<(f64, Entity)> = knowledge
@@ -4361,7 +4367,7 @@ impl Simulation {
             .filter_map(|&pid| {
                 let w = *self.planet_entity.get(pid.0 as usize)?;
                 if self.world.owner.contains(w)
-                    || self.autopilots[p].rank(doctrine, &self.view_of(w), &ctx).class != PlanetClass::MiningOutpost
+                    || self.autopilots[p].rank(doctrine, &self.view_for(w, p), &ctx).class != PlanetClass::MiningOutpost
                 {
                     return None;
                 }
@@ -6992,11 +6998,8 @@ impl Simulation {
         // upgrade, 0 when it can comfortably afford it. Drives the ranking toward
         // mining when the empire is short.
         let mineral_pressure = self.mineral_pressure_of(center);
-        let rctx = RankContext {
-            color_price: self.color_prices(p, &doctrine.rank),
-            holdings_centroid: self.holdings_centroid(p),
-            mineral_pressure,
-        };
+        self.ensure_hub_field(p);
+        let rctx = RankContext { color_price: self.color_prices(p, &doctrine.rank), mineral_pressure };
         // **Reduce, do not materialize (R-O70).** Both consumers —
         // `production_choice` and `assign_role` — read exactly four things off
         // this list: the per-class argmax by `score_then_id` for
@@ -7089,7 +7092,7 @@ impl Simulation {
                 // always, so this never reads an element it has not visited.
                 live[keep] = pid;
                 keep += 1;
-                let view = self.view_of(e);
+                let view = self.view_for(e, p);
                 let ranked = self.autopilots[p].rank(&doctrine, &view, &rctx);
                 let slot = match ranked.class {
                     PlanetClass::ProductionCenter => 0,
@@ -9659,57 +9662,55 @@ impl Simulation {
             mineral_bands: self.mineral_bands(e),
             owner: self.world.owner.get(e).copied(),
             pop_level: self.bands.level(*self.world.population.get(e).unwrap()),
+            // Player-relative: `view_for` fills it from the seat's field.
+            centrality: 0.0,
         }
     }
 
-    /// Centroid of player `p`'s holdings — **memoized, because it only moves
-    /// when a colony is founded** (R-O70).
+    /// **Seat `p`'s centrality field, current** (T-07). Rebuilds it when it is
+    /// stale — a center lost, or `centrality_scale` written — and is otherwise
+    /// a comparison. Call before building views for `p`.
     ///
-    /// The computation is a full walk of `planet_entity`, and it ran once per
-    /// production decision: profiled at **1.14 billion iterations** on seed 1
-    /// at the shipped horizon, the largest single scan in the engine. Holdings
-    /// change roughly 3,400 times in that run, so all but ~0.003% of that work
-    /// was recomputing an answer nothing had invalidated.
-    ///
-    /// **The cache stores the recomputed value rather than a running sum**, and
-    /// that is deliberate. An incremental sum would accumulate in *claim* order
-    /// while this walks in *planet-id* order, and floating-point addition is
-    /// not associative — the centroid would differ in the last bits, every
-    /// score with it, and the run would diverge. Recomputing on the same path
-    /// keeps the result bit-identical; only the number of recomputations
-    /// changes.
-    fn holdings_centroid(&mut self, p: usize) -> Vec3 {
-        if let Some(c) = self.centroid_cache[p] {
-            // A stale cache is a silent, seed-dependent divergence, so debug
-            // builds pay for the full recompute and compare. Free in release.
-            debug_assert_eq!(
-                c,
-                self.compute_holdings_centroid(p),
-                "stale holdings centroid for player {p}: planet ownership was written outside `claim_planet`"
-            );
-            return c;
+    /// The field is a running maximum, and a maximum does not depend on the
+    /// order its terms arrive in, so a rebuild reproduces the running field
+    /// bit for bit. Only a lost center needs the rebuild: a maximum cannot be
+    /// taken back.
+    fn ensure_hub_field(&mut self, p: usize) {
+        let scale = self.world.doctrine.get(self.player_entity[p]).unwrap().rank.centrality_scale;
+        if self.hub_field_scale[p] == scale {
+            return;
         }
-        let c = self.compute_holdings_centroid(p);
-        self.centroid_cache[p] = Some(c);
-        c
+        self.hub_field[p] = vec![0.0; self.planet_entity.len()];
+        self.hub_field_scale[p] = scale;
+        for i in 0..self.owned_planets[p].len() {
+            let c = self.owned_planets[p][i];
+            self.add_center_to_hub_field(p, c);
+        }
     }
 
-    fn compute_holdings_centroid(&self, p: usize) -> Vec3 {
-        let me = PlayerId(p as u32);
-        let mut sum = Vec3::ZERO;
-        let mut n = 0.0;
-        for &e in &self.planet_entity {
-            if self.world.owner.get(e).copied() == Some(me) {
-                sum = sum.add(*self.world.position.get(e).unwrap());
-                n += 1.0;
+    /// Raises every planet's field for seat `p` to one center's term,
+    /// `exp(−d / s)`, where that term is larger: the nearest center sets the
+    /// field. One pass over the planets per founding (~3,400 a run on the
+    /// standard bed), so the accurate `exp`, not the hot-path fit.
+    fn add_center_to_hub_field(&mut self, p: usize, center: Entity) {
+        let at = *self.world.position.get(center).unwrap();
+        let scale = self.hub_field_scale[p];
+        for (i, &e) in self.planet_entity.iter().enumerate() {
+            let d = self.world.position.get(e).unwrap().distance(at);
+            let term = crate::transcendental::exp(-d / scale);
+            if term > self.hub_field[p][i] {
+                self.hub_field[p][i] = term;
             }
         }
-        if n > 0.0 {
-            sum.scale(1.0 / n)
-        } else {
-            let home = self.world.player_info.get(self.player_entity[p]).unwrap().home;
-            *self.world.position.get(home).unwrap()
-        }
+    }
+
+    /// The view of planet `e` **as seat `p` ranks it** — the shared fields
+    /// plus `p`'s centrality there. Call [`Self::ensure_hub_field`] for `p`
+    /// first.
+    fn view_for(&self, e: Entity, p: usize) -> PlanetView {
+        let mut v = self.view_of(e);
+        v.centrality = self.hub_field[p][v.id.0 as usize];
+        v
     }
 
     /// Whether `e` is a planet some empire owns — a place with a yard.
@@ -9751,14 +9752,14 @@ impl Simulation {
 
     /// **The only sanctioned way to give a planet an owner.**
     ///
-    /// Ownership is what moves [`Self::holdings_centroid`], so the cache is
-    /// invalidated here and nowhere else. Writing `world.owner` directly for a
-    /// *planet* leaves every subsequent rank reading a stale center of mass —
-    /// silently, and only on some seeds. The `debug_assert` in
-    /// `holdings_centroid`'s caller-facing test build catches exactly that.
+    /// Ownership is what moves `owned_planets` and the centrality field
+    /// ([`Self::ensure_hub_field`]), so both are written here and nowhere else.
+    /// Writing `world.owner` directly for a *planet* leaves every subsequent
+    /// rank reading a stale field — silently, and only on some seeds.
     fn claim_planet(&mut self, planet: Entity, owner: PlayerId) {
         self.claims += 1;
-        if let Some(prev) = self.world.owner.get(planet).copied() {
+        let prev = self.world.owner.get(planet).copied();
+        if let Some(prev) = prev {
             self.owned_planets[prev.0 as usize].retain(|&e| e != planet);
         }
         self.world.owner.insert(planet, owner);
@@ -9771,7 +9772,13 @@ impl Simulation {
         let there = self.holdings.elsewhere.remove(&(owner.0, planet.0)).unwrap_or_default();
         let h = self.holdings.owned.entry_or_insert_with(planet, Minerals::default);
         h.add_all(&there);
-        self.centroid_cache[owner.0 as usize] = None;
+        if let Some(prev) = prev {
+            self.hub_field_scale[prev.0 as usize] = f64::NAN;
+        }
+        let o = owner.0 as usize;
+        if !self.hub_field_scale[o].is_nan() && prev != Some(owner) {
+            self.add_center_to_hub_field(o, planet);
+        }
     }
 
     /// **What a center will pay for one kilotonne of each color, in `$`/kt**
@@ -9902,12 +9909,9 @@ impl Simulation {
         // `mineral_pressure` is taken at its most: a world counted here is one
         // some state of the bank can make rank, so a decision waiting on scans
         // is never left waiting on one that could have changed it.
-        let rctx = RankContext {
-            color_price: [Self::color_price_ceiling(&doctrine.rank); 3],
-            holdings_centroid: self.holdings_centroid(p),
-            mineral_pressure: 1.0,
-        };
-        let view = self.view_of(e);
+        let rctx = RankContext { color_price: [Self::color_price_ceiling(&doctrine.rank); 3], mineral_pressure: 1.0 };
+        self.ensure_hub_field(p);
+        let view = self.view_for(e, p);
         match self.autopilots[p].rank(&doctrine, &view, &rctx).class {
             PlanetClass::ProductionCenter | PlanetClass::Colony => self.scanned_colony_class[p] += 1,
             PlanetClass::MiningOutpost => self.scanned_mining_class[p] += 1,
@@ -13100,6 +13104,51 @@ mod tests {
         assert_eq!(sim.world.doctrine.get(sim.player_entity[0]).unwrap().growth_rate, before);
     }
 
+    /// **T-07: the centrality field is read from the seat's nearest center**,
+    /// kept as a running maximum in `claim_planet` (the author's ruling of
+    /// 2026-11-28). Checks that a rebuild reproduces the running field bit for
+    /// bit, that a center reads exactly `exp(0) = 1`, that a founding raises
+    /// the field to the new center's term exactly where that center is the
+    /// nearer, and that losing a center rebuilds the field without it.
+    #[test]
+    fn the_centrality_field_follows_the_nearest_center() {
+        let mut sim = Simulation::with_baseline(test_galaxy(3, 1), test_cfg(1));
+        let p = 0;
+        sim.ensure_hub_field(p);
+        // Found three colonies the way the engine does, with the field live.
+        let unowned: Vec<Entity> =
+            sim.planet_entity.iter().copied().filter(|&e| !sim.world.owner.contains(e)).take(3).collect();
+        for e in unowned {
+            sim.claim_planet(e, PlayerId(p as u32));
+        }
+        assert_eq!(sim.owned_planets[p].len(), 4, "the homeworld and three colonies");
+        let running = sim.hub_field[p].clone();
+        sim.hub_field_scale[p] = f64::NAN;
+        sim.ensure_hub_field(p);
+        assert_eq!(running, sim.hub_field[p], "a maximum does not depend on claim order");
+        for &c in &sim.owned_planets[p] {
+            let pid = sim.world.planet_id.get(c).unwrap().0 as usize;
+            assert_eq!(sim.hub_field[p][pid], 1.0, "a center is its own nearest center");
+        }
+        let free =
+            sim.planet_entity.iter().copied().find(|&e| !sim.world.owner.contains(e)).expect("an unowned planet");
+        let before = sim.hub_field[p].clone();
+        sim.claim_planet(free, PlayerId(p as u32));
+        let at = *sim.world.position.get(free).unwrap();
+        let s = sim.hub_field_scale[p];
+        for (i, &e) in sim.planet_entity.iter().enumerate() {
+            let d = sim.world.position.get(e).unwrap().distance(at);
+            let want = before[i].max(crate::transcendental::exp(-d / s));
+            assert_eq!(sim.hub_field[p][i], want, "planet {i}");
+        }
+        // A maximum cannot be taken back, so a lost center marks the field
+        // stale and the next read rebuilds it without that center.
+        sim.claim_planet(free, PlayerId(1));
+        assert!(sim.hub_field_scale[p].is_nan(), "a lost center marks the field stale");
+        sim.ensure_hub_field(p);
+        assert_eq!(before, sim.hub_field[p], "the rebuilt field is the field before the founding");
+    }
+
     #[test]
     fn a_step_returns_its_staffed_share_and_deepening_the_unstaffed_loses_stock() {
         // T-108. With the next Band's people the whole step is worked. At
@@ -13719,6 +13768,7 @@ mod tests {
                 mineral_bands: [1.0; 3],
                 owner: None,
                 pop_level: BandTier::I,
+                centrality: 1.0,
             },
             ranked: Ranked { id: PlanetId(id), score, class },
             settlers_by_hull: [Kilotons::ZERO; 2],
