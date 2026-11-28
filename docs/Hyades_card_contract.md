@@ -28,7 +28,7 @@ This is not only ergonomic; it is the precondition for §6–§7 (deterministic 
 Three consequences, stated so they are not re-argued:
 
 - **One target per card, never two.** A card cannot take a recipient *and* a subject as two referents; the only multi-referent kinds are the two *sets*, and a set is one target. This is what R-P15 (politics §5.5) asked, and it now has an answer to work from.
-- **The list replaces the Rev 2 examples.** `self/global` and `none` are both **null**; "one held hex" and "one frontier hex" are **hex**; "all future production (self)" is **null**, since its referent is the card's own player. **The old *finite menu* target (a bias vector ∈ {high-K, a hue, a heading, open space, mines}) is not a separate kind**: the author's ruling is that hex, empire and mineral tier cover it.
+- **The list replaces the Rev 2 examples.** `self/global` and `none` are both **null**; "one held hex" and "one frontier hex" are **hex** — held and frontier are concepts of whole-game strategy, not conditions on a card's legality (the author's ruling), so any hex is a legal hex target; "all future production (self)" is **null**, since its referent is the card's own player. **The old *finite menu* target (a bias vector ∈ {high-K, a hue, a heading, open space, mines}) is not a separate kind**: the author's ruling is that hex, empire and mineral tier cover it.
 - **A hex target is a third exception to "the simulation reads no hex"** (`AGENTS.md` §4, beside homeworld placement and `GalaxyConfig::kept_hexes`). The order carries a hex; the engine resolves it to the worlds and space inside it at the order's barrier, through `apply_orders`, the one inbound channel (design law #15).
 
 **The author's clarifications** (`RATIFIED`):
