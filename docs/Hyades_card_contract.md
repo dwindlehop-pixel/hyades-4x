@@ -17,10 +17,10 @@ This is not only ergonomic; it is the precondition for §6–§7 (deterministic 
 | # | `target_rule` kind | The referent |
 |---|---|---|
 | 1 | **hex** | one command-view hex |
-| 2 | **set of hexes** | several hexes, optionally constrained by **adjacent sides**, by **count**, or by both |
+| 2 | **set of hexes** | a contiguous area of effect, optionally constrained by **adjacent sides** (its shape), by **count**, or by both |
 | 3 | **empire** | one empire |
 | 4 | **set of empires** | several empires |
-| 5 | **hull class** | one class of hull |
+| 5 | **hull class** | one of the ten hull types (`sim::HullType`): size {Limited, Medium, General} × family {Systems, Contact, Offensive}, with Contact Vehicle and Contact Unit distinct |
 | 6 | **ship role** | one role of ships |
 | 7 | **mineral tier** | basic, super or apex |
 | 8 | **null** | no referent — the card acts on its player or globally |
@@ -28,14 +28,14 @@ This is not only ergonomic; it is the precondition for §6–§7 (deterministic 
 Three consequences, stated so they are not re-argued:
 
 - **One target per card, never two.** A card cannot take a recipient *and* a subject as two referents; the only multi-referent kinds are the two *sets*, and a set is one target. This is what R-P15 (politics §5.5) asked, and it now has an answer to work from.
-- **The list replaces the Rev 2 examples.** `self/global` and `none` are both **null**; "one held hex" and "one frontier hex" are **hex**, with held or frontier a card's legality rule over the hex rather than a separate kind; "all future production (self)" is **null**, since its referent is the card's own player. **Whether the old *finite menu* target (a bias vector ∈ {high-K, a hue, a heading, open space, mines}) survives is not on the ratified list** — see the reading below.
+- **The list replaces the Rev 2 examples.** `self/global` and `none` are both **null**; "one held hex" and "one frontier hex" are **hex** — held and frontier are concepts of whole-game strategy, not conditions on a card's legality (the author's ruling), so any hex is a legal hex target; "all future production (self)" is **null**, since its referent is the card's own player. **The old *finite menu* target (a bias vector ∈ {high-K, a hue, a heading, open space, mines}) is not a separate kind**: the author's ruling is that hex, empire and mineral tier cover it.
 - **A hex target is a third exception to "the simulation reads no hex"** (`AGENTS.md` §4, beside homeworld placement and `GalaxyConfig::kept_hexes`). The order carries a hex; the engine resolves it to the worlds and space inside it at the order's barrier, through `apply_orders`, the one inbound channel (design law #15).
 
-**Readings this record takes, pending the author's confirmation** (`OPEN` until confirmed):
+**The author's clarifications** (`RATIFIED`):
 
-- **"Adjacent sides" constrains the set's shape**: the hexes must form a connected set, each sharing a side with another in it. **Count** is a number the *card* fixes, never one the player chooses — a player-chosen count is the free-numeric input §1 forbids.
-- **A hull class is a `HullType`** (`sim::HullType`), and **a ship role is a `Role`** (`sim::Role`).
-- **The finite-menu target is retired**: a card that biased expansion toward one of several options is a separate card per option, or targets a hex, set of hexes or mineral tier.
+- **A set of hexes is a contiguous area of effect.** "Adjacent sides" constrains its *shape*; whose hexes they are does not enter — the player's own occupancy is not a factor. Shapes named so far: a **line** of three to five hexes, and a **circle** of three hexes (a tri-hex), or of seven (a hex and its ring) in the late game. Shape and size are the card's; the player places it.
+- **The card fixes the count**, never the player — a player-chosen count is the free-numeric input §1 forbids.
+- **A hull class is one hull type, and the canonical referent is `sim::HullType`.** Size × family (Limited/Medium/General × Systems/Contact/Offensive), with **Contact Vehicle and Contact Unit distinct**, so the list is the ten types of `Hyades_vehicle_roles.md` §3: LSV, MSV, GSV; LCV, LCU, GCV, GCU; LOU, ROU, GOU. There is no Medium Contact hull, and the Medium Offensive hull is the Rapid (ROU). A target names one type, never a family or a size. **A ship role is a `Role`** (`sim::Role`).
 
 What is built: `cards::Target` implements **null** (`Target::None`) and **empire** (`Target::Player`). The other six kinds have no engine representation yet, and the wire widths for all eight are **R-NET4**'s to set (netcode §4.2).
 
