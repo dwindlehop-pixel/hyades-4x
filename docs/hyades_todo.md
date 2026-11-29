@@ -101,7 +101,7 @@ issue covering a staged plan whose stages are tracked inside it.
 | T-04 | [#63](https://github.com/dwindlehop-pixel/hyades-4x/issues/63) | Magazine mass on ordnance families — R-O60 / R-XM6 |
 | T-05 | [#64](https://github.com/dwindlehop-pixel/hyades-4x/issues/64) | ~~`min_time_search` as a reachability-cone query — R-O31~~ — closed |
 | T-06 | [#65](https://github.com/dwindlehop-pixel/hyades-4x/issues/65) | ~~Split three long functions~~ — closed |
-| T-07 | [#66](https://github.com/dwindlehop-pixel/hyades-4x/issues/66) | Recalibrate `centrality_scale` |
+| T-07 | [#66](https://github.com/dwindlehop-pixel/hyades-4x/issues/66) | ~~Recalibrate `centrality_scale`~~ — closed; centrality reads the nearest center, 150 ly measured |
 | T-43 | [#67](https://github.com/dwindlehop-pixel/hyades-4x/issues/67) | The cost ladder can no longer be swept one leg at a time |
 
 ### Band B — Decided, needs a design pass

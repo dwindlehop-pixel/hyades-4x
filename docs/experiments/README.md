@@ -133,6 +133,10 @@ an identifier to its file.
 
 - **§D.66** (with subsections §D.66.1–§D.66.3) — The development test: a tolerance sweep, a forecast sweep, and a census (T-108, R-IND22)
 
+### [`D-mechanisms/ranking.md`](D-mechanisms/ranking.md)
+
+- **§D.67** (with subsections §D.67.1–§D.67.3) — Where centrality is measured from: the centroid, a sum over centers, and the nearest center (T-07)
+
 ### [`D-mechanisms/interface.md`](D-mechanisms/interface.md)
 
 - **§D.58** (with subsections §D.58.1–§D.58.8) — The replay viewer: frames, sizes, the palette's ink, and the GPU against the CPU

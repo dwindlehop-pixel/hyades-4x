@@ -32,8 +32,7 @@ fn main() {
     let home = &galaxy.planets[galaxy.homeworlds[0].0 as usize];
 
     for pressure in [0.0, 1.0] {
-        let ctx =
-            RankContext { color_price: [1.0, 1.0, 1.0], holdings_centroid: home.position, mineral_pressure: pressure };
+        let ctx = RankContext { color_price: [1.0, 1.0, 1.0], mineral_pressure: pressure };
         let mut colony = Vec::new();
         let mut mining = Vec::new();
         for p in &galaxy.planets {
@@ -49,6 +48,8 @@ fn main() {
                 ],
                 owner: None,
                 pop_level: BandTier::Empty,
+                // One center, the homeworld: the field at the opening.
+                centrality: (-p.position.distance(home.position) / doctrine.rank.centrality_scale).exp(),
             };
             let r = ap.rank(&doctrine, &view, &ctx);
             match r.class {

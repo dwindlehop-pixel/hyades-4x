@@ -121,6 +121,8 @@
 //! Run: `cargo run --release --example tree_gradient`
 //! Env: `TG_SEEDS=1,7,42` · `TG_HORIZON=1500` · `TG_FROM=0` `TG_TO=12`
 //!      · `TG_RECORD=data/tree_gradient.tsv`
+//!      · `TG_SWEEP=rank.centrality_scale=50,100,250` (sweep one knob over the
+//!        listed values instead of probing every knob; T-07)
 //!      (`TG_FROM`/`TG_TO` slice the knob list so a long probe can be run in
 //!      chunks and a killed container costs one chunk, not the whole sweep.)
 use hyades_engine::autopilot::{Autopilot, BaselineAutopilot, Doctrine};
@@ -457,7 +459,9 @@ fn main() {
         horizon
     );
     println!("seeds {seeds:?} (common random numbers), central difference ±{:.0}%", DELTA * 100.0);
-    println!("knobs [{from}..{to}) of {}; budget {} runs\n", all.len(), 2 * (to - from) * seeds.len());
+    if std::env::var("TG_SWEEP").is_err() {
+        println!("knobs [{from}..{to}) of {}; budget {} runs\n", all.len(), 2 * (to - from) * seeds.len());
+    }
     std::io::stdout().flush().ok();
 
     // The base profile: one run per seed, and the denominator every ratio is
@@ -482,6 +486,11 @@ fn main() {
         mean(&base.iter().map(|b| b[4]).collect::<Vec<_>>()) / mean(&base.iter().map(|b| b[0]).collect::<Vec<_>>())
     );
     std::io::stdout().flush().ok();
+
+    if let Ok(spec) = std::env::var("TG_SWEEP") {
+        sweep(&spec, &all, &seeds, horizon, base_cfg, base_doc, &base, &mut rec);
+        return;
+    }
 
     // Exact log-space separation between x(1+δ) and x(1−δ). `2δ` is the same to
     // O(δ²) and there is no reason to carry the bias.
@@ -579,5 +588,70 @@ fn main() {
             String::new()
         };
         println!("{:<26} {:>+12.4} {:>9.4}  {:<10}  {}", f.name, f.elasticity, f.se, verdict, note);
+    }
+}
+
+/// **A sweep, for a knob whose response a central difference cannot read**
+/// (`AGENTS.md` §2, trap 3). `TG_SWEEP=knob=v1,v2,…` scores each value as the
+/// composite and each measured tree against the same seed's default run, with a
+/// standard error over seeds and the count of seeds that moved up.
+#[allow(clippy::too_many_arguments)]
+fn sweep(
+    spec: &str,
+    all: &[Knob],
+    seeds: &[u64],
+    horizon: f64,
+    base_cfg: SimConfig,
+    base_doc: Doctrine,
+    base: &[Trees],
+    rec: &mut Recorder,
+) {
+    let (name, values) = spec.split_once('=').expect("TG_SWEEP=knob=v1,v2,...");
+    let knob = all.iter().find(|k| k.name == name).unwrap_or_else(|| panic!("no knob named {name}"));
+    let values: Vec<f64> = values.split(',').filter_map(|s| s.trim().parse().ok()).collect();
+    println!("sweep {name} (default {}) — % change against the default, mean ± SE over seeds", knob.value);
+    println!(
+        "{:>12}  {:>17} {:>5}   {:>17} {:>17} {:>17}",
+        "value", "composite", "up", "Expansion", "Growth", "Production"
+    );
+    std::io::stdout().flush().ok();
+    for v in values {
+        let mut cfg = base_cfg;
+        let mut doc = base_doc;
+        (knob.set)(&mut cfg, &mut doc, v);
+        if cfg.hull_ladder_fault().is_some() {
+            println!("{v:>12.4}  skipped — leaves the legal hull ladder");
+            continue;
+        }
+        let arm: Vec<Trees> = seeds.iter().map(|&s| run(s, horizon, cfg, doc)).collect();
+        for (i, &s) in seeds.iter().enumerate() {
+            rec.row(name, "sweep", v, s, horizon, &arm[i]);
+        }
+        let logr = |m: usize| -> Vec<f64> {
+            arm.iter().zip(base).map(|(a, b)| if a[m] > 0.0 && b[m] > 0.0 { (a[m] / b[m]).ln() } else { 0.0 }).collect()
+        };
+        let parts: Vec<Vec<f64>> = MEASURED.iter().map(|&m| logr(m)).collect();
+        let comp: Vec<f64> =
+            (0..seeds.len()).map(|s| parts.iter().map(|p| p[s]).sum::<f64>() / MEASURED.len() as f64).collect();
+        // Report as a percentage change: 100·(e^x − 1) per seed, then mean ± SE.
+        let pct = |v: &[f64]| -> (f64, f64) {
+            let p: Vec<f64> = v.iter().map(|x| 100.0 * x.exp_m1()).collect();
+            (mean(&p), stderr(&p))
+        };
+        let cell = |v: &[f64]| {
+            let (m, e) = pct(v);
+            format!("{m:>+8.2} ± {e:<6.2}")
+        };
+        let up = comp.iter().filter(|&&x| x > 0.0).count();
+        println!(
+            "{v:>12.4}  {:>17} {:>2}/{:<2}   {:>17} {:>17} {:>17}",
+            cell(&comp),
+            up,
+            seeds.len(),
+            cell(&parts[0]),
+            cell(&parts[1]),
+            cell(&parts[2])
+        );
+        std::io::stdout().flush().ok();
     }
 }
