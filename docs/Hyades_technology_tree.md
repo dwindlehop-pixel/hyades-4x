@@ -157,12 +157,13 @@ Systems sizes**, which the shell model says should be flat — empty-hull
 acceleration is size-independent. **Not flattened, because it is an MC-tuned
 combat surface** and the working agreement requires explicit ratification.
 
-**2.8 `OPEN` — R-O60 / T-04: magazine mass on ordnance families.** Expended
+**2.8 `RATIFIED` — R-O60 / T-04: magazine mass on ordnance families.** Expended
 ordnance must leave the fleet lighter (design law #11), which makes a magazine a
 mass that is spent — and therefore a *readable* one, since a fleet that has shot
 its magazines accelerates differently. **Built for missiles (T-139, §9):** the
 rounds are `Material::Ordnance` in the hull's hold, so the burn reads the
-magazine and a fired round is debris on the ledger. Torpedoes have no family yet.
+magazine and a fired round is debris on the ledger. A torpedo is a missile Design
+(the author's ruling of 2026-11-30, warfare §2.4a), so the rule covers it and T-04 is closed.
 
 ---
 
@@ -701,7 +702,7 @@ the measurement into the target (§4.10).
 |---|---|---|
 | [R-L0](https://github.com/dwindlehop-pixel/hyades-4x/issues/215) | per-hull slot tables | the arena (design law #4) |
 | [R-L1](https://github.com/dwindlehop-pixel/hyades-4x/issues/216) | shield regeneration across what | a decision, with warfare §2 |
-| R-O60 / T-04 | magazine mass on ordnance families — **built for missiles (T-139, §2.8)** | torpedoes, when a card builds the family |
+| ~~R-O60 / T-04~~ | magazine mass on ordnance families — **resolved**: built for missiles (T-139), and a torpedo is a missile Design (warfare §2.4a) | — |
 | [R-O65](https://github.com/dwindlehop-pixel/hyades-4x/issues/290) | flatten `hull_thrust_to_mass`? | explicit ratification — MC-tuned surface |
 | R-O47b / T-08 | `on_refit` is unbuilt | engine work |
 | R-CG* | is the counter-graph acyclic? | a design decision |
