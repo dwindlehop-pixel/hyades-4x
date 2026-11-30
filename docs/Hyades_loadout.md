@@ -121,6 +121,9 @@ ladder:
 | **Torpedo** | long range, heavy hit | close (arming distance), vs. point-defense | slow projectile; unguided-ish, big |
 | **Missile** | long range, tracking | vs. point-defense / jammers | guided; countered by ELEC, unlike torpedoes |
 
+*Amended by `Hyades_warfare_tree.md` §2.4a (the author's ruling of 2026-11-30): a
+torpedo is a missile Design, not a separate family, and shares its magazine mass.*
+
 "No initiative" concretely means: a torpedo's advantage is that it delivers
 damage *before the closing ship reaches beam range*, decided by the
 distance/closing-speed geometry the engine already computes for flight (§5),

@@ -1152,7 +1152,7 @@ is why exotic synthesis is pair production (§9.6).
 | 11 | ~~**Derive `hull_dry_mass` from mineral cost** — delete it as an independent field~~ **done** — see the §9.1 engine-status block. `SimConfig::dry_mass` and `cargo_mass_per_unit` deleted with it | R-O57 **resolved** |
 | 12 | ~~Re-base hull mass on **surface area** (shell), contents on volume; verify the 1 : 2.2 : 4 radius prediction~~ **done, landed with 11** — see the §9.2 R-O58b block. Radius is derived from the cost ladder, capacity from usable shell interior; the 1 : 2.2 : 4 prediction becomes a cost-ladder tuning target (`limited_fleet_size = 16`, `medium_fleet_size = 3.31`) rather than a claim to check | R-O58 **resolved**, R-O58b **resolved** |
 | 13 | Track **slag** as a bank entry: inert by default, refinable once the tier-1 card is played | R-O59 |
-| 14 | **Magazine mass** on ordnance families only; expended rounds leave the fleet, raising `a` | R-O60 / R-XM6 |
+| 14 | ~~**Magazine mass** on ordnance families only; expended rounds leave the fleet, raising `a`~~ **done** — missile rounds are `Material::Ordnance` (T-139), and a torpedo is a missile Design (warfare §2.4a) | R-O60 **resolved** / R-XM6 |
 | 15 | Retrofit realization: add an **`on_refit`** mode — value accrues as hulls reach a friendly port; a mobile foundry may or may not count | R-O47b / R-O55 |
 
 ---

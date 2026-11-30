@@ -119,8 +119,8 @@ ship reaches beam range*, decided by the distance/closing-speed geometry the
 engine already computes for flight — **not by winning a die roll for first
 strike.**
 
-**2.4 `RATIFIED` — the four weapon families are a counter-graph, not a damage
-ladder.** They differ in the range/kinematics regime where they are strong:
+**2.4 `RATIFIED` — the ~~four~~ weapon families are a counter-graph, not a damage
+ladder** (three families since §2.4a: a torpedo is a missile Design). They differ in the range/kinematics regime where they are strong:
 
 | Family | Strong when | Weak when |
 |---|---|---|
@@ -128,6 +128,13 @@ ladder.** They differ in the range/kinematics regime where they are strong:
 | **Pulse** | point-blank, high burst; tiny, cheap, murderous up close | anything past knife range |
 | **Torpedo** | long range, heavy hit; slow projectile, big | close (arming distance), vs. point defense |
 | **Missile** | long range, tracking | vs. point defense and jammers — countered by ELEC, unlike torpedoes |
+
+**2.4a `RATIFIED` — a torpedo is a special case of a missile** (the author's
+ruling of 2026-11-30, T-04). It is a missile Design — a heavier warhead, an
+arming distance, no tracking — not a separate family, so it shares the missile
+family's rounds, magazine and mass: its rounds are `Material::Ordnance` in the
+hold, and a fired round leaves the fleet lighter (R-O60). The table above keeps
+the torpedo row as the regime that Design is strong in.
 
 **2.5 `RATIFIED` — station-keeping is a designed periodic motion, not orbital
 mechanics.** There is no central mass and nothing integrates a two-body problem.
@@ -2049,10 +2056,10 @@ energy; the replaced model is appendix §D.10.
 | missile | fuel | yr | guided burn time | **built** — the arena's 0.08 yr; reach is the powered distance, 0.0238 ly from a Limited Offensive hull |
 | missile | launch Δv | ly/yr | separation at release | **built** — the arena's 0.02 |
 | missile | warhead | kJ | damage per hit | **built** — placeholder `2·10¹⁰` kJ, about one LOU structure (R-WAR44) |
-| missile | magazine | count, and its mass | expendable rounds; expended ordnance leaves the fleet lighter (design law #11) | **built** — 8 rounds per tube of 1.25 t each, carried as `Material::Ordnance` in the hold, so a full magazine is a slower hull (R-WAR44; R-O60/T-04 advanced) |
+| missile | magazine | count, and its mass | expendable rounds; expended ordnance leaves the fleet lighter (design law #11) | **built** — 8 rounds per tube of 1.25 t each, carried as `Material::Ordnance` in the hold, so a full magazine is a slower hull (R-WAR44; R-O60/T-04 resolved — torpedoes share it, §2.4a) |
 | missile | burst, guidance cap | count | salvo shape; channel limit on missiles in flight | burst **built** — the arena's `burst_count` (4) per tube per salvo; guidance cap arena only |
 | missile | structure under point defense | kJ | what a beam must deliver to destroy a round | **built** — placeholder `4·10⁹` kJ, four 0.25-day discharges of one 50 MW mount (R-WAR44) |
-| **torpedo** | as missile, heavier warhead, arming distance | kJ, ly | §2.4's long-range heavy hit, weak close | `OPEN` |
+| **torpedo** | a missile Design (§2.4a): heavier warhead, arming distance | kJ, ly | §2.4's long-range heavy hit, weak close | magazine and mass **built** with the missile family; warhead and arming distance `OPEN` |
 | **pulse** | burst energy, knife range | kJ, ly | §2.4's point-blank burst | `OPEN` |
 
 **Only the beam family is built, and only the Warfare card builds it.** A

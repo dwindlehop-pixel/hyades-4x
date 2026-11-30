@@ -364,7 +364,7 @@ register.
 | R-L2 | loadout §7 | resolved by T-133 (repeated passes), warfare register |
 | R-MC13 | mineral cost curve roundup | the arena exists (`src/arena.rs`) |
 | R-O59 | production register | engine work only: T-03 ([#62](https://github.com/dwindlehop-pixel/hyades-4x/issues/62)) |
-| R-O60 | technology register | engine work only: T-04 ([#63](https://github.com/dwindlehop-pixel/hyades-4x/issues/63)) |
+| ~~R-O60~~ | technology register | resolved: built for missiles at T-139; a torpedo is a missile Design (warfare §2.4a), T-04 ([#63](https://github.com/dwindlehop-pixel/hyades-4x/issues/63)) closed |
 | R-O40 | warfare register | engine work only: T-09 ([#70](https://github.com/dwindlehop-pixel/hyades-4x/issues/70)) |
 | ~~R-O31~~ | warfare register | resolved: built at T-05 ([#64](https://github.com/dwindlehop-pixel/hyades-4x/issues/64)) |
 | R-MC9c | warfare register | engine work only: T-12 ([#73](https://github.com/dwindlehop-pixel/hyades-4x/issues/73)) |
