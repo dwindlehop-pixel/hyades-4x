@@ -172,11 +172,12 @@ the issue.
 | R-VD20 | [#393](https://github.com/dwindlehop-pixel/hyades-4x/issues/393) | Variant K (composites and alloys) |
 | R-VD21 | [#394](https://github.com/dwindlehop-pixel/hyades-4x/issues/394) | Zoom levels: bounds, flock ladder, light shapes, strength bar, knots |
 | R-VD22 | [#395](https://github.com/dwindlehop-pixel/hyades-4x/issues/395) | Owner identity at zooms 1–3; zoom 3 (§12.4) |
-| R-VD23 | [#396](https://github.com/dwindlehop-pixel/hyades-4x/issues/396) | Which stances the liveries show |
+| R-VD23 | [#396](https://github.com/dwindlehop-pixel/hyades-4x/issues/396) | ~~Which stances the liveries show~~ — resolved (visual design §4.1: the ratified stance enum in three groups) |
 | R-VD24 | [#397](https://github.com/dwindlehop-pixel/hyades-4x/issues/397) | One set of material colors for both modes |
 | R-VD25 | [#398](https://github.com/dwindlehop-pixel/hyades-4x/issues/398) | A hardpoint as a drawn group of the engine's mounts |
 | R-VD26 | [#399](https://github.com/dwindlehop-pixel/hyades-4x/issues/399) | A Design is the base hull plus one signature part |
 | R-VD27 | [#400](https://github.com/dwindlehop-pixel/hyades-4x/issues/400) | How a hull's role is shown by animation |
+| R-VD28 | [#411](https://github.com/dwindlehop-pixel/hyades-4x/issues/411) | Neutral livery permutations for `Unknown` and `Mercenary` |
 
 ### Loadout — [`Hyades_loadout.md`](Hyades_loadout.md) · [`spec: loadout`](https://github.com/dwindlehop-pixel/hyades-4x/issues?q=is%3Aissue+is%3Aopen+label%3A%22spec%3A+loadout%22)
 

@@ -48,7 +48,7 @@ recommendation (§11).
 | one hardpoint is one weapon | the engine counts mounts slot-organically (design law #2): LCV, LCU and LOU 1, ROU 12, GCV and GCU 317, GOU 440 (§D.68) | a hardpoint is a **drawn group** of mounts, not one mount (§6.1, R-VD25) |
 | drones as a module; "drones need a General hull" | the engine builds two weapon families, beam and missile (`combat::Loadout`); warfare §8.17 specifies pulse and torpedo; nothing specifies drones | drones are proposed future Design content, not drawn in the prototype (R-VD10) |
 | four drive technologies (fusion torch, bond-energy rocket, magnetoplasma, countermass keel) | the engine has one drive quantity, specific thrust, scaled by one per-empire factor `f` (Technology §8, T-136, nothing built) | the four looks are proposed Design content with no engine quantity behind them (§7, R-VD10). The prototype draws one exhaust whose length follows the replay's `accel` and whose side follows `burn` |
-| liveries for self, mutual defense, trading partner, non-aggression, neutral, enemy, total war | politics §7.1 RATIFIED a stance enum per ordered pair: `Unknown`, `Neutral`, `TradePartner`, `Mercenary`, `Client`/`Patron`, `Rival`, `Foe`; the engine today knows `Relation::{Enemy, Neutral}` only (T-11) | **OPEN, the author's decision (R-VD23).** Recommendation in §4.1 |
+| liveries for self, mutual defense, trading partner, non-aggression, neutral, enemy, total war | politics §7.1 RATIFIED a stance enum per ordered pair: `Unknown`, `Neutral`, `TradePartner`, `Mercenary`, `Client`/`Patron`, `Rival`, `Foe`; the engine today knows `Relation::{Enemy, Neutral}` only (T-11) | **RATIFIED (R-VD23):** the ratified stance enum, in three groups (§4.1). The two new neutral permutations are OPEN (R-VD28) |
 | "ruling 16 binds every level" (stack members placed around a position is R-VD21) | ruling 16 is the tactical mode's; interface §7.1 already lays juicy clusters out around their place ("Tactical mode is unchanged: there a glyph stands on its hull (ruling 16)") | ruling 16 does not bind the juicy zoom levels; R-VD21 no longer asks it |
 | material, livery and light colors are Wada colors in the lab's JSON | ruling 36: both modes draw only in the palette (`viewer/src/palette.rs::Palette`), and the palette's material colors are R-UI1's tone-mapped `hy_*` colors, with platinum at OKLCH 0.84, 0.012, 250 | every color in this spec becomes a `Palette` entry, so the live editor and a ratification reach it. Which material colors the two modes share is **OPEN (R-VD24)** |
 | owner identity at zooms 1–3 by relationship or by seat color (R-VD22) | ruling 27: a stack's **owner** reads while it is under attack. Two seats with one stance toward the viewer wear one livery | relationship alone cannot satisfy ruling 27; zooms 1–2 need a seat cue (§12.1, R-VD22) |
@@ -264,27 +264,25 @@ drop — waits on the author's text.
 
 ## 4. Relationship liveries and decals
 
-### 4.1 The sets — OPEN (R-VD4, R-VD23)
+### 4.1 The sets — stances RATIFIED (R-VD23); hostile set and new permutations OPEN (R-VD4, R-VD28)
 
 A livery is four colors in four slots: field, stripe, trim, accent. The
 colors come from three **Wada sets**, one per group of stances; within a
 group, each stance gets a different **permutation** of its set.
 
-**Which stances, and in which group, is OPEN (R-VD23).** The draft's seven
-relationships do not match the stance enum politics §7.1 RATIFIED, and the
-engine knows two stances today (`Relation::{Enemy, Neutral}`, T-133; the rest
-is T-11). The livery shows the **viewing seat's** stance toward the owner,
-`stance[viewer][owner]` — stance is not symmetric (politics §7.1), and a
-display relative to the viewer is what §4.3 already specifies.
+**The liveries show the stance enum politics §7.1 RATIFIED, in three groups
+— RATIFIED (R-VD23, the author's decision, 2026-12-01).** `Self` is not a
+stance; it is the viewing seat's own hulls. The livery shows the **viewing
+seat's** stance toward the owner, `stance[viewer][owner]` — stance is not
+symmetric (politics §7.1), and a display relative to the viewer is what §4.3
+already specifies. The engine knows two stances today
+(`Relation::{Enemy, Neutral}`, T-133; the rest is T-11).
 
-*Recommendation*, mapping the draft's groups onto the ratified enum, plus
-`Self`, which is not a stance:
-
-| group | draft's relationships | ratified stances (recommended) | arrangement |
-|---|---|---|---|
-| allied | self, mutual defense, trading partner, non-aggression | `Self`, `TradePartner`, `Client`, `Patron` | a Latin square: the four share all four colors, and no two put the same color in the same slot |
-| neutral | neutral | `Neutral`, `Unknown`, `Mercenary` | the draft has one permutation; three stances need three permutations of the neutral set with no slot in common |
-| hostile | enemy, total war | `Rival`, `Foe` | two permutations with no slot in common |
+| group | stances | arrangement |
+|---|---|---|
+| allied | `Self`, `TradePartner`, `Client`, `Patron` | a Latin square: the four share all four colors, and no two put the same color in the same slot |
+| neutral | `Neutral`, `Unknown`, `Mercenary` | three permutations of the neutral set with no slot in common; the draft supplies one, the other two are OPEN (R-VD28) |
+| hostile | `Rival`, `Foe` | two permutations with no slot in common |
 
 The prototype draws `Self`, `Neutral` (for the engine's `Neutral`) and `Foe`
 (for the engine's `Enemy`), the three the replay can carry today (§9.2).
@@ -295,18 +293,21 @@ The prototype draws `Self`, `Neutral` (for the engine's `Neutral`) and `Foe`
 | neutral | Wada plate 203 + Dull Violet Black | Pale Lemon Yellow (40) `#fff59e` 0.96 0.11 103 · Vinaceous Cinnamon (49) `#f59994` 0.78 0.11 23 · Lincoln Green (108) `#405416` 0.42 0.09 126 · Dull Violet Black (131) `#06004f` 0.20 0.13 269 |
 | hostile | Wada plate 147 + Dull Violet Black | Spinel Red (10) `#ff4dc9` 0.71 0.24 343 · Vandyke Red (34) `#740909` 0.36 0.14 28 · Turquoise Green (88) `#b5ffc2` 0.94 0.11 149 · Dull Violet Black (131) `#06004f` 0.20 0.13 269 |
 
-The draft's arrangement, under its relationship names (R-VD23 renames the
-rows; a new neutral row needs new permutations):
+The draft's permutations, assigned to the ratified stances. Which allied
+permutation goes to which allied stance, and which hostile to which hostile,
+is a **placeholder** carried from the draft's row order (the draft's
+relationship name is in parentheses). `Unknown` and `Mercenary` have no row
+until R-VD28 settles their permutations:
 
-| draft relationship | field | stripe | trim | accent |
+| stance (draft name) | field | stripe | trim | accent |
 |---|---|---|---|---|
-| self | Helvetia Blue | Grayish Lavender | Deep Violet / Plumbeous | Vandyke Brown |
-| mutual defense | Grayish Lavender | Deep Violet / Plumbeous | Vandyke Brown | Helvetia Blue |
-| trading partner | Deep Violet / Plumbeous | Vandyke Brown | Helvetia Blue | Grayish Lavender |
-| non-aggression | Vandyke Brown | Helvetia Blue | Grayish Lavender | Deep Violet / Plumbeous |
-| neutral | Pale Lemon Yellow | Dull Violet Black | Vinaceous Cinnamon | Lincoln Green |
-| enemy | Dull Violet Black | Spinel Red | Vandyke Red | Turquoise Green |
-| total war | Vandyke Red | Turquoise Green | Spinel Red | Dull Violet Black |
+| `Self` (self) | Helvetia Blue | Grayish Lavender | Deep Violet / Plumbeous | Vandyke Brown |
+| `Patron` (mutual defense) | Grayish Lavender | Deep Violet / Plumbeous | Vandyke Brown | Helvetia Blue |
+| `TradePartner` (trading partner) | Deep Violet / Plumbeous | Vandyke Brown | Helvetia Blue | Grayish Lavender |
+| `Client` (non-aggression) | Vandyke Brown | Helvetia Blue | Grayish Lavender | Deep Violet / Plumbeous |
+| `Neutral` (neutral) | Pale Lemon Yellow | Dull Violet Black | Vinaceous Cinnamon | Lincoln Green |
+| `Rival` (enemy) | Dull Violet Black | Spinel Red | Vandyke Red | Turquoise Green |
+| `Foe` (total war) | Vandyke Red | Turquoise Green | Spinel Red | Dull Violet Black |
 
 R-VD4 (which hostile set) is separate: Wada 147 + Dull Violet Black (Spinel
 Red reads pink-red) against Wada 237 + Dull Violet Black (Carmine Red, Madder
@@ -669,12 +670,12 @@ goldens once the lab's data file is in the repository.
 | materials (chromatic): lightness spread | 0.22 | ≤ 0.25 |
 | super hue vs the midpoint of its basics, max | 23.7° | ≤ 25° |
 | liveries: same color in the same slot | 0 | 0 |
-| liveries: min ΔE between two colors in one slot | 0.138 (mutual defense – enemy, trim) | ≥ 0.10 |
+| liveries: min ΔE between two colors in one slot | 0.138 (`Patron` – `Rival`, trim) | ≥ 0.10 |
 | liveries: min slot-wise mean ΔE between stances | 0.259 | ≥ 0.10 |
 | the same under deuteranopia | 0.205 | ≥ 0.05 |
 | any livery color to any material color | 0.082 (Deep Violet / Plumbeous – Cyan) | ≥ 0.08 |
 | fixed hardware color to material color | 0.115 (rim – Green) | ≥ 0.10 |
-| livery–plating harmony: worst (livery, material) mean; mean of 49 | −0.251 (non-aggression on Blue); 0.008 | reported |
+| livery–plating harmony: worst (livery, material) mean; mean of 49 | −0.251 (`Client` on Blue); 0.008 | reported |
 | material pairs Wada placed together | 6 of 21 | reported |
 | livery color pairs Wada placed together | 27 of 42 | reported |
 | enclosed hull area/volume^(2/3) over the engine solid's: worst \|ratio − 1\| | 0.090 (GCU) at 72 grid cells; 0.091 (GOU) at 128 | ≤ 0.10 |
@@ -691,7 +692,7 @@ Added by this revision, each against the engine rather than the lab:
 | no two hull silhouettes match at zoom 1 size from the top, side or front (§5.3 rule 1), by pixel mask difference | ≥ 8% of the larger mask differs (*placeholder*) |
 | every color the models use is a `Palette` color (ruling 36) | required |
 
-The stance checks are written against whatever rows R-VD23 settles.
+The stance checks are written against the rows of §4.1; they are re-run when R-VD28 adds the `Unknown` and `Mercenary` rows.
 
 ---
 
@@ -774,7 +775,8 @@ step is a GitHub issue (§11, last table).
 | [R-VD20](https://github.com/dwindlehop-pixel/hyades-4x/issues/393) | Variant K (composites and alloys): adopt, keep as a comparison, or drop | §3.5 missing | the author's text for §3.5 |
 | [R-VD21](https://github.com/dwindlehop-pixel/hyades-4x/issues/394) | Zoom levels: bounds, class steps, flock ladder, light shapes, strength bar, knot form (§12) | §12 | the author's play of the zoom 1 prototype on the demo games |
 | [R-VD22](https://github.com/dwindlehop-pixel/hyades-4x/issues/395) | Owner identity at zooms 1–3 under ruling 27; how zoom 3 marks a contested flow; §12.4 | seat color on counts and cluster rings (recommended) | the author's ruling, and the text of §12.4 |
-| [R-VD23](https://github.com/dwindlehop-pixel/hyades-4x/issues/396) | Which stances the liveries show, and in which group (§4.1) | the draft's seven relationships | the author's decision |
+| ~~[R-VD23](https://github.com/dwindlehop-pixel/hyades-4x/issues/396)~~ | ~~Which stances the liveries show, and in which group (§4.1)~~ — **resolved**: the ratified stance enum in three groups (§4.1) | — | ratified by the author, 2026-12-01 |
+| [R-VD28](https://github.com/dwindlehop-pixel/hyades-4x/issues/411) | The neutral permutations for `Unknown` and `Mercenary`, and which draft permutation each allied and hostile stance takes (§4.1) | draft row order, placeholder | two permutations of the neutral set with no slot in common that pass §8's ΔE check, then the author's review |
 | [R-VD24](https://github.com/dwindlehop-pixel/hyades-4x/issues/397) | One set of material colors for both modes (§3.1, ruling 36) | two proposals | the author's choice on the live editor |
 | [R-VD25](https://github.com/dwindlehop-pixel/hyades-4x/issues/398) | A hardpoint as a drawn group of mounts (§6.1) | mounts divided evenly | the author's review at zoom 1 |
 | [R-VD26](https://github.com/dwindlehop-pixel/hyades-4x/issues/399) | A Design is the base hull plus one signature part, and the parts of §5.4 | §5.3, §5.4 | the author's review of the Lineup at zoom 1 |
