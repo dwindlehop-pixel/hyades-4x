@@ -165,7 +165,7 @@ the issue.
 | R-VD11 | [#386](https://github.com/dwindlehop-pixel/hyades-4x/issues/386) | Material effect strengths at play distance |
 | R-VD13 | [#387](https://github.com/dwindlehop-pixel/hyades-4x/issues/387) | Default weapon material |
 | R-VD15 | [#388](https://github.com/dwindlehop-pixel/hyades-4x/issues/388) | Engine solid for the MSV and ROU |
-| R-VD16 | [#389](https://github.com/dwindlehop-pixel/hyades-4x/issues/389) | The type languages (the surface rule is removed) |
+| R-VD16 | [#389](https://github.com/dwindlehop-pixel/hyades-4x/issues/389) | The ten hull rulesets (the surface rule is removed) |
 | R-VD17 | [#390](https://github.com/dwindlehop-pixel/hyades-4x/issues/390) | Human scale (meters per hull unit) |
 | R-VD18 | [#391](https://github.com/dwindlehop-pixel/hyades-4x/issues/391) | The livery's color blocks per type |
 | R-VD19 | [#392](https://github.com/dwindlehop-pixel/hyades-4x/issues/392) | The GSV iris |
@@ -175,7 +175,7 @@ the issue.
 | R-VD23 | [#396](https://github.com/dwindlehop-pixel/hyades-4x/issues/396) | ~~Which stances the liveries show~~ — resolved (visual design §4.1: the ratified stance enum in three groups) |
 | R-VD24 | [#397](https://github.com/dwindlehop-pixel/hyades-4x/issues/397) | One set of material colors for both modes |
 | R-VD25 | [#398](https://github.com/dwindlehop-pixel/hyades-4x/issues/398) | A hardpoint as a drawn group of the engine's mounts |
-| R-VD26 | [#399](https://github.com/dwindlehop-pixel/hyades-4x/issues/399) | A Design is the base hull plus one signature part |
+| R-VD26 | [#399](https://github.com/dwindlehop-pixel/hyades-4x/issues/399) | A named Design inside its hull's ruleset, with distinct mounts |
 | R-VD27 | [#400](https://github.com/dwindlehop-pixel/hyades-4x/issues/400) | How a hull's role is shown by animation |
 | R-VD28 | [#411](https://github.com/dwindlehop-pixel/hyades-4x/issues/411) | Neutral livery permutations for `Unknown` and `Mercenary` |
 | R-VD29 | [#412](https://github.com/dwindlehop-pixel/hyades-4x/issues/412) | Design names: a more evocative naming convention |

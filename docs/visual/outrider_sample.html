@@ -87,11 +87,11 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
     </section>
     <section>
       <h2>Massing and gesture</h2>
-      <p class="small"><b>Primary:</b> a crescent deck like a manta, its wingtips reaching aft of the stern, a raised spine down its back, its belly flatter than its back. <b>Secondary:</b> the glass observatory dome, lit warm from inside; the lantern, a cage of curved ribs holding a sensor lens at the bow; two drive nacelles folded into the trailing edge. <b>Small:</b> window rows behind the leading edge, whisker antennas, the beam tucked under the chin. <b>Gesture:</b> gliding, leaning toward what is ahead. <b>Contrast:</b> a smooth, plated shell against the open, glowing lantern.</p>
+      <p class="small"><b>Primary:</b> a crescent deck like a manta, its wingtips reaching aft of the stern, a raised spine down its back, its belly flatter than its back. <b>Secondary:</b> the glass observatory dome, lit warm from inside; the lantern, a cage of curved ribs holding a sensor lens at the bow; two drive nacelles folded into the trailing edge. <b>Small:</b> window rows behind the leading edge, whisker antennas, the beam on the starboard wing. <b>Gesture:</b> gliding, leaning toward what is ahead. <b>Contrast:</b> a smooth, plated shell against the open, glowing lantern.</p>
     </section>
     <section>
-      <h2>Live signature</h2>
-      <p class="small">The lantern's lens breathes slowly. While surveying, a pale ring pulses out from it toward the star it is studying.</p>
+      <h2>Mount points and hardware</h2>
+      <p class="small">One beam mount on the starboard wing’s leading edge. The lantern on the bow, its lens breathing slowly; while surveying, a pale ring pulses out toward the star it is studying. Whisker antennas reach ahead of it.</p>
     </section>
     <p class="note">Sample for review (visual design §5.4). Text is placeholder, not the author's flavor text. The lantern's open ribs are structure standing in place of plating (principle 7). Plating is basic tier, so its plates are standard rectangles (§5.6). This is the zoom 0 hero view; the zoom 1 map model is a separate, smaller mesh.</p>
   </div>
@@ -346,13 +346,14 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
   const pulse = new THREE.Mesh(new THREE.TorusGeometry(1, 0.004, 6, 96), new THREE.MeshBasicMaterial({ color: lin(COL.lantern).multiplyScalar(2.5), transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false }));
   pulse.rotation.y = Math.PI / 2; ship.add(pulse);
 
-  // the beam, tucked under the chin, in the weapon material
+  // the beam, on the starboard wing's leading edge, in the weapon material
   {
+    const sv = 0.42, c = 0.1, wx = xAt(sv, c), wz = sv * SPAN, wy = topAt(sv, c) * 0.3;
     const m = new THREE.MeshStandardMaterial({ color: lin(COL.weapon), metalness: 0.4, roughness: 0.35 });
-    const h = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.034, 0.3, 16), m);
-    h.rotation.z = Math.PI / 2; h.position.set(bowX - 0.12, -0.075, 0); h.scale.set(1, 0.7, 1); ship.add(h);
-    const mz = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.006, 8, 20), new THREE.MeshStandardMaterial({ color: lin(COL.accent), metalness: 0.6, roughness: 0.4 }));
-    mz.rotation.y = Math.PI / 2; mz.position.set(bowX - 0.015, -0.075, 0); ship.add(mz);
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.036, 0.42, 16), m);
+    h.rotation.z = Math.PI / 2; h.position.set(wx + 0.1, wy, wz); h.scale.set(1, 0.75, 1); ship.add(h);
+    const mz = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.006, 8, 20), new THREE.MeshStandardMaterial({ color: lin(COL.accent), metalness: 0.6, roughness: 0.4 }));
+    mz.rotation.y = Math.PI / 2; mz.position.set(wx + 0.31, wy, wz); ship.add(mz);
   }
 
   // ---------- secondary: drive nacelles folded into the trailing edge ----------
