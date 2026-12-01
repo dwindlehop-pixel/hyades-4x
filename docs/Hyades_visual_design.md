@@ -568,8 +568,7 @@ and the type's language is the thing to revisit (R-VD16).
 #### 5.3.3 Naming a Design — OPEN (R-VD29)
 
 The engine's names follow a landform convention (R-O42b): small landforms
-for Limited hulls, larger for larger. The author has judged them dull
-(2026-12-01). *Proposed convention:* a Design's name says, sincerely and in
+for Limited hulls, larger for larger. *Proposed alternative convention:* a Design's name says, sincerely and in
 one or two words, what the ship means to the empire that built it — the
 trees spec's satire (`Hyades_trees_and_card_value.md` §1), told straight:
 a colonizer is a promise (**Seedfall**, **Hearthland**), an armed colonizer
@@ -585,8 +584,8 @@ variants in the same change, because engine identifiers use the docs' terms
 ### 5.4 The ten hulls and their named Designs — OPEN (R-VD7, R-VD26, R-VD29)
 
 Every row is proposed. The engine's `Class` names are ratified (R-O42b,
-Technology §1.6); the author has since judged them dull, and the proposed
-names beside them are OPEN (R-VD29, §5.3.3). The Design's role is the
+Technology §1.6); the proposed names beside them are an alternative,
+OPEN (R-VD29, §5.3.3). The Design's role is the
 engine's. Hardpoints are §6.1's. Location and form are §5.3.2's slots.
 
 | hull | base hull (from its type's grammar) | Design: proposed name (engine `Class`) | role (engine) | location · form | signature part (≥ §5.3 rule 4) |
