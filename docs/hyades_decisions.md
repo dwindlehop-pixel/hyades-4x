@@ -178,6 +178,7 @@ the issue.
 | R-VD26 | [#399](https://github.com/dwindlehop-pixel/hyades-4x/issues/399) | A Design is the base hull plus one signature part |
 | R-VD27 | [#400](https://github.com/dwindlehop-pixel/hyades-4x/issues/400) | How a hull's role is shown by animation |
 | R-VD28 | [#411](https://github.com/dwindlehop-pixel/hyades-4x/issues/411) | Neutral livery permutations for `Unknown` and `Mercenary` |
+| R-VD29 | [#412](https://github.com/dwindlehop-pixel/hyades-4x/issues/412) | Design names: a more evocative naming convention |
 
 ### Loadout — [`Hyades_loadout.md`](Hyades_loadout.md) · [`spec: loadout`](https://github.com/dwindlehop-pixel/hyades-4x/issues?q=is%3Aissue+is%3Aopen+label%3A%22spec%3A+loadout%22)
 
