@@ -506,6 +506,15 @@ ratified):
    never stands off the hull holding a plated part, a tank or a module in
    space — no trusses, girder cages or open frames around a working ship.
    Every plated part is mounted on the hull's skin or on another plated part.
+8. **A named Design is bold** (the author found the first parts dull,
+   2026-12-01). Principle 4's 2 px is the floor, not the target. A signature
+   part changes the hull's zoom 1 silhouette by at least a quarter of the
+   base hull's mask in one of the top, side and front views (*placeholder*),
+   so a player names the Design from across a battle. Each named Design also
+   carries one **live signature**: a light or a moving element on its part
+   that acts out the role's verb — a scan sweeps, jaws bite, a beacon flares —
+   and changes when the hull does that work (R-VD27). An `Unnamed` Design
+   has neither.
 
 #### 5.3.1 One language per type
 
@@ -553,8 +562,9 @@ in this order, and lands as a row in §5.4.
    Design's. On **another hull of the same type**, the location or the form
    differs, or the two Designs carry the same role (the colonizer's ring).
    Across types the slot is free: the type's language already separates them.
-4. **Size it and check the silhouette**: the part meets principle 4 (2 px at
-   zoom 1), and the hull's zoom 1 silhouette with the part differs from every
+4. **Size it and check the silhouette**: the part meets principles 4 and 8
+   (a quarter of the base hull's mask, and a live signature), and the hull's
+   zoom 1 silhouette with the part differs from every
    other Design on the same hull in at least one of the top, side and front
    views by §8's mask threshold.
 5. **Name it** under §5.3.3, then add its row to §5.4, its hardpoints to
@@ -588,24 +598,24 @@ Technology §1.6); the proposed names beside them are an alternative,
 OPEN (R-VD29, §5.3.3). The Design's role is the
 engine's. Hardpoints are §6.1's. Location and form are §5.3.2's slots.
 
-| hull | base hull (from its type's grammar) | Design: proposed name (engine `Class`) | role (engine) | location · form | signature part (≥ §5.3 rule 4) |
-|---|---|---|---|---|---|
-| **LSV** | a short cylinder tank (κ from `η` 0.86), cab at the bow, drive block at the stern | **Wanderlust** (Spur) | Scout, unarmed survey | bow · spike | a forward sensor boom, 0.25 of hull length, with a lit tip |
-| | | **Taproot** (Meadow) | Miner | ventral · jaw | a ventral ore clamp hanging under the tank: two jaws, open, longer than the tank is deep |
-| **MSV** | a prolate spheroid tank, bridge at the bow, drive block at the stern | **Seedfall** (Delta) | Colonizer (Medium) | waist · ring | a habitation ring around the tank's waist, its outer face in continuous window rows — the most windows of any Medium hull |
-| | | **Tradewind** (Ford) | Freighter (Medium) | flank · block | box cargo pods clamped to the tank's flanks in two rows, standing proud of its outline; few windows |
-| **GSV** | a sphere with an iris at the bow (R-VD19) and a drive collar at the stern | **Hearthland** (Range) | Colonizer (General) | waist · ring | an equatorial habitation band with window rows |
-| | | **Plenty** (Strait) | Freighter (General) | stern · spike | a docking spine: one spar aft on the drive axis, past the drive collar, 0.3 of the diameter, lined with cargo hatches |
-| **LCV** | a flat body (κ from `η` 0.75) with one deck as its top, an island aft | **Outrider** (Tor) | Scout, armed survey (after the Warfare card) | bow · spike | a long forward sensor prow extending the deck, 0.2 of hull length |
-| | | **Watchfire** (Cairn) | Picket | dorsal · step | the deck stepped into three stacked layers, a beacon on the top layer |
-| **LCU** | a short core under a sail as tall as the hull is long | — (`Unnamed`) | — | — | none |
-| **GCV** | a spheroid core flanked by stacked flight decks, an island on the top deck | **Manifest** (Scarp) | Colonizer (General, armed) | flank · step | the decks stepped down on one side to a sheer face, the face carrying a window band |
-| **GCU** | a spheroid core under a tall tower, a dish at the top | — (`Unnamed`) | — | — | none |
-| **LOU** | an elongated faceted dart (κ ≈ 7) | **Vigil** (Butte) | Sentry (missile) | dorsal · block | a magazine tower rising from the dorsal armor; cross-section taller than wide |
-| | | **Tripwire** (Mesa) | Picket (missile) | flank · plate | flat magazine sponsons along both flanks; cross-section at least 1.5 × wider than tall |
-| | | `Unnamed` (beam) | Picket | — | none |
-| **ROU** | a faceted dart (κ ≈ 4), three blisters at the waist | — (`Unnamed`) | — | — | none |
-| **GOU** | a broad faceted dart (λ ≈ 2), waist and nose blisters, a spinal | — (`Unnamed`) | — | — | none |
+| hull | base hull (from its type's grammar) | Design: proposed name (engine `Class`) | role (engine) | location · form | signature part (principles 4 and 8) | live signature |
+|---|---|---|---|---|---|---|
+| **LSV** | a short cylinder tank (κ from `η` 0.86), cab at the bow, drive block at the stern | **Wanderlust** (Spur) | Scout, unarmed survey | bow · spike | a sensor lance as long as the hull again, ending in an open dish wider than the tank | the dish turns in a slow circle; its rim flashes once per sweep, faster while a survey is under way |
+| | | **Taproot** (Meadow) | Miner | ventral · jaw | two great jaws hanging under the tank, longer than the tank and open wide, toothed along their inner edges | a cutting seam between the jaws glows white-hot and throws sparks while the hull mines; dark in transit |
+| **MSV** | a prolate spheroid tank, bridge at the bow, drive block at the stern | **Seedfall** (Delta) | Colonizer (Medium) | waist · ring | a flared habitation collar around the waist, half again the tank's diameter, its outer face all window rows | the collar turns slowly; its windows are lit warm gold and go out one row at a time as the settlers disembark |
+| | | **Tradewind** (Ford) | Freighter (Medium) | flank · block | a tall stack of cargo pods on each flank, together doubling the hull's width from the front | each pod carries an amber marker light, lit while full; the stacks visibly shrink as pods are delivered |
+| **GSV** | a sphere with an iris at the bow (R-VD19) and a drive collar at the stern | **Hearthland** (Range) | Colonizer (General) | waist · ring | a terraced equatorial band standing proud of the sphere, its terraces glazed | green-gold garden light through the terraces on the lit side; city-light speckle on the shadowed side |
+| | | **Plenty** (Strait) | Freighter (General) | stern · spike | a docking spine aft on the drive axis as long as the sphere's diameter, lined with containers | containers light up as they are loaded and go dark one by one as they are unloaded, so the spine shows the hold's fill |
+| **LCV** | a flat body (κ from `η` 0.75) with one deck as its top, an island aft | **Outrider** (Tor) | Scout, armed survey (after the Warfare card) | bow · spike | a forked prow, two tines extending the deck by half its length | a searchlight beam between the tines, sweeping side to side; it locks forward when the hull opens fire |
+| | | **Watchfire** (Cairn) | Picket | dorsal · step | the deck built up into a three-tier ziggurat, as tall as the hull is wide | a beacon fire on the top tier, steady orange; it flares bright when the picket sights a hull |
+| **LCU** | a short core under a sail as tall as the hull is long | — (`Unnamed`) | — | — | none | none |
+| **GCV** | a spheroid core flanked by stacked flight decks, an island on the top deck | **Manifest** (Scarp) | Colonizer (General, armed) | flank · step | one side of the decks cut to a sheer cliff face the full height of the hull, a wall of windows like a skyline; the other side's decks keep their turrets | the cliff's windows light floor by floor as the hull nears its destination; fully lit on arrival |
+| **GCU** | a spheroid core under a tall tower, a dish at the top | — (`Unnamed`) | — | — | none | none |
+| **LOU** | an elongated faceted dart (κ ≈ 7) | **Vigil** (Butte) | Sentry (missile) | dorsal · block | a magazine tower rising from the dorsal armor, taller than the dart is wide, crowned by a sensor eye | the eye turns to track the nearest hull and glows red while it holds a target |
+| | | **Tripwire** (Mesa) | Picket (missile) | flank · plate | magazine sponsons along both flanks that make the dart a flat delta, at least 1.5 × wider than tall | a row of hatches along the trailing edge, lit from inside; each opens with a flash as a round leaves |
+| | | `Unnamed` (beam) | Picket | — | none | none |
+| **ROU** | a faceted dart (κ ≈ 4), three blisters at the waist | — (`Unnamed`) | — | — | none | none |
+| **GOU** | a broad faceted dart (λ ≈ 2), waist and nose blisters, a spinal | — (`Unnamed`) | — | — | none | none |
 
 One pair shares a slot across hulls of one type, which §5.3.2 allows
 because the two carry the same role: the MSV's and GSV's colonizers (waist ·
@@ -779,6 +789,8 @@ Added by this revision, each against the engine:
 | no two hull silhouettes match at zoom 1 size from the top, side or front (§5.3 rule 1), by pixel mask difference | ≥ 8% of the larger mask differs (*placeholder*) |
 | every two Designs on one hull differ in location and in form (§5.3.2 step 3, read from §5.4's slot column) | required |
 | every two Designs on one hull differ in silhouette at zoom 1 in at least one of top, side and front (§5.3.2 step 4) | ≥ 8% of the larger mask differs (*placeholder*) |
+| every named Design's part changes its base hull's zoom 1 silhouette in at least one view (§5.3 principle 8) | ≥ 25% of the base hull's mask (*placeholder*) |
+| every named Design has a live signature, and `Unnamed` has none (principle 8) | required |
 | every color the models use is a `Palette` color (ruling 36) | required |
 
 The stance checks are written against the rows of §4.1; they are re-run when R-VD28 adds the `Unknown` and `Mercenary` rows.
@@ -820,6 +832,7 @@ damage, flags and cargo. It does **not** carry:
 | weapon material (§6.2) | a weapons bill | none yet |
 | drive look (§7) | a drive technology | none yet; `f` when T-136 lands |
 | missiles in flight (§12.2) | each round's position, per frame | `sim::missile`'s rounds |
+| live signatures (§5.4) | per hull, per frame: what it is doing (surveying, mining, unloading, tracking or firing on a target, sighting a hull) and its cargo fill | the replay's cargo and flags carry part of it; the rest is an engine read to be listed in #402 |
 
 A per-viewer livery is computed from the stance table in the viewer, so
 nothing per-viewer enters the replay.
@@ -880,7 +893,7 @@ step is a GitHub issue (§11, last table).
 | [R-VD25](https://github.com/dwindlehop-pixel/hyades-4x/issues/398) | A hardpoint as a drawn group of mounts (§6.1) | mounts divided evenly | the author's review at zoom 1 |
 | [R-VD26](https://github.com/dwindlehop-pixel/hyades-4x/issues/399) | A Design is the base hull plus one signature part; the rules for adding a named Design (slots, family check, silhouette check, §5.3.2); the parts of §5.4 | §5.3, §5.3.2, §5.4 | the author's review of the Lineup at zoom 1 |
 | [R-VD29](https://github.com/dwindlehop-pixel/hyades-4x/issues/412) | The Design names: the naming convention (§5.3.3) and the proposed names (§5.4), which rename the engine's `Class` variants | engine's landform names (R-O42b) | the author's choice |
-| [R-VD27](https://github.com/dwindlehop-pixel/hyades-4x/issues/400) | How a hull's role is conveyed by animation (§1.1) | not specified | a proposal, then the author's review |
+| [R-VD27](https://github.com/dwindlehop-pixel/hyades-4x/issues/400) | How a hull's role is conveyed by animation (§1.1); the named Designs' live signatures (§5.3 principle 8, §5.4) | live signatures proposed in §5.4; the rest not specified | the author's review at zoom 1, once the replay carries each signature's state (§9.2) |
 
 Codes R-VD2, R-VD3, R-VD12 and R-VD14 do not appear in the draft; they are not
 reused.
