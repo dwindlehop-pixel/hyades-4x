@@ -461,6 +461,21 @@ not integrate the same economy more finely, it ran a fifty-times-faster one.
 
 **If a knob's doc comment says `1/cycle`, changing the cycle changes the knob.**
 
+**6.2a `RATIFIED` — a population band crossing is an event, not a tick
+discovery** (T-95, the author's ruling of 2026-12-01). After each economy step
+the engine solves the closed-form logistic (§6.3) for the time the population
+reaches the next band edge between it and `K`,
+`t = ln(E·(K − x) / (x·(K − E))) / r` with `r = growth_rate /
+rate_reference_years` per year, and raises `BandCrossing` there if it falls
+before the next tick. The crossing advances the economy (the `$` faucet, the
+center's own mining, growth) by the years since the last step and asks a
+waiting decision; the tick then advances the remainder of its cycle, so an
+interval with no crossing is advanced by exactly `cycle_years`. At most one
+crossing per center per interval. Measured neutral on the tree composite at
+`cycle_years = 5` (+0.29 ± 0.41, 8 seeds) for about 2% more events; it does
+**not** make a 10-yr tick affordable, which costs 8.6% composite with or
+without it (appendix §D.68). **`cycle_years` stays 5.**
+
 **6.3 `RATIFIED` — population growth is the closed-form logistic, not an Euler
 step.**
 

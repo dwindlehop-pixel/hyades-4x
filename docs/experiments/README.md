@@ -132,6 +132,7 @@ an identifier to its file.
 ### [`D-mechanisms/development.md`](D-mechanisms/development.md)
 
 - **§D.66** (with subsections §D.66.1–§D.66.3) — The development test: a tolerance sweep, a forecast sweep, and a census (T-108, R-IND22)
+- **§D.68** — The economy tick and band crossings as events (T-95)
 
 ### [`D-mechanisms/ranking.md`](D-mechanisms/ranking.md)
 

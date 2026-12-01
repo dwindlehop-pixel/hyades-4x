@@ -86,7 +86,7 @@ issue covering a staged plan whose stages are tracked inside it.
 | T-104 | [#48](https://github.com/dwindlehop-pixel/hyades-4x/issues/48) | Three trees have specs and two of them cannot be measured |
 | T-107 | [#49](https://github.com/dwindlehop-pixel/hyades-4x/issues/49) | ~~Population is not a factor of production — `Y` must read `P`~~ — closed |
 | T-108 | [#50](https://github.com/dwindlehop-pixel/hyades-4x/issues/50) | ~~Development is a profitability test — R-IND22~~ — closed |
-| T-95 | [#51](https://github.com/dwindlehop-pixel/hyades-4x/issues/51) | `cycle_years` is doing two jobs, and only one of them is integration |
+| T-95 | [#51](https://github.com/dwindlehop-pixel/hyades-4x/issues/51) | `cycle_years` is doing two jobs, and only one of them is integration — advanced: band crossings are events; a 10-yr tick costs 8.6% composite (§D.68) |
 | T-97 | [#52](https://github.com/dwindlehop-pixel/hyades-4x/issues/52) | `drive_volume_fraction` is a Design quantity in a config field |
 | T-92 | [#53](https://github.com/dwindlehop-pixel/hyades-4x/issues/53) | A center's bank is 98.3% its own single-colored planet |
 | T-93 | [#54](https://github.com/dwindlehop-pixel/hyades-4x/issues/54) | `next_pickup` scans every pile the player works |

@@ -77,3 +77,36 @@ its price and any threshold above zero forgoes some.
 refuses only a step that the world could never work. Its measured effect on
 worked-years is inside noise, and it removes 19% of the standing stock, which
 is idle stock.
+
+---
+
+## D.68 The economy tick and band crossings as events
+
+*Supports `Hyades_autopilot_colonization_growth.md` §6.2a and T-95
+([#51](https://github.com/dwindlehop-pixel/hyades-4x/issues/51)). Bed:
+`examples/tree_gradient` with `TG_SWEEP=cycle_years=10` (3 seats, standard
+galaxy, 1,500-yr screen), seeds 1, 7, 42, 31337, 2, 3, 5, 11. Figures are %
+change, paired by seed, mean ± one standard error, with the count of seeds
+whose composite rose. Throughput from `examples/tput` (800 yr, seeds 1 and 7,
+two interleaved rounds, one process at a time on a 4-core container).*
+
+| arm | composite | colony-years | Growth | Production |
+|---|---|---|---|---|
+| main, tick 10 vs 5 | −8.65 ± 1.18 (0/8) | −1.21 ± 0.40 | −17.10 ± 1.88 | −6.82 ± 1.45 |
+| band-crossing events, tick 5 vs main | +0.29 ± 0.41 (5/8) | +0.09 ± 0.06 | +0.46 ± 0.79 | +0.35 ± 0.84 |
+| band-crossing events, tick 10 vs tick 5 | −8.62 ± 1.35 (0/8) | −1.13 ± 0.42 | −16.68 ± 2.63 | −7.19 ± 1.30 |
+
+| arm, 800 yr | events, seed 1 / 7 | yr/s, round 1 / round 2, seed 1 | seed 7 |
+|---|---|---|---|
+| main, tick 5 | 945,111 / 960,184 | 11.7 / 11.1 | 11.1 / 10.0 |
+| events, tick 5 | 963,704 / 982,264 (+2.0% / +2.3%) | 11.0 / 10.7 | 10.6 / 10.4 |
+| main, tick 10 | 770,546 / 789,048 | 13.6 / 13.2 | 13.4 / 12.9 |
+| events, tick 10 | 761,734 / 804,591 | 13.4 / 13.5 | 11.8 / 12.2 |
+
+**What it refuted.** T-95 recorded, from one run per arm on the T-94 bed, that
+`cycle_years = 10` scored within noise of 5 on work-years and colony count. On
+this bed a 10-yr tick costs 8.65 ± 1.18% composite and 17% of Growth, on every
+seed. Band-crossing events recover none of it, so the band edge is not the job
+the coarse tick quantizes at a cost. The inference, not proven, is that the
+cost lies in the tick's other jobs, a center's own mining and its re-decision
+cadence; ablating each at tick 10 would settle it.
