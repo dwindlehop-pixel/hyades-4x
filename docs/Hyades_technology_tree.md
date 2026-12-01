@@ -723,7 +723,7 @@ the measurement into the target (§4.10).
 | T-25 | `enforce_roster` defaults off because there is no unlock path | the card system |
 | [R-TECH20](https://github.com/dwindlehop-pixel/hyades-4x/issues/318) | magnetar matter as a Technology option (§7.1.2) | a design pass naming the write and its mass cost |
 | [R-TECH22](https://github.com/dwindlehop-pixel/hyades-4x/issues/319) | the drive card's slot, slant and factor `f` — `TIER0[12]` recommended, replacing an unlock that reaches no build (§8.1) | the author; `f` after stage 4 of T-136 |
-| [R-TECH24](https://github.com/dwindlehop-pixel/hyades-4x/issues/320) | **the missile card's slot, slant and sentry ratio** — `TIER0[13]` (Balanced) and `ρ = 1e-5` recommended (§9.1, §9.3) | the author; T-140 sweeps `ρ` and its thresholds |
+| [R-TECH24](https://github.com/dwindlehop-pixel/hyades-4x/issues/320) | **the missile card's slot, slant and sentry ratio** — `TIER0[13]` (Balanced) and `ρ = 1e-5` recommended (§9.1, §9.3). **Swept (T-140, appendix §D.70):** from 1e-6 to 1e-3, no `ρ` beats 1e-5 on the holder's composite (work-years do not resolve at 8 seeds); any sentry costs the holder 2.3–2.9% of colony-years, a floor not set by `ρ` (T-186) | the author |
 | [R-TECH25](https://github.com/dwindlehop-pixel/hyades-4x/issues/321) | **which super dominates which tree** (§3.1). Structural constraint: each tree's basic feeds exactly two supers (galaxy §4.8, §3.2), so a tree's two cheap supers are fixed by the recipes; whether the dominant super must be one of those two is itself undecided | the author |
 | [R-TECH23](https://github.com/dwindlehop-pixel/hyades-4x/issues/322) | where the drive state lives — a `DesignWrite` fold in `CardId` order beside `Works` (recommended) or a `WorksWrite` variant (§8.4) | the author |
 
@@ -862,7 +862,7 @@ without a value claim (9.6).
 | `m_r` | one round's mass | kt | 0.00125 (R-WAR44) |
 | `n` | rounds per magazine, 8 per tube | — | R-WAR44 |
 | `M` | the Butte's dry mass | kt | 0.020 |
-| `ρ` | sentry mass per kilotonne defended | — | `Doctrine::sentry_ratio`; the card writes 1e-5 |
+| `ρ` | sentry mass per kilotonne defended | — | `Doctrine::sentry_ratio`; the card writes 1e-5, a placeholder swept from 1e-6 to 1e-3 with no better arm (appendix §D.70) |
 | `D` | a center's holding plus its population | kt | the center |
 | `c_s` | one sentry's price, hull plus magazine | kt | 0.030 |
 
@@ -922,7 +922,7 @@ fixed: *Each center keeps missile sentries in proportion to what it holds.*
 
 The context rows need R-TREE13 (played cards in `Snapshot`).
 
-**9.8 Open.** R-TECH24 (slot, slant and `ρ`; the sweep is T-140), R-WAR44
+**9.8 Open.** R-TECH24 (slot, slant and `ρ`; swept at T-140, appendix §D.70, with no arm beating 1e-5), T-186 (the fixed colony-years cost of any sentry), R-WAR44
 (every missile magnitude), R-WAR48 (a sentry's withdrawal),
 R-MX15 (the ordnance book's key and
 price).

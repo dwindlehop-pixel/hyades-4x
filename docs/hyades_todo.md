@@ -67,13 +67,14 @@ issue covering a staged plan whose stages are tracked inside it.
 
 | Code | Issue | Title |
 |---|---|---|
+| T-186 | [#414](https://github.com/dwindlehop-pixel/hyades-4x/issues/414) | Any sentry costs its holder ~2.5% of colony-years, independent of how many |
 | T-147 | [#32](https://github.com/dwindlehop-pixel/hyades-4x/issues/32) | Bring the card-free spread between empires to about 20 colonies |
 | T-146 | [#33](https://github.com/dwindlehop-pixel/hyades-4x/issues/33) | Make the hex presentation-only; give color its own spacing |
 | T-145 | [#34](https://github.com/dwindlehop-pixel/hyades-4x/issues/34) | Raise the yomi of super and apex forging |
 | T-144 | [#35](https://github.com/dwindlehop-pixel/hyades-4x/issues/35) | ~~Decisions without a cadence: a short-circuit tree, conditioned on events~~ — closed; three timed re-asks remain in [#360](https://github.com/dwindlehop-pixel/hyades-4x/issues/360) |
 | T-143 | [#36](https://github.com/dwindlehop-pixel/hyades-4x/issues/36) | Every empire forges every super — make forging a forge's purpose, then trade supers |
 | T-141 | [#37](https://github.com/dwindlehop-pixel/hyades-4x/issues/37) | ~~Decide whether spent-round debris should be cut~~ — closed (kept) |
-| T-140 | [#38](https://github.com/dwindlehop-pixel/hyades-4x/issues/38) | Sweep the sentry ratio and its thresholds |
+| ~~T-140~~ | [#38](https://github.com/dwindlehop-pixel/hyades-4x/issues/38) | ~~Sweep the sentry ratio and its thresholds~~ — done: no arm beat `ρ = 1e-5`, `m = 1` (§D.70); opened T-186 |
 | T-139 | [#39](https://github.com/dwindlehop-pixel/hyades-4x/issues/39) | Supply lines, and the first missile Design |
 | T-138 | [#40](https://github.com/dwindlehop-pixel/hyades-4x/issues/40) | Supers, apex and the refined Exchange; production priced |
 | T-137 | [#41](https://github.com/dwindlehop-pixel/hyades-4x/issues/41) | Voice tables need played cards and relations in `Snapshot` |

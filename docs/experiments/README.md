@@ -80,6 +80,7 @@ an identifier to its file.
 - **§D.19** — Every leg flies its Design's drive — `survey_accel_g` and `civilian_accel_g` removed
 - **§D.24** — T-139 — missiles, point defense, sentries and the supply line
 - **§D.29** — Combat bit-identity as three tests over six sets of initial conditions
+- **§D.70** — T-140 — the sentry ratio and the launch threshold, swept
 
 ### [`D-mechanisms/exchange-and-freight.md`](D-mechanisms/exchange-and-freight.md)
 
