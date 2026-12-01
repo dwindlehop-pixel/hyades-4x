@@ -2220,7 +2220,8 @@ one, stop and flag it.
   line linking it, and `docs/hyades_decisions.md` gets its row. If it waits on
   another issue, mark it *blocked by* that issue. Existing families:
   `R-MC*` (mineral cost / combat), `R-L*` (loadout), `R-ARENA*`, `R-MX*` (matching),
-  `R-CG*` (counter-graph), `R-XM*` (exotic matter), `R-UI*` (the interface).
+  `R-CG*` (counter-graph), `R-XM*` (exotic matter), `R-UI*` (the interface),
+  `R-VD*` (visual design: hulls, materials, liveries, zoom levels).
 - **Never silently change globally Monte-Carlo-tuned parameters.** They require
   explicit ratification. This includes everything in `combat::CombatConfig`.
 - **Annotate superseded values; don't silently replace them.** Mark placeholders as

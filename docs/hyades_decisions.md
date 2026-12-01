@@ -150,6 +150,34 @@ the issue.
 | R-UI8 | [#213](https://github.com/dwindlehop-pixel/hyades-4x/issues/213) | Which upstream packages the interface takes up now that it may (ruling 14) |
 | R-UI9 | [#214](https://github.com/dwindlehop-pixel/hyades-4x/issues/214) | The client's phone layout and touch magnitudes |
 
+### Visual design — [`Hyades_visual_design.md`](Hyades_visual_design.md) · [`spec: visual design`](https://github.com/dwindlehop-pixel/hyades-4x/issues?q=is%3Aissue+is%3Aopen+label%3A%22spec%3A+visual+design%22)
+
+| Code | Issue | Question |
+|---|---|---|
+| R-VD1 | [#378](https://github.com/dwindlehop-pixel/hyades-4x/issues/378) | Plating rule: tier_dominant or largest_share |
+| R-VD4 | [#379](https://github.com/dwindlehop-pixel/hyades-4x/issues/379) | Hostile livery set: Wada 147 or Wada 237 |
+| R-VD5 | [#380](https://github.com/dwindlehop-pixel/hyades-4x/issues/380) | Hardware colors, greebles, decals and the harmony method |
+| R-VD6 | [#381](https://github.com/dwindlehop-pixel/hyades-4x/issues/381) | A per-hull color balance check (Munsell) |
+| R-VD7 | [#382](https://github.com/dwindlehop-pixel/hyades-4x/issues/382) | The ten hulls' parts, livery blocks, hardpoints and module looks |
+| R-VD8 | [#383](https://github.com/dwindlehop-pixel/hyades-4x/issues/383) | Panel relief |
+| R-VD9 | [#384](https://github.com/dwindlehop-pixel/hyades-4x/issues/384) | The apex prism storm's values |
+| R-VD10 | [#385](https://github.com/dwindlehop-pixel/hyades-4x/issues/385) | Which loadouts, weapon materials and drives a Design may choose |
+| R-VD11 | [#386](https://github.com/dwindlehop-pixel/hyades-4x/issues/386) | Material effect strengths at play distance |
+| R-VD13 | [#387](https://github.com/dwindlehop-pixel/hyades-4x/issues/387) | Default weapon material |
+| R-VD15 | [#388](https://github.com/dwindlehop-pixel/hyades-4x/issues/388) | Engine solid for the MSV and ROU |
+| R-VD16 | [#389](https://github.com/dwindlehop-pixel/hyades-4x/issues/389) | The type languages and the surface rule's tolerance |
+| R-VD17 | [#390](https://github.com/dwindlehop-pixel/hyades-4x/issues/390) | Human scale (meters per hull unit) |
+| R-VD18 | [#391](https://github.com/dwindlehop-pixel/hyades-4x/issues/391) | The livery's color blocks per type |
+| R-VD19 | [#392](https://github.com/dwindlehop-pixel/hyades-4x/issues/392) | The GSV iris |
+| R-VD20 | [#393](https://github.com/dwindlehop-pixel/hyades-4x/issues/393) | Variant K (composites and alloys) |
+| R-VD21 | [#394](https://github.com/dwindlehop-pixel/hyades-4x/issues/394) | Zoom levels: bounds, flock ladder, light shapes, strength bar, knots |
+| R-VD22 | [#395](https://github.com/dwindlehop-pixel/hyades-4x/issues/395) | Owner identity at zooms 1–3; zoom 3 (§12.4) |
+| R-VD23 | [#396](https://github.com/dwindlehop-pixel/hyades-4x/issues/396) | Which stances the liveries show |
+| R-VD24 | [#397](https://github.com/dwindlehop-pixel/hyades-4x/issues/397) | One set of material colors for both modes |
+| R-VD25 | [#398](https://github.com/dwindlehop-pixel/hyades-4x/issues/398) | A hardpoint as a drawn group of the engine's mounts |
+| R-VD26 | [#399](https://github.com/dwindlehop-pixel/hyades-4x/issues/399) | A Design is the base hull plus one signature part |
+| R-VD27 | [#400](https://github.com/dwindlehop-pixel/hyades-4x/issues/400) | How a hull's role is shown by animation |
+
 ### Loadout — [`Hyades_loadout.md`](Hyades_loadout.md) · [`spec: loadout`](https://github.com/dwindlehop-pixel/hyades-4x/issues?q=is%3Aissue+is%3Aopen+label%3A%22spec%3A+loadout%22)
 
 | Code | Issue | Question |

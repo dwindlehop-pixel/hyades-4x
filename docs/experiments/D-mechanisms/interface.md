@@ -600,3 +600,54 @@ window or zoom is the missing measurement for how often the easing still
 moves a light by more than a few pixels a frame (`palette`'s ring fight, at
 14 pixels, is the largest seen).
 
+
+## D.68 The visual design draft: the author's lab and the engine
+
+Supports `Hyades_visual_design.md` (Rev 1) §0, §2, §5.1, §6.1, §8 and §12.
+Two beds: the author's visual lab (`hyades_visual_design.json` format
+version 5 and its tools, outside the repository), whose numbers are recorded
+here as the author's draft gave them and have not been re-run; and the engine
+at `2520a1b`, re-run for this revision.
+
+### D.68.1 Wada harmony (the lab, not re-run)
+
+Pairs of Wada's 159 colors, binned by lightness gap (4 bins) and hue gap (5
+bins, one for pairs with a near-neutral color). Wada placed 1,106 of 12,561
+pairs together. Largest cells: neutral with a lightness gap ≥ 0.40, +0.57;
+analogous hue (< 30°) with a lightness gap < 0.12, −0.40. Every other cell
+lies between −0.30 and +0.13. No confidence interval was computed; the
+missing measurement is a resample of Wada's plates (a bootstrap: recomputing
+the table on plates drawn with replacement) giving each cell's spread.
+
+### D.68.2 The current proposal's checks and shares (the lab, not re-run)
+
+The values in the spec's §8 first table, as the draft reported them.
+Livery shares of a hull's surface: field 9–31%, stripe 0.8–5.8%, trim
+0.5–12%, accent 0–5.4%; plating 13–47%. Zoom 1 models: 196–1,452 triangles.
+Systems and Offensive light colors 0.107 apart in OKLab. Variant K's material
+colors: minimum ΔE 0.078. In the *beams* replay the hulls of one stack are
+under 10⁻¹⁴ ly apart. Each is one measurement on one data file; no spread
+across files exists.
+
+### D.68.3 The engine's hulls (re-run at `2520a1b`)
+
+`cargo run --release --example volume_ladder`, `SimConfig::new(1)`:
+
+| hull | dry kt | radius | `r³` | hold | shell |
+|---|---|---|---|---|---|
+| LSV | 0.02010 | 0.4742 | 0.10664 | 0.08944 | 0.01720 |
+| MSV | 0.10921 | 1.0317 | 1.09800 | 1.00000 | 0.09800 |
+| GSV | 1.31544 | 3.1953 | 32.62278 | 31.62278 | 1.00000 |
+| LCV | 0.02000 | 0.3447 | 0.04097 | 0.02597 | 0.01500 |
+| GCV | 1.09954 | 2.3511 | 12.99582 | 12.03582 | 0.96000 |
+| LOU | 0.02000 | 0.2688 | 0.01942 | 0.00662 | 0.01280 |
+| ROU | 0.10000 | 0.5529 | 0.16906 | 0.09606 | 0.07300 |
+| GOU | 1.02187 | 1.8191 | 6.01987 | 5.08987 | 0.93000 |
+
+The radii equal the draft's to three decimals, so the geometry did not move
+between `db3ed2b` and `2520a1b`. Mount counts from `design_loadout` (a scratch
+example, not landed): LCV 1 beam, LCU 1, GCV (Scarp) 317, GCU 317, LOU 1,
+LOU Butte 0 beams and 1 tube, ROU 12, GOU 440, MSV (Delta) 0. These are
+engine values, exact for this configuration. The draft's hardpoints gave the
+MSV 2 turrets and the GSV 6, which no Systems Design can fill; that is why the
+spec removes them (§0).
