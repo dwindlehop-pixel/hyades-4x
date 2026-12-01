@@ -1,5 +1,5 @@
 # Hyades — Card Design Contract & Balancing
-*The normative spec for what a Hyades card **is**, how its effect realizes in the simulation theater, and how the whole list is balanced by Monte Carlo without a live playerbase. Governs every card (round-1 and beyond) in `hyades_opening_actions_r1.json` and successors. Companion to `Hyades_simulation_model.md` (sim §), `Hyades_command_cards.md` (cmd §), `Hyades_galaxy_and_autopilot.md` (world model), and `Hyades_autopilot_colonization_growth.md` (the first detailed autopilot). Calls flagged **R-Cn**. **Rev 2:** cards issue **instant global orders** executed at light-speed via relativistic event-scheduling (§2, correcting the earlier "no instant" framing); the always-false `arbitrary_input` flag is dropped (the rule in §1 stands). **§11** adds timing attacks: cards whose value accrues for each round the target has not answered (the author's ruling), with R-C8, R-C9 and R-C11 open and R-C10 ratified.*
+*The normative spec for what a Hyades card **is**, how its effect realizes in the simulation theater, and how the whole list is balanced by Monte Carlo without a live playerbase. Governs every card (round-1 and beyond) in `hyades_opening_actions_r1.json` and successors. Companion to `Hyades_simulation_model.md` (sim §), `Hyades_command_cards.md` (cmd §), `Hyades_galaxy_and_autopilot.md` (world model), and `Hyades_autopilot_colonization_growth.md` (the first detailed autopilot). Calls flagged **R-Cn**. **Rev 2:** cards issue **instant global orders** executed at light-speed via relativistic event-scheduling (§2, correcting the earlier "no instant" framing); the always-false `arbitrary_input` flag is dropped (the rule in §1 stands). **§11** adds timing attacks: cards whose value accrues for each round the target has not answered (the author's ruling), with R-C9 and R-C11 open and R-C8 and R-C10 ratified.*
 
 ---
 
@@ -125,7 +125,7 @@ Until 1–4 exist, cards beyond round 1 can be *named and slotted* (saga beats) 
 ---
 
 ## 9. Ratification points
-- ~~**[R-C1](https://github.com/dwindlehop-pixel/hyades-4x/issues/148)** closed list of legal `target_rule` kinds~~ — **resolved (§1.1)** · **[R-C2](https://github.com/dwindlehop-pixel/hyades-4x/issues/149)** realization curves per order family · **[R-C3](https://github.com/dwindlehop-pixel/hyades-4x/issues/150)** scaling house-rules per tree · **[R-C4](https://github.com/dwindlehop-pixel/hyades-4x/issues/151)** lock the engine-efficiency example (magnitude/class/singleton) once hulls exist · **[R-C5](https://github.com/dwindlehop-pixel/hyades-4x/issues/152)** order precedence algebra · **[R-C6](https://github.com/dwindlehop-pixel/hyades-4x/issues/153)** `V` state-vector + exact-vs-estimator · **[R-C7](https://github.com/dwindlehop-pixel/hyades-4x/issues/154)** balance metrics + thresholds · **[R-C8](https://github.com/dwindlehop-pixel/hyades-4x/issues/372)** what counts as answering a timing attack (§11.3) · **[R-C9](https://github.com/dwindlehop-pixel/hyades-4x/issues/373)** a timing attack's value per unanswered round, and the `n` its band is read at (§11.4) · ~~**[R-C10](https://github.com/dwindlehop-pixel/hyades-4x/issues/374)** when the answer moves from tier 0 to tier 1~~ — **resolved (§11.5): answer tier equals attack tier** · **[R-C11](https://github.com/dwindlehop-pixel/hyades-4x/issues/375)** the allocation of timing attacks across Proactive and Reactive trees (§11.6)
+- ~~**[R-C1](https://github.com/dwindlehop-pixel/hyades-4x/issues/148)** closed list of legal `target_rule` kinds~~ — **resolved (§1.1)** · **[R-C2](https://github.com/dwindlehop-pixel/hyades-4x/issues/149)** realization curves per order family · **[R-C3](https://github.com/dwindlehop-pixel/hyades-4x/issues/150)** scaling house-rules per tree · **[R-C4](https://github.com/dwindlehop-pixel/hyades-4x/issues/151)** lock the engine-efficiency example (magnitude/class/singleton) once hulls exist · **[R-C5](https://github.com/dwindlehop-pixel/hyades-4x/issues/152)** order precedence algebra · **[R-C6](https://github.com/dwindlehop-pixel/hyades-4x/issues/153)** `V` state-vector + exact-vs-estimator · **[R-C7](https://github.com/dwindlehop-pixel/hyades-4x/issues/154)** balance metrics + thresholds · ~~**[R-C8](https://github.com/dwindlehop-pixel/hyades-4x/issues/372)** what counts as answering a timing attack~~ — **resolved (§11.3): the answer's effect in the simulation** · **[R-C9](https://github.com/dwindlehop-pixel/hyades-4x/issues/373)** a timing attack's value per unanswered round, and the `n` its band is read at (§11.4) · ~~**[R-C10](https://github.com/dwindlehop-pixel/hyades-4x/issues/374)** when the answer moves from tier 0 to tier 1~~ — **resolved (§11.5): answer tier equals attack tier** · **[R-C11](https://github.com/dwindlehop-pixel/hyades-4x/issues/375)** the allocation of timing attacks across Proactive and Reactive trees (§11.6)
 
 To-do: [#376](https://github.com/dwindlehop-pixel/hyades-4x/issues/376), the timing-attack measurement bed (§11.7).
 
@@ -312,25 +312,23 @@ They are not new decisions.
   attack in any other tree accrues on its own player's stock, or on a stock of
   the target's that is not population.
 
-### 11.3 `OPEN` · R-C8 — what counts as an answer
+### 11.3 `RATIFIED` · R-C8 — an answer is its effect in the simulation (the author's ruling)
 
-**Recommended:** the attack stops accruing when the answer card's writes close
-the attack's mechanism **in the simulation**, so the answer's effect reaches
-the attack at light speed, like every other consequence (§2). Each timing
-attack card names the cards that answer it, and a test asserts that each named
-answer closes the mechanism: the attack's per-year effect, read over the round
-after the answer lands, falls to a stated fraction of its unanswered rate (the
-fraction is a placeholder until measured).
+**A timing attack stops accruing when the answer card's writes close the
+attack's mechanism in the simulation,** so the answer's effect reaches the
+attack at light speed, like every other consequence (§2). Playing the answer
+card is not by itself the answer. Each timing attack card names the cards that
+answer it, and a test asserts that each named answer closes the mechanism: the
+attack's per-year effect, read over the round after the answer lands, falls to
+a stated fraction of its unanswered rate (the fraction is a placeholder until
+measured, §11.7). This adds no replicated state and no inbound channel (design
+law #15).
 
-**Alternative:** the engine checks at each barrier whether the target has played
-a card on the attack's answer list, and the attack's writes stop at that
-barrier with no light-lag. This needs a per-attack record in replicated state
-and a rule outside the simulation.
-
-**What settles it:** the author's ruling (posted as a decision in the project
-thread). The recommendation adds no state and no inbound channel (design law
-#15); the alternative is crisper to read on a card and costs one counter per
-attack in the state digest (netcode B3).
+*Superseded alternative, recorded so it is not re-proposed:* the engine checks
+at each barrier whether the target has played a card on the attack's answer
+list and stops the attack's writes at that barrier with no light-lag —
+rejected, it needs a per-attack record in replicated state (netcode B3) and a
+rule outside the simulation.
 
 ### 11.4 `OPEN` · R-C9 — how value grows per round, and at which `n` it is balanced
 
@@ -339,7 +337,8 @@ proportional to rounds unanswered. A standing write that removes a fixed
 fraction of the target's activity per year does this with no new engine rule.
 
 **Alternative:** `v_r` grows with `r` (for example `v_r = r · v`, so
-`V(n) ∝ n²`). This needs the per-attack counter of R-C8's alternative.
+`V(n) ∝ n²`). This needs a per-attack round counter in replicated state (netcode B3), the
+record R-C8's ruling avoided.
 
 **The constant-rate model is an approximation for the one pair built today.**
 The armed frontier's blockade (`TIER0[15]`) covered 10.8% of rival launches in
@@ -446,7 +445,8 @@ played through `apply_orders` at their barriers.
 
 ### 11.8 Register
 
-[R-C8](https://github.com/dwindlehop-pixel/hyades-4x/issues/372) (what counts as an answer), [R-C9](https://github.com/dwindlehop-pixel/hyades-4x/issues/373) (value per round
+~~[R-C8](https://github.com/dwindlehop-pixel/hyades-4x/issues/372)~~ (resolved: the answer's effect
+in the simulation), [R-C9](https://github.com/dwindlehop-pixel/hyades-4x/issues/373) (value per round
 and the `n` the band is read at), ~~[R-C10](https://github.com/dwindlehop-pixel/hyades-4x/issues/374)~~ (resolved: answer tier
 equals attack tier), [R-C11](https://github.com/dwindlehop-pixel/hyades-4x/issues/375) (the allocation), and the measurement bed
 [#376](https://github.com/dwindlehop-pixel/hyades-4x/issues/376) (§11.7). They are also listed in §9.
