@@ -62,7 +62,7 @@ recommendation (§11).
 | zoom 1: "wrecks stay dark where they drifted" | ruling 22: a wreck fades to a pinpoint after 250 ms of wall time; a wreck coasts (warfare §8.19) | a wreck's model goes dark and fades to a pinpoint over 250 ms, and the pinpoint follows the coasting wreck (§12.2) |
 | zoom 2 strength bar: relative costs Limited 1, Medium 4, General 16 | ruling 17: magnitudes are Band readings. The engine's shell costs are 0.02, 0.10, 1.0 kt (1 : 5 : 50) | the bar reads the engine's cost-ladder Band of the armed hulls' summed cost (§12.3) |
 | zoom 1: General : Limited length ratio "about 6" | equal-volume radius ratio GSV : LSV 6.74, GOU : LOU 6.77 (§5.1) | corrected |
-| §3.5 (Variant K), §5.4 (the ten hulls), §5.5 (hull files), §9, §10, §12.4 | absent from the draft | §5.4 is written here (§5.3–§5.4); §5.5, §9 and §10 are written as open sections or plans; §3.5 and §12.4 are marked missing, and R-VD20 and the zoom-3 half of R-VD22 wait on the author's text |
+| §3.5 (Variant K), §5.4 (the ten hulls), §5.5 (hull files), §9, §10, §12.4 | absent from the draft | Variant K is removed (the author, 2026-12-01; R-VD20 closed). §5.4 is written here (§5.3–§5.4); §5.5, §9 and §10 are written as open sections or plans; §12.4 is marked missing, and the zoom-3 half of R-VD22 waits on the author's text |
 
 ---
 
@@ -74,7 +74,9 @@ From `docs/Hyades_mineral_cost_curve.md` §2:
 
 - **Hulls are not self-similar** (RATIFIED, §2.1).
 - **Roundness falls by role**: Systems > Contact > Offensive (RATIFIED, §2.2).
-  **A General Systems Vehicle is a literal sphere** (`η` = 1).
+  **A General Systems Vehicle is a literal sphere** (`η` = 1). This is a fact
+  about the engine's prices, and the models take it as a design cue, not a
+  constraint (§5.2).
 - **Cost is the shell.** Cost × `η` = `r³ − (r − τ)³`, where `τ` is the
   role's shell thickness (§2.3; `HullType::hull_radius`).
 - **A Systems hull has no payload volume** (§2.3, `reserved_payload_fraction`
@@ -183,10 +185,10 @@ or a merge of the two, is the author's choice on the live editor (ruling 13);
 the candidate must pass both specs' checks (§8 here; interface §6.2's 3:1
 contrast on the ground).
 
-### 3.2 The plating rule — OPEN (R-VD1)
+### 3.2 The plating rule — RATIFIED (R-VD1, the author, 2026-12-01); thresholds and finishes *placeholders*
 
 A hull is painted in **one** material's color, never a blend
-(`materials.plating_rule` = `tier_dominant`):
+— the **tier-dominant** rule:
 
 - The hull's tier comes from the refined shares of the minerals it was built
   from (`World::hull_minerals`, recorded at the bank withdrawal): apex if
@@ -195,8 +197,6 @@ A hull is painted in **one** material's color, never a blend
 - The plating is the largest-share material **of that tier**, in that tier's
   finish. Example: 70% Cyan and 30% Blue is super, so it is painted Blue in
   lacquer.
-
-The alternative, `largest_share`, would paint the 70% Cyan hull in Cyan.
 
 | tier | finish (*placeholders*) |
 |---|---|
@@ -261,14 +261,6 @@ Gains (0.9), speeds and cell sizes are *placeholders*.
   weighted by `1 − Fresnel`, so grazing angles show the mirror.
 
 All storm values are *placeholders*.
-
-### 3.5 Variant K (composites and alloys) — MISSING (R-VD20)
-
-The draft refers to this section (and to four references on thermal tiles,
-gold multilayer insulation and radar-absorbent coatings) but does not contain
-it. Recorded: Variant K's material colors fail the 0.12 minimum ΔE between
-materials (0.078 as the draft reported it, §D.68). R-VD20 — adopt, keep as a comparison, or
-drop — waits on the author's text.
 
 ---
 
@@ -431,24 +423,22 @@ area; `r` is the equal-volume radius in hull units; `τ = (t/r)·r` is the shell
 thickness. Mounts are what `design_loadout` gives the hull (§D.68.3); whether a
 Design on it is armed is the Design's.
 
-### 5.2 The engine's solid sets surface to volume — OPEN (R-VD15, R-VD16)
+### 5.2 Roundness is a design cue, not a constraint — RATIFIED (the author, 2026-12-01)
 
-- **The solid.** Each hull has a reference solid: a cylinder for the Limited
-  hulls and the ROU (the ROU's `η` = 0.73 is the Gangster anchor's cylinder at
-  κ = 4, cost curve §2.2), a prolate spheroid for the MSV and the General hulls
-  (the GSV a sphere). It is solved to the engine's `η` (for the cylinder, on
-  the elongated side of its maximum, 0.874 at κ = 1) and to the volume
-  (4/3)π`r³`. Cylinder: `η = 2(1.5κ)^(2/3)/(1+2κ)`, κ = L/(2ρ); spheroid: the
-  exact prolate surface area. The cost curve calls Medium and Rapid hulls
-  ellipsoids and leaves their semi-axes open (R-MC3a); R-VD15 follows R-MC3a.
-- **The rule.** A hull's **enclosed hull** (its lofts and balls; not trusses,
-  girder rings, decks, masts, weapons or greebles) keeps its
-  area/volume^(2/3) within 10% of the reference solid's (*placeholder*,
-  R-VD16). So the model shows the engine's roundness: a player who sees a
-  round hull is seeing a hull the engine prices as round.
-- **A Design does not change the enclosed hull.** A named Design's signature
-  part (§5.3, principle 3) is hardware or a module, outside the enclosed hull,
-  so every Design on a hull passes the rule the hull passes.
+**No hull's roundness is constrained, and nothing measures it.** The rule of
+thumb: the **relative** roundness of the engine's reference shapes is
+approximately held across the ten types and their named Designs — the GSV
+the roundest, the Systems hulls rounder than the Contact hulls, the Contact
+hulls rounder than the Offensive ones, and the LOU the least round (§5.1's
+`η`). The purpose is to give a designer cues, not to bound the design space
+or set a measurable goal; no test checks it (§8).
+
+The reference shapes the cue is read from: a cylinder for the Limited hulls
+and the ROU (the ROU's `η` = 0.73 is the Gangster anchor's cylinder at
+κ = 4, cost curve §2.2), and a prolate spheroid for the MSV and the General
+hulls (the GSV a sphere), each solved to the engine's `η` and to the volume
+(4/3)π`r³`. The cost curve calls Medium and Rapid hulls ellipsoids and leaves
+their semi-axes open (R-MC3a); R-VD15 follows R-MC3a.
 
 ### 5.3 The design bible: principles — OPEN (R-VD16, R-VD26)
 
@@ -498,7 +488,7 @@ ratified):
 3. **A Design is the base hull plus one signature part.** The base hull's
    geometry is the same for every Design on that hull (EVE's
    conservative-base rule). A named Design adds at most one signature part —
-   a boom, a ring, a rack, a step — outside the enclosed hull (§5.2), and its
+   a boom, a ring, a rack, a step — as hardware or a module, and its
    hardpoint fit (§6.1). `Unnamed` draws the base hull only.
 4. **A signature part is at least 2 px at zoom 1** in one screen dimension,
    from the view the camera most often has: at least 0.17 of the hull's length
@@ -568,7 +558,6 @@ read, so the Lineup, the game and the checks cannot draw a hull differently.
 |---|---|
 | `kind` | `Loft` (cross-sections along the hull axis), `Ball` (an ellipsoid), `Box`, `Cylinder`, `Cone`, `Truss` (a frame member) |
 | `at`, `size` | position and extents in hull units, relative to the hull's radius `r` |
-| `enclosed` | whether it counts toward the enclosed hull of §5.2's surface check |
 | `paint` | which channel each face takes: plating, a livery slot (§4.3), hardware, weapon material |
 | `hardpoints` | the hardpoints on the part (§6.1) |
 | `greebles` | coverage on its plating faces (§5.6) |
@@ -631,7 +620,6 @@ only once a weapons Design specifies one (R-VD10).
 | ROU | 3 blisters (top, port, starboard) over s 0.40–0.72, 0.5; spinal 0.45 × 0.20 |
 | GOU | 5 waist blisters over s 0.30–0.50 (top, port, starboard, two below), 0.42; 3 nose blisters over s 0.62–0.88 (top, port, starboard), 0.30; spinal 0.26 × 0.10 |
 
-Weapons do not count toward the surface rule (§5.2).
 
 ### 6.2 The weapon material — OPEN (R-VD13)
 
@@ -705,7 +693,6 @@ on first run are recorded in §D.68, and the reported column is not a golden.
 | livery–plating harmony: worst (livery, material) mean; mean of 49 | −0.251 (`Client` on Blue); 0.008 | reported once the harmony method of §2 is built; not in the prototype |
 | material pairs Wada placed together | 6 of 21 | reported once the Wada data of §2 exists; not in the prototype |
 | livery color pairs Wada placed together | 27 of 42 | reported once the Wada data of §2 exists; not in the prototype |
-| enclosed hull area/volume^(2/3) over the engine solid's: worst \|ratio − 1\| | 0.090 (GCU) at 72 grid cells; 0.091 (GOU) at 128 | ≤ 0.10 |
 | every mesh vertex and normal finite | — | required |
 
 Added by this revision, each against the engine:
@@ -794,7 +781,7 @@ step is a GitHub issue (§11, last table).
 
 | code | decision | current value | what would settle it |
 |---|---|---|---|
-| [R-VD1](https://github.com/dwindlehop-pixel/hyades-4x/issues/378) | Plating rule: `tier_dominant` or `largest_share` (§3.2) | `tier_dominant` | the author's choice on the zoom 0 view of a mixed-bill hull |
+| ~~[R-VD1](https://github.com/dwindlehop-pixel/hyades-4x/issues/378)~~ | ~~Plating rule~~ — **resolved**: tier-dominant; `largest_share` removed (§3.2) | — | ratified by the author, 2026-12-01 |
 | [R-VD4](https://github.com/dwindlehop-pixel/hyades-4x/issues/379) | Hostile set: Wada 147 or Wada 237 (§4.1) | 147 | the author's choice on the live view |
 | [R-VD5](https://github.com/dwindlehop-pixel/hyades-4x/issues/380) | Hardware share and its rim and cut colors (Buffy Citrine, Dark Slate Purple), greeble shades and work-light shares, greeble coverage per hull, decals, the harmony method (§2, §4.4, §5.6) | as in §5.6 | the author's review on the zoom 0 Lineup |
 | [R-VD6](https://github.com/dwindlehop-pixel/hyades-4x/issues/381) | A balance check: area-weighted OKLab mean per hull near neutral (Munsell) | not computed | computing it on `hulls.rs` (§9.1), then the author's judgment whether to make it a test |
@@ -805,11 +792,11 @@ step is a GitHub issue (§11, last table).
 | [R-VD11](https://github.com/dwindlehop-pixel/hyades-4x/issues/386) | Material effect strengths at play distance (§3.3); the super names (T-142) | §3.3 | the author's review at zoom 0 |
 | [R-VD13](https://github.com/dwindlehop-pixel/hyades-4x/issues/387) | Default weapon material | Magenta (Rosepeter) | the author's choice |
 | [R-VD15](https://github.com/dwindlehop-pixel/hyades-4x/issues/388) | Engine solid for the MSV and ROU | spheroid (MSV), cylinder (ROU) | R-MC3a |
-| [R-VD16](https://github.com/dwindlehop-pixel/hyades-4x/issues/389) | The type languages (§5.3.1) and the surface rule's tolerance (§5.2) | ±10% | the author's review of the Lineup |
+| [R-VD16](https://github.com/dwindlehop-pixel/hyades-4x/issues/389) | The type languages (§5.3.1). The surface rule is removed: roundness is a cue (§5.2, the author, 2026-12-01) | §5.3.1 | the author's review of the Lineup |
 | [R-VD17](https://github.com/dwindlehop-pixel/hyades-4x/issues/390) | Human scale | 56 m per hull unit | the author's choice |
 | [R-VD18](https://github.com/dwindlehop-pixel/hyades-4x/issues/391) | The livery's color blocks per type (§4.3) | §4.3 | the author's review at zooms 0 and 1 |
 | [R-VD19](https://github.com/dwindlehop-pixel/hyades-4x/issues/392) | The GSV iris: blades, opening, interior | not specified in the draft | the author's text |
-| [R-VD20](https://github.com/dwindlehop-pixel/hyades-4x/issues/393) | Variant K (composites and alloys): adopt, keep as a comparison, or drop | §3.5 missing | the author's text for §3.5 |
+| ~~[R-VD20](https://github.com/dwindlehop-pixel/hyades-4x/issues/393)~~ | ~~Variant K (composites and alloys)~~ — **resolved**: removed from the spec | — | ratified by the author, 2026-12-01 |
 | [R-VD21](https://github.com/dwindlehop-pixel/hyades-4x/issues/394) | Zoom levels: bounds, class steps, flock ladder, light shapes, strength bar, knot form (§12) | §12 | the author's play of the zoom 1 prototype on the demo games |
 | [R-VD22](https://github.com/dwindlehop-pixel/hyades-4x/issues/395) | Owner identity at zooms 1–3 under ruling 27; how zoom 3 marks a contested flow; §12.4 | seat color on counts and cluster rings (recommended) | the author's ruling, and the text of §12.4 |
 | ~~[R-VD23](https://github.com/dwindlehop-pixel/hyades-4x/issues/396)~~ | ~~Which stances the liveries show, and in which group (§4.1)~~ — **resolved**: the ratified stance enum in three groups (§4.1) | — | ratified by the author, 2026-12-01 |
@@ -986,4 +973,3 @@ on a hex edge is marked, but has no §12.4. It waits on the author's text.
 - CCP Games, [*Iconic Ships Reimagined — The Minmatar Rupture*](https://www.eveonline.com/news/view/iconic-ships-reimagined-the-minmatar-rupture) (2017): faction surface treatment, silhouette from several views, base hull and bolted-on variants, the polygon cost of concealed detail (§5.3).
 - CCP Games, [*The Dominix, Work In Progress And A New Art Director*](https://www.eveonline.com/news/view/the-dominix-work-in-progress-and-a-new-art-director) (2015): keeping a ship's silhouette across a redesign (§5.3).
 - GameSpot, [*Stars! Supernova Genesis Preview*](https://www.gamespot.com/articles/stars-supernova-genesis-preview/1100-2614169/) and [*Stars! Supernova — First Impression*](https://www.gamespot.com/articles/stars-supernova-first-impression/1100-2579780/): hull types and component counts, weapons not distinct by race (§5.3).
-- Cited by the draft for §3.5, which is missing: NASA, D. R. Jenkins, [*The Shuttle's Thermal Protection System*](https://www.nasa.gov/history/sts1/pages/tps.html); Space.com, [*SpaceX's Hexagon Tiles for Starship Heat Shield Pass Fiery Test*](https://www.space.com/spacex-starship-hexagon-heat-shield-tile-test.html) (2019); NOAA NESDIS, [*As Good As Gold: Are Satellites Covered in Gold Foil?*](https://www.nesdis.noaa.gov/news/good-gold-are-satellites-covered-gold-foil) (2016); Air & Space, [*The Science of Stealth*](https://www.airspacemag.com/military-aviation/the-science-of-stealth-569190).

@@ -154,7 +154,7 @@ the issue.
 
 | Code | Issue | Question |
 |---|---|---|
-| R-VD1 | [#378](https://github.com/dwindlehop-pixel/hyades-4x/issues/378) | Plating rule: tier_dominant or largest_share |
+| R-VD1 | [#378](https://github.com/dwindlehop-pixel/hyades-4x/issues/378) | ~~Plating rule: tier_dominant or largest_share~~ — resolved (visual design §3.2: tier-dominant) |
 | R-VD4 | [#379](https://github.com/dwindlehop-pixel/hyades-4x/issues/379) | Hostile livery set: Wada 147 or Wada 237 |
 | R-VD5 | [#380](https://github.com/dwindlehop-pixel/hyades-4x/issues/380) | Hardware colors, greebles, decals and the harmony method |
 | R-VD6 | [#381](https://github.com/dwindlehop-pixel/hyades-4x/issues/381) | A per-hull color balance check (Munsell) |
@@ -165,11 +165,11 @@ the issue.
 | R-VD11 | [#386](https://github.com/dwindlehop-pixel/hyades-4x/issues/386) | Material effect strengths at play distance |
 | R-VD13 | [#387](https://github.com/dwindlehop-pixel/hyades-4x/issues/387) | Default weapon material |
 | R-VD15 | [#388](https://github.com/dwindlehop-pixel/hyades-4x/issues/388) | Engine solid for the MSV and ROU |
-| R-VD16 | [#389](https://github.com/dwindlehop-pixel/hyades-4x/issues/389) | The type languages and the surface rule's tolerance |
+| R-VD16 | [#389](https://github.com/dwindlehop-pixel/hyades-4x/issues/389) | The type languages (the surface rule is removed) |
 | R-VD17 | [#390](https://github.com/dwindlehop-pixel/hyades-4x/issues/390) | Human scale (meters per hull unit) |
 | R-VD18 | [#391](https://github.com/dwindlehop-pixel/hyades-4x/issues/391) | The livery's color blocks per type |
 | R-VD19 | [#392](https://github.com/dwindlehop-pixel/hyades-4x/issues/392) | The GSV iris |
-| R-VD20 | [#393](https://github.com/dwindlehop-pixel/hyades-4x/issues/393) | Variant K (composites and alloys) |
+| R-VD20 | [#393](https://github.com/dwindlehop-pixel/hyades-4x/issues/393) | ~~Variant K (composites and alloys)~~ — resolved (removed from visual design) |
 | R-VD21 | [#394](https://github.com/dwindlehop-pixel/hyades-4x/issues/394) | Zoom levels: bounds, flock ladder, light shapes, strength bar, knots |
 | R-VD22 | [#395](https://github.com/dwindlehop-pixel/hyades-4x/issues/395) | Owner identity at zooms 1–3; zoom 3 (§12.4) |
 | R-VD23 | [#396](https://github.com/dwindlehop-pixel/hyades-4x/issues/396) | ~~Which stances the liveries show~~ — resolved (visual design §4.1: the ratified stance enum in three groups) |
