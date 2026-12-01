@@ -670,3 +670,65 @@ it has been spoken for. Confidence about 80%, from a four-seed ablation at
 one price age and the census on one seed; netting in-flight cargo against a
 table read fresh at every decision would separate the netting from the
 staleness, and would say whether a fresh read is worth its cost at all.
+
+## D.69 A hauler's demand as a share of its center: three arms (T-99)
+
+**Question.** `freighter_hull` sized a new hauler for `min(rock yield,
+center fabrication rate)`. A center served by `n` haulers absorbs its
+fabrication rate once, so the demand term was an upper bound per hauler. Which
+reading of demand scores highest on the tree composite?
+
+**Bed.** `examples/tree_gradient` with `TG_SWEEP` and no values (base runs
+only), 3 seats, 1,500 yr, seeds 1, 7, 42, 31337, 2, 3, 5, 11. Each arm was a
+scratch build of `main` at `3bc40f3`, selected by an environment variable that
+did not land. Paired per-seed log ratios against `main`, reported as % change,
+mean ± standard error over the 8 seeds. "Up" counts seeds with a positive
+composite.
+
+| arm | demand a new hauler sizes for | composite | up | Expansion | Growth | Production |
+|---|---|---|---|---|---|---|
+| price | fabrication rate × the center's unheld share of its next works bill, weighted by the rock's color mix | +0.40 ± 0.52 | 4/8 | +0.46 ± 0.23 | −0.01 ± 0.90 | +0.82 ± 1.33 |
+| delivery | fabrication rate − deliveries received, a 50-yr exponential average | +0.11 ± 0.23 | 3/8 | +0.05 ± 0.05 | +0.57 ± 0.87 | −0.26 ± 0.85 |
+| **count** | **fabrication rate / (n + 1)**, `n` = haulers in role `Freighter` bound for the center | **+3.44 ± 0.57** | **8/8** | **+3.11 ± 0.22** | **+3.09 ± 1.08** | **+4.16 ± 0.99** |
+
+The count arm was run twice: counting every vehicle with a shuttle bound for
+the center, and counting only those in role `Freighter`. Both runs gave
+bit-identical stocks on all 8 seeds. On this bed no hull that has left the
+role keeps a destination that changes a sizing decision.
+
+Per-seed composite, count arm: +6.12, +4.23, +2.72, +3.75, +2.92, +4.50, +0.65,
++2.61 (seeds in the order above).
+
+**Census** (means over the 8 seeds; the hull counts are hauler orders at the
+build decision):
+
+| arm | Limited | Medium | General | freight delivered, kt | hauler hull spend, kt |
+|---|---|---|---|---|---|
+| main | 1,028 | 4,358 | 757 | 2,071,426 | 1,154.9 |
+| price | 1,358 | 4,169 | 608 | — | — |
+| delivery | 1,669 | 3,844 | 620 | — | — |
+| count | 960 | 5,046 | 124 | 2,105,921 | 475.8 |
+
+Paired against `main`, the count arm delivered **+1.90% ± 1.19** freight and
+spent **−58.46% ± 1.34** on hauler hulls.
+
+**Mechanism.** This is a decomposition, not an ablation. Freight delivered is
+within 1.6 standard errors of unchanged. Hauler spend fell by 679 kt per run
+on average, nearly all of it General hulls: 757 orders fell to 124. The
+inference, in its own sentence: the General hulls the ceiling bought at
+well-served centers delivered no freight the center could not otherwise
+receive, and the 679 kt they cost went to colonizers and works instead, which
+is where Expansion's +3.11% and Production's +4.16% come from. My confidence
+in that inference is moderate. A run of the count arm that charged each hauler
+the hull the ceiling would have chosen, while building the hull the share
+chose, would separate the saved capital from any change in freight and would
+settle it.
+
+The price and delivery arms both moved the mix toward Limited hulls and kept
+most of the General orders (608 and 620). Their composites are inside one
+standard error of zero.
+
+**Ruling.** The author's ruling of 2026-12-01: land the arm with the highest
+tree KPIs. The count arm landed, as a census maintained on every role and
+destination write (`Simulation::haulers_bound`) rather than a scan. Its
+reproduction of the scratch arm was checked on seeds 1 and 7 at 1,500 yr.

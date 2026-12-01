@@ -3781,6 +3781,20 @@ pub struct Simulation {
     /// which `spawn_courier` schedules unconditionally, and an in-flight hull
     /// is at no site so no engagement can destroy it.
     picket_inbound: BTreeMap<u64, u32>,
+    /// **How many haulers each center is the destination of** (T-99): the
+    /// hulls in role `Freighter` whose [`Shuttle::destination`] is that
+    /// center, keyed by the center's entity id. [`Self::freighter_hull`] reads
+    /// it to size a new hauler for its share of the center's fabrication rate.
+    ///
+    /// Maintained, not recounted, and kept exact by one rule: every write of a
+    /// role or a destination goes through [`Self::set_role`] /
+    /// [`Self::set_destination`], which call [`Self::recount_hauler`].
+    /// `hauler_post` is the other half — the center each vehicle is counted
+    /// at — so a change moves one count from the old center to the new one
+    /// with no scan. `the_hauler_census_matches_a_full_scan` checks it against
+    /// a scan after a run.
+    haulers_bound: BTreeMap<u64, u32>,
+    hauler_post: BTreeMap<u64, Entity>,
     /// **How many worlds each seat is holding**, so the build decision can ask
     /// in `O(1)`. Derivable from [`Self::picket`] by scanning it, which is
     /// hundreds of entries on a run that plays the card — §4's locality rule
@@ -4154,6 +4168,8 @@ impl Simulation {
             combat: CombatConfig::default(),
             picket: BTreeMap::new(),
             picket_inbound: BTreeMap::new(),
+            haulers_bound: BTreeMap::new(),
+            hauler_post: BTreeMap::new(),
             picket_count: vec![0; n],
             blockade: BTreeMap::new(),
             blockade_bound: BTreeMap::new(),
@@ -4316,7 +4332,7 @@ impl Simulation {
                     let station = matches!(f.role, Role::Picket | Role::Reserve);
                     let role = if station { f.role } else { Role::Reserve };
                     self.world.owner.insert(e, PlayerId(seat as u32));
-                    self.world.role.insert(e, role);
+                    self.set_role(e, role);
                     self.world.hull_type.insert(e, f.hull);
                     self.stamp_loadout(e, built);
                     self.world.home_center.insert(e, home);
@@ -4930,7 +4946,7 @@ impl Simulation {
         } else {
             // No owned world at all (shouldn't happen — the homeworld always
             // is one) — fall back to Reserve rather than lose the ship.
-            self.world.role.insert(vehicle, Role::Reserve);
+            self.set_role(vehicle, Role::Reserve);
             self.park(vehicle, here);
         }
     }
@@ -5181,7 +5197,7 @@ impl Simulation {
                 // re-tasks a parked colonizer, so this retires an object that
                 // was already inert and stops the double count.
                 self.park(vehicle, here);
-                self.world.role.insert(vehicle, Role::Scrapped);
+                self.set_role(vehicle, Role::Scrapped);
             }
         } else {
             // Contested (R-AC8): a systems vehicle returns home, carried pop
@@ -5420,7 +5436,7 @@ impl Simulation {
     ///
     /// Returns the arrival time.
     fn launch_picket(&mut self, vehicle: Entity, origin: Vec3, world: Entity, delay: f64) -> f64 {
-        self.world.role.insert(vehicle, Role::Picket);
+        self.set_role(vehicle, Role::Picket);
         self.world.voyage.insert(vehicle, Voyage { target: world, heading_bias: None, hops: 0 });
         let dest = *self.world.position.get(world).unwrap();
         // The hull's own empty acceleration, not a flat constant (R-WAR9). An
@@ -5937,7 +5953,7 @@ impl Simulation {
             mass += self.world.cargo.get(e).copied().unwrap_or_default().total().on_scale::<units::Mass>();
             self.world.pop_cargo.insert(e, Kilotons::ZERO);
             self.world.cargo.insert(e, Minerals::default());
-            self.world.role.insert(e, Role::Scrapped);
+            self.set_role(e, Role::Scrapped);
             self.world.motion.remove(e);
             self.world.hull_damage.remove(e);
         }
@@ -6016,7 +6032,7 @@ impl Simulation {
                 };
                 if let Some(d) = d {
                     sh.destination = d;
-                    self.world.shuttle.get_mut(vehicle).unwrap().destination = d;
+                    self.set_destination(vehicle, d);
                     priced = true;
                 }
             }
@@ -6186,7 +6202,7 @@ impl Simulation {
                 match self.plan_next(p, hull, here, &cargo, room, table) {
                     Some(Next::Pickup(next, claim, buyer)) => {
                         self.claim_route(vehicle, p, next, claim);
-                        self.world.shuttle.get_mut(vehicle).unwrap().destination = buyer;
+                        self.set_destination(vehicle, buyer);
                         let to = *self.world.position.get(next).unwrap();
                         let accel = self.laden_accel(vehicle);
                         let arrive = self.set_leg(vehicle, here, to, accel, 0.0);
@@ -6203,7 +6219,7 @@ impl Simulation {
                     None => home,
                 }
             };
-            self.world.shuttle.get_mut(vehicle).unwrap().destination = dest;
+            self.set_destination(vehicle, dest);
             let cargo = self.world.cargo.get(vehicle).copied().unwrap_or_default();
             self.net_committed_delivery(p, dest, &cargo);
 
@@ -6283,6 +6299,7 @@ impl Simulation {
                 s.destination = buyer;
                 s.stops = 0;
             }
+            self.recount_hauler(vehicle);
             self.schedule_at(arrive, EventKind::FreighterArrive { vehicle });
         }
     }
@@ -6294,7 +6311,7 @@ impl Simulation {
         // re-taskable, never auto-scrapped (`Hyades_vehicle_roles.md` §4.6).
         // Scrapping is confirmed only for an exhausted Scout (§4.1), handled
         // separately in `sys_contact_arrive`.
-        self.world.role.insert(vehicle, Role::Reserve);
+        self.set_role(vehicle, Role::Reserve);
         self.world.withdrawing.remove(vehicle);
         // **Unload before parking** (R-O74). A bounced Colonizer is carrying
         // people and minerals that were debited from its home center, and this
@@ -6352,7 +6369,7 @@ impl Simulation {
         let owner = self.world.owner.get(vehicle).copied();
         let hull = self.world.hull_type.get(vehicle).copied().unwrap_or(HullType::LimitedContactVehicle);
         let dry = hull_dry_mass(hull, &self.config);
-        self.world.role.insert(vehicle, Role::Scrapped);
+        self.set_role(vehicle, Role::Scrapped);
         self.park(vehicle, here);
 
         let dest = self.nearest_owned_planet(owner.map(|o| o.0 as usize).unwrap_or(0), here);
@@ -6539,7 +6556,7 @@ impl Simulation {
             c.pop();
         }
         self.load_side_cargo(miner, owner, rock, load, moved);
-        self.world.role.insert(miner, Role::Freighter);
+        self.set_role(miner, Role::Freighter);
         self.side_runs.insert(miner.0, SideRun::Delivery { dest });
         self.side_run_count += 1;
         let arrive = self.set_leg(miner, here, dest_at, accel, 0.0);
@@ -6555,7 +6572,7 @@ impl Simulation {
                 self.deliver_side_cargo(vehicle, owner, dest);
                 // Back to the rock, which rejoins the crew on arrival.
                 let Some(rock) = self.world.voyage.get(vehicle).map(|v| v.target) else { return };
-                self.world.role.insert(vehicle, Role::Miner);
+                self.set_role(vehicle, Role::Miner);
                 let from = *self.world.position.get(dest).unwrap();
                 let to = *self.world.position.get(rock).unwrap();
                 let accel = self.laden_accel(vehicle);
@@ -6582,7 +6599,7 @@ impl Simulation {
             SideRun::Homeward { center } => {
                 self.deliver_side_cargo(vehicle, owner, center);
                 if self.world.owner.get(center) == Some(&owner) {
-                    self.world.role.insert(vehicle, Role::Colonizer);
+                    self.set_role(vehicle, Role::Colonizer);
                     self.embark(vehicle, center, 0.0);
                 } else {
                     // Home was lost while the ship was away: nobody there to
@@ -8675,19 +8692,25 @@ impl Simulation {
     /// build. Builds are orders of magnitude rarer than arrivals, which is the
     /// budget `AGENTS.md` §4 actually sets.
     ///
-    /// **What the demand term is not.** It is a *ceiling*, not this hauler's
-    /// share: a center served by ten pairs can absorb its fabrication rate once,
-    /// not ten times. Turning it into a share needs a per-center hauler census,
-    /// which is not `O(1)` from here — carried as **T-99**. The supply term has
-    /// no such caveat: it is exactly this rock's yield to this player.
+    /// **The demand term is this hauler's share** (T-99, the author's ruling of
+    /// 2026-12-01: the option with the highest tree KPIs). A center served by
+    /// ten haulers absorbs its fabrication rate once, not ten times, so a new
+    /// hauler sizes for `fabrication_rate / (n + 1)`, where `n` is the haulers
+    /// already bound for the center ([`Self::haulers_bound`]) and the `+ 1` is
+    /// the one being built. The supply term is exactly this rock's yield to
+    /// this player. Measured against the ceiling: composite +3.44% ± 0.57,
+    /// 8/8 seeds, with General haulers 6.1x fewer, hauler spend −58% and
+    /// freight delivered +1.9% ± 1.2 (appendix §D.69).
     fn freighter_hull(&self, p: usize, center: Entity, outpost: Entity, crew: usize) -> HullType {
         // Supply: the rock's yield per year, as `sys_mining_tick` computes it.
         let deposit = self.world.density.get(outpost).map(|d| d.total_mass()).unwrap_or(Kilotons::ZERO);
         let work = crowding_factor(crew.max(1) as f64, deposit, &self.config);
         let per_tick = deposit.kilotons() * (self.config.outpost_mining_fraction * work).min(1.0);
         let supply = per_tick / self.config.mining_tick_years.max(1e-12);
-        // Demand: what the destination can fabricate per year.
-        let demand = self.fabrication_rate(center);
+        // Demand: this hauler's share of what the destination can fabricate
+        // per year.
+        let bound = self.haulers_bound.get(&center.0).copied().unwrap_or(0);
+        let demand = self.fabrication_rate(center) / f64::from(bound + 1);
         let flow = supply.min(demand).max(0.0);
 
         let (Some(&a), Some(&b)) = (self.world.position.get(center), self.world.position.get(outpost)) else {
@@ -8791,11 +8814,53 @@ impl Simulation {
     /// pool (`Hyades_vehicle_roles.md` §4.6). It keeps its position — Reserve is
     /// a standing state, not a recall — so the flight it will eventually make is
     /// paid from wherever the rock left it.
+    /// Write a vehicle's role. Every role write outside the tests comes through
+    /// here, so the hauler census ([`Self::haulers_bound`]) cannot drift.
+    pub(super) fn set_role(&mut self, e: Entity, role: Role) {
+        self.world.role.insert(e, role);
+        self.recount_hauler(e);
+    }
+
+    /// Point a hauler at a new destination, keeping the census exact.
+    fn set_destination(&mut self, vehicle: Entity, destination: Entity) {
+        if let Some(s) = self.world.shuttle.get_mut(vehicle) {
+            s.destination = destination;
+        }
+        self.recount_hauler(vehicle);
+    }
+
+    /// Move `e` in the hauler census to wherever its role and destination now
+    /// put it: counted at its destination while it is a `Freighter` with a
+    /// shuttle, uncounted otherwise. `O(log n)`.
+    fn recount_hauler(&mut self, e: Entity) {
+        let now = match (self.world.role.get(e), self.world.shuttle.get(e)) {
+            (Some(Role::Freighter), Some(s)) => Some(s.destination),
+            _ => None,
+        };
+        let was = self.hauler_post.get(&e.0).copied();
+        if was == now {
+            return;
+        }
+        if let Some(c) = was {
+            if let Some(n) = self.haulers_bound.get_mut(&c.0) {
+                *n -= 1;
+                if *n == 0 {
+                    self.haulers_bound.remove(&c.0);
+                }
+            }
+            self.hauler_post.remove(&e.0);
+        }
+        if let Some(c) = now {
+            *self.haulers_bound.entry(c.0).or_default() += 1;
+            self.hauler_post.insert(e.0, c);
+        }
+    }
+
     fn release_to_reserve(&mut self, vehicle: Entity, role: Role, at: PlanetId) {
         self.release_route(vehicle);
         let Some(&owner) = self.world.owner.get(vehicle) else { return };
         let p = owner.0 as usize;
-        self.world.role.insert(vehicle, Role::Reserve);
+        self.set_role(vehicle, Role::Reserve);
         match role {
             Role::Miner => self.reserve_miners[p].push(vehicle),
             _ => self.reserve_freighters[p].push(vehicle),
@@ -8831,7 +8896,7 @@ impl Simulation {
     fn retask_miner(&mut self, e: Entity, p: usize, center: Entity, target: Entity) {
         let from = self.position_at(e, self.clock).unwrap_or(Vec3::ZERO);
         let dest = *self.world.position.get(target).unwrap();
-        self.world.role.insert(e, Role::Miner);
+        self.set_role(e, Role::Miner);
         self.world.voyage.insert(e, Voyage { target, heading_bias: None, hops: 0 });
         self.world.home_center.insert(e, center);
         let accel = self.laden_accel(e);
@@ -8859,9 +8924,10 @@ impl Simulation {
     fn retask_freighter(&mut self, e: Entity, p: usize, center: Entity, outpost: Entity) {
         let from = self.position_at(e, self.clock).unwrap_or(Vec3::ZERO);
         let dest = *self.world.position.get(outpost).unwrap();
-        self.world.role.insert(e, Role::Freighter);
+        self.set_role(e, Role::Freighter);
         self.world.home_center.insert(e, center);
         self.world.shuttle.insert(e, Shuttle { base: outpost, outpost, destination: center, outbound: true, stops: 0 });
+        self.recount_hauler(e);
         self.hauler_record.entry((p as u32, outpost.0)).or_default().0 += 1;
         let accel = self.laden_accel(e);
         let arrive = self.set_leg(e, from, dest, accel, 0.0);
@@ -9269,7 +9335,7 @@ impl Simulation {
         let hull = built.hull;
         let e = self.world.spawn();
         self.world.owner.insert(e, PlayerId(p as u32));
-        self.world.role.insert(e, role);
+        self.set_role(e, role);
         self.world.hull_type.insert(e, hull);
         self.stamp_composition(e, hull, &built.mix);
         self.stamp_loadout(e, built);
@@ -9432,7 +9498,7 @@ impl Simulation {
             .min_by(|x, y| x.0.total_cmp(&y.0).then(x.1.cmp(&y.1)));
         let Some((_, at)) = pile else { return false };
         let pile = Entity(at);
-        self.world.role.insert(e, Role::Freighter);
+        self.set_role(e, Role::Freighter);
         self.world.cargo.insert(e, Minerals::default());
         self.world.pop_cargo.insert(e, Kilotons::ZERO);
         self.world.home_center.insert(e, center);
@@ -9457,12 +9523,13 @@ impl Simulation {
         let dest = *self.world.position.get(outpost).unwrap();
         let e = self.world.spawn();
         self.world.owner.insert(e, PlayerId(p as u32));
-        self.world.role.insert(e, Role::Freighter);
+        self.set_role(e, Role::Freighter);
         self.world.hull_type.insert(e, hull);
         self.world.design_class.insert(e, Class::freighter_for(hull));
         self.world.cargo.insert(e, Minerals::default());
         self.world.home_center.insert(e, center);
         self.world.shuttle.insert(e, Shuttle { base: outpost, outpost, destination: center, outbound: true, stops: 0 });
+        self.recount_hauler(e);
         self.hauler_record.entry((p as u32, outpost.0)).or_default().0 += 1;
         let accel = self.laden_accel(e);
         let arrive = self.set_leg(e, from, dest, accel, launch_delay);
@@ -9514,7 +9581,7 @@ impl Simulation {
             let dest = *self.world.position.get(target).unwrap();
             let e = self.world.spawn();
             self.world.owner.insert(e, PlayerId(p as u32));
-            self.world.role.insert(e, Role::Scout);
+            self.set_role(e, Role::Scout);
             self.world.hull_type.insert(e, built.hull);
             self.stamp_composition(e, built.hull, &built.mix);
             self.stamp_loadout(e, built);
@@ -17359,6 +17426,72 @@ mod tests {
         );
         let throttled = sim.freighter_hull(0, starved, rock, 1);
         assert!(throttled < rich, "a destination that cannot fabricate must not buy a {rich:?}, got {throttled:?}");
+    }
+
+    /// **A hauler sizes for its share of the center, not the whole of it**
+    /// (T-99). The same rich rock that buys a General hull for a center no
+    /// hauler serves buys a smaller one once the center has haulers bound for
+    /// it, because the fabrication rate is now split `n + 1` ways. Built
+    /// through the engine's own role and destination writes, so the census
+    /// the decision reads is the one the run maintains.
+    #[test]
+    fn a_well_served_center_buys_a_smaller_hauler() {
+        let mut sim = Simulation::with_baseline(test_galaxy(2, 5), test_cfg(5));
+        let center = sim.world.player_info.get(sim.player_entity[0]).unwrap().home;
+        let rock = sim.planet_entity[11];
+        let d = sim.world.density.get_mut(rock).unwrap();
+        for b in Basic::ALL {
+            d.set(b, Kilotons::new(1e9 / 3.0));
+        }
+        let alone = sim.freighter_hull(0, center, rock, 1);
+        assert_eq!(alone, HullType::GeneralSystems, "an unserved center takes the whole rate, got {alone:?}");
+
+        let fab = sim.fabrication_rate(center);
+        let mut served = alone;
+        for _ in 0..100_000 {
+            let f = sim.world.spawn();
+            sim.world.owner.insert(f, PlayerId(0));
+            sim.world
+                .shuttle
+                .insert(f, Shuttle { base: rock, outpost: rock, destination: rock, outbound: true, stops: 0 });
+            sim.set_role(f, Role::Freighter);
+            sim.set_destination(f, center);
+            served = sim.freighter_hull(0, center, rock, 1);
+            if served < alone {
+                break;
+            }
+        }
+        let n = sim.haulers_bound.get(&center.0).copied().unwrap_or(0);
+        assert!(served < alone, "{n} haulers bound for a center fabricating {fab} kt/yr still buy a {served:?}");
+
+        // Leaving the role takes the hull out of the count.
+        let last = Entity(*sim.hauler_post.keys().next_back().unwrap());
+        sim.set_role(last, Role::Reserve);
+        assert_eq!(sim.haulers_bound.get(&center.0).copied().unwrap_or(0), n - 1, "a parked hauler serves nothing");
+    }
+
+    /// **The census is a running count, so it is checked against a scan.**
+    /// After a run long enough to build, park and re-route haulers, the count
+    /// of `Freighter`s bound for each center equals a recount over every
+    /// vehicle. A role or destination write that bypassed
+    /// [`Simulation::set_role`] / [`Simulation::set_destination`] would show
+    /// here as a mismatch.
+    #[test]
+    fn the_hauler_census_matches_a_full_scan() {
+        let mut cfg = test_cfg(7);
+        cfg.horizon_years = 200.0;
+        let mut sim = Simulation::with_baseline(test_galaxy(3, 7), cfg);
+        sim.run();
+        let mut scan: BTreeMap<u64, u32> = BTreeMap::new();
+        for (i, s) in sim.world.shuttle.items.iter().enumerate() {
+            let (Some(s), Some(Some(Role::Freighter))) = (s, sim.world.role.items.get(i)) else { continue };
+            *scan.entry(s.destination.0).or_default() += 1;
+        }
+        let bound: u32 = scan.values().sum();
+        assert!(bound >= 20, "non-vacuous: {bound} haulers bound at the horizon");
+        let parked: usize = sim.reserve_freighters.iter().map(|v| v.len()).sum();
+        assert!(parked > 0, "non-vacuous: some hauler has left the role and must be out of the count");
+        assert_eq!(sim.haulers_bound, scan, "the maintained census drifted from the vehicles");
     }
 
     #[test]

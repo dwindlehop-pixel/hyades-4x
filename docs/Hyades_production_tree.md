@@ -243,6 +243,10 @@ work-years and **−17% colony-years**.
 nothing about the years spent saving for an indivisible purchase.** When a
 decision picks among lumpy purchases, price the wait as well as the return.
 
+Demand in that `load` is the hauler's **share** of its center's fabrication
+rate, `fabrication_rate / (n + 1)` over the `n` haulers already bound for the
+center (T-99, `RATIFIED`; growth spec §5.9a, appendix §D.69).
+
 **5.6 `OPEN` — R-PROD2: what a Production card does to the ladder, if anything.**
 The ladder is geometry, so a card cannot move `F_mass = F_cost^(3/2)` without
 breaking design law #3. What it *can* move is `eta_works` (the bill), `fab_cap`
