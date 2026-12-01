@@ -159,7 +159,7 @@ the issue.
 | R-VD5 | [#380](https://github.com/dwindlehop-pixel/hyades-4x/issues/380) | Hardware colors, greebles, decals and the harmony method |
 | R-VD6 | [#381](https://github.com/dwindlehop-pixel/hyades-4x/issues/381) | A per-hull color balance check (Munsell) |
 | R-VD7 | [#382](https://github.com/dwindlehop-pixel/hyades-4x/issues/382) | The ten hulls' parts, livery blocks, hardpoints and module looks |
-| R-VD8 | [#383](https://github.com/dwindlehop-pixel/hyades-4x/issues/383) | Panel relief |
+| R-VD8 | [#383](https://github.com/dwindlehop-pixel/hyades-4x/issues/383) | Panel relief and plate sizes by tier |
 | R-VD9 | [#384](https://github.com/dwindlehop-pixel/hyades-4x/issues/384) | The apex prism storm's values |
 | R-VD10 | [#385](https://github.com/dwindlehop-pixel/hyades-4x/issues/385) | Which loadouts, weapon materials and drives a Design may choose |
 | R-VD11 | [#386](https://github.com/dwindlehop-pixel/hyades-4x/issues/386) | Material effect strengths at play distance |

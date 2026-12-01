@@ -131,7 +131,7 @@ A ship carries five kinds of surface, each with one job.
 | **plating** | Design: the hull's dominant material, its tier drawn as a finish | armor panels, and the panels under the livery display |
 | **weapon material** | Design: the material the weapons are made of | weapon housings, spinal barrels, blister pods |
 | **livery** (a display, §4.3) | the viewing seat's stance toward the owner | projected as color blocks on whole faces of the hull's parts: field on the type's largest faces, stripe a band across the main mass, trim on chamfers, chines or deck edges, accent on one small part (§4.3) |
-| **hardware** | nothing; it shows the ship is built | gray (frame, steel, dark): frame between panels, decks, masts, engine blocks, barrels and cells. No hull carries external struts, trusses or girder cages (§5.3 principle 7). Colored: rings on Contact towers and capacitor banks (**rim**). Greebles take the plating's own color, darkened (**greeble**, **greeble_dark**), §5.6. All hardware carries human-scale texture |
+| **hardware** | nothing; it shows the ship is built | gray (frame, steel, dark): frame between panels, struts and lattice sections standing in place of plating, decks, masts, engine blocks, barrels and cells. No strut holds a plated part off the hull (§5.3 principle 7). Colored: rings on Contact towers and capacitor banks (**rim**). Greebles take the plating's own color, darkened (**greeble**, **greeble_dark**), §5.6. All hardware carries human-scale texture |
 | **decal** (a display, §4.3) | the owner's seat | projected over one panel on each flank |
 
 **Harmony** — OPEN, a method for comparing color pairs (R-VD5); **not built
@@ -500,10 +500,12 @@ ratified):
    a shape, the part follows it — a mnemonic, not a requirement.
 6. **Weapons and drives are components.** A module looks the same on every
    hull (§6.1), in the Design's weapon material (§6.2).
-7. **No external struts on a working ship.** Every part is mounted on the
-   hull's skin or on another part: no trusses, girder cages or open frames
-   holding a tank in space. A working ship looks built to carry load, and an
-   exposed frame reads as scaffolding.
+7. **Struts are structure, not supports** (the author, 2026-12-01). A strut
+   or lattice may be exposed where it *is* the hull: a section of open
+   structure standing in place of plating, inside the hull's outline. It
+   never stands off the hull holding a plated part, a tank or a module in
+   space — no trusses, girder cages or open frames around a working ship.
+   Every plated part is mounted on the hull's skin or on another plated part.
 
 #### 5.3.1 One language per type
 
@@ -646,6 +648,7 @@ reviews.
 | scale | the engine has no length unit. At 56 m per unit the GSV is about 360 m across (R-VD17); the Culture fiction's GSV is tens of kilometers (`Hulls_classes_the_qualitative_counter-graph.md`), and the cost curve keeps the engine's ratios, not the fiction's lengths |
 | fine texture | hardware slots carry staggered plates about 1.6 m × 0.9 m with grooves and per-plate tone and roughness, inside 6.4 m × 3.6 m plates (`ships.texture`); plating carries it at 0.35 strength. Zoom 0 only |
 | greebles | per hull (`greebles`: `coverage` and weights, merged over the kind's), on plating faces only (never on livery faces, decals or weapons). They take the plating's own color darkened (`greeble` ×0.62, `greeble_dark` ×0.36, applied to the sRGB-encoded color before linearizing), rough (0.68–0.72), weakly metallic (0.30–0.35) (`ships.greebles.remap`: steel → greeble, frame → greeble_dark) |
+| plates by tier | the plating is laid as plates, and the plating's tier (§3.2) sets their size and shape (the author, 2026-12-01; sizes *placeholders*). **Basic:** roughly standardized — rectangles of one size, 6.4 m × 3.6 m, in staggered rows along the hull axis; seams are zoom 0 detail. **Super and apex:** much larger plates of variable shape — polygons cut to the hull's curvature, from about 25 m across on a super hull up to a whole face on an apex hull, so the seams read at zoom 1 on Medium and General hulls and tell a refined hull from a basic one before its color does (R-VD8) |
 | panel relief | 0.15 `τ` (R-VD8) |
 
 ---
@@ -859,7 +862,7 @@ step is a GitHub issue (§11, last table).
 | [R-VD5](https://github.com/dwindlehop-pixel/hyades-4x/issues/380) | Hardware share and its rim and cut colors (Buffy Citrine, Dark Slate Purple), greeble shades and work-light shares, greeble coverage per hull, decals, the harmony method (§2, §4.4, §5.6) | as in §5.6 | the author's review on the zoom 0 Lineup |
 | [R-VD6](https://github.com/dwindlehop-pixel/hyades-4x/issues/381) | A balance check: area-weighted OKLab mean per hull near neutral (Munsell) | not computed | computing it on `hulls.rs` (§9.1), then the author's judgment whether to make it a test |
 | [R-VD7](https://github.com/dwindlehop-pixel/hyades-4x/issues/382) | All ten hulls under the type languages: parts, livery blocks, hardpoint layouts and module looks (§5.4–§6.1). The earlier ratification of the Limited and Medium hulls applied to profile bodies this replaces | §5.4, §6.1 | the author's review of the Lineup at zoom 0 and zoom 1 |
-| [R-VD8](https://github.com/dwindlehop-pixel/hyades-4x/issues/383) | Panel relief | 0.15 `τ` | the author's review at zoom 0 |
+| [R-VD8](https://github.com/dwindlehop-pixel/hyades-4x/issues/383) | Panel relief, and plate sizes and shapes by tier (§5.6: basic standardized, super and apex much larger and variable, RATIFIED; the magnitudes are placeholders) | 0.15 `τ`; basic 6.4 m × 3.6 m; super from ~25 m; apex up to a whole face | the author's review at zooms 0 and 1 |
 | [R-VD9](https://github.com/dwindlehop-pixel/hyades-4x/issues/384) | Apex storm values (§3.4) | §3.4 | the author's review at zoom 0 |
 | [R-VD10](https://github.com/dwindlehop-pixel/hyades-4x/issues/385) | Which loadouts, weapon materials and drives a Design may choose per hull; drones and the four drive looks, neither in the engine (§6.1, §7) | beam and missile as built; drive looks proposed | a weapons Design that specifies a drone or a weapon bill, and T-136's drive write |
 | [R-VD11](https://github.com/dwindlehop-pixel/hyades-4x/issues/386) | Material effect strengths at play distance (§3.3); the super names (T-142) | §3.3 | the author's review at zoom 0 |
