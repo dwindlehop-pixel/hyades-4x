@@ -1,4 +1,5 @@
-//! Throughput + metric probe on the standard bed: `tput [horizon_years] [seed,seed,...]`.
+//! Throughput + metric probe on the standard bed:
+//! `tput [horizon_years] [seed,seed,...] [cycle_years]`.
 use hyades_engine::prelude::*;
 fn main() {
     let h: f64 = std::env::args().nth(1).and_then(|s| s.parse().ok()).unwrap_or(800.0);
@@ -6,9 +7,13 @@ fn main() {
         Some(v) => v.split(',').filter_map(|s| s.trim().parse().ok()).collect(),
         None => vec![1, 7],
     };
+    let cycle: Option<f64> = std::env::args().nth(3).and_then(|s| s.parse().ok());
     for seed in seeds {
         let mut cfg = SimConfig::new(seed);
         cfg.horizon_years = h;
+        if let Some(c) = cycle {
+            cfg.cycle_years = c;
+        }
         let mut sim = Simulation::with_baseline(Galaxy::generate(GalaxyConfig::new(3, seed)).unwrap(), cfg);
         let t0 = std::time::Instant::now();
         let r = sim.run();

@@ -1279,6 +1279,23 @@ struct Shipping {
 ///   `infra_bill` became payable in every color.
 ///
 /// A berth clearing and minerals landing ask it directly, as before.
+/// **Where a center's economy tick interval stands** (T-95).
+///
+/// The economy step (the `$` faucet, mining, growth) is a rate over an
+/// interval. A band crossing inside an interval advances it by `partial`
+/// years; the tick then advances the remainder, `cycle_years − partial`, so an
+/// interval with no crossing is advanced by exactly `cycle_years` as before.
+#[derive(Clone, Copy, Debug, Default)]
+struct EconClock {
+    /// Years of the current interval already advanced by crossings.
+    partial: f64,
+    /// When the next `ProductionTick` fires.
+    next_tick: f64,
+    /// Bumped each time a crossing is scheduled; a crossing event carrying an
+    /// older value is stale.
+    generation: u64,
+}
+
 #[derive(Clone, Copy, Debug)]
 struct Declined {
     saving: bool,
@@ -2810,6 +2827,13 @@ enum EventKind {
     /// wake it — mining is what changes a saving center's situation, so the
     /// mining step is the right place to reconsider.
     ProductionTick { center: Entity },
+    /// **A center's population crosses a band edge** (T-95, the author's
+    /// ruling of 2026-12-01). Solved from the closed-form logistic at the
+    /// center's last economy step and raised at the crossing, so a decision
+    /// waiting on a population band is asked when the band is reached rather
+    /// than at the next tick. `generation` drops a crossing a later step
+    /// superseded.
+    BandCrossing { center: Entity, generation: u64 },
     /// **A production center decides what to build** — the event that replaced
     /// the cadence (R-O69).
     ///
@@ -3957,6 +3981,10 @@ pub struct Simulation {
     /// **What each center's last declined decision is waiting on**, keyed by
     /// center ([`Declined`]).
     declined: BTreeMap<u64, Declined>,
+    /// **Each center's economy clock** (T-95), keyed by center: where its
+    /// current tick interval stands, so a band crossing can advance the
+    /// economy part of the way and the tick advance the rest.
+    econ_clock: BTreeMap<u64, EconClock>,
     /// **The hull Design each center last chose** (planet entity id), whose
     /// twin it keeps wanting until it can pay one (`FleetSeeding::twin_bill`).
     /// Empty unless a bed seeds twins.
@@ -4177,6 +4205,7 @@ impl Simulation {
             scanned_colony_class: vec![0; n],
             scanned_mining_class: vec![0; n],
             declined: BTreeMap::new(),
+            econ_clock: BTreeMap::new(),
             twin_design: BTreeMap::new(),
             forges: BTreeSet::new(),
             super_runs: BTreeMap::new(),
@@ -4812,6 +4841,7 @@ impl Simulation {
             EventKind::ReturnArrive { vehicle } => self.sys_return_arrive(vehicle),
             EventKind::MiningTick { outpost } => self.sys_mining_tick(outpost),
             EventKind::ProductionTick { center } => self.sys_production_tick(center),
+            EventKind::BandCrossing { center, generation } => self.sys_band_crossing(center, generation),
             EventKind::BuildDecision { center } => self.sys_build_decision(center),
             EventKind::ContractDue { id } => self.sys_contract_due(id),
             EventKind::ScrapArrive { vehicle } => self.sys_scrap_arrive(vehicle),
@@ -6649,14 +6679,17 @@ impl Simulation {
         // ledger and the faucet land inert and the bed stays bit-identical, so
         // the first thing that spends `$` is measured against a known baseline
         // (§10.7 stages 1–3).
-        self.credit(pe, self.config.dollar_per_fabrication * self.fabrication_rate(center) * self.config.cycle_years);
-
-        // 1) Local mining: the center works its own density into its stockpile.
-        self.mine_own_deposit(center, center_pid);
-
-        // 2) Grow: population logistic toward `K`, paid for out of the planet's
-        // standing biological mass.
-        self.grow_population(center, center_pid, &doctrine);
+        //
+        // **The interval is what is left of this tick after any band crossing
+        // inside it advanced part of it** (T-95, [`EconClock`]); with no
+        // crossing it is exactly `cycle_years`.
+        let cycle = self.config.cycle_years;
+        let clock = self.clock;
+        let ec = self.econ_clock.entry(center.0).or_default();
+        let dt_years = cycle - ec.partial;
+        ec.partial = 0.0;
+        ec.next_tick = clock + cycle;
+        self.advance_economy(center, center_pid, &doctrine, dt_years);
 
         // 3) Decide, but only if the yard is free.
         //
@@ -6689,11 +6722,93 @@ impl Simulation {
         }
 
         self.schedule(self.config.cycle_years, EventKind::ProductionTick { center });
+        self.schedule_band_crossing(center, &doctrine);
+    }
+
+    /// **The economy step over `dt_years`**: the `$` faucet, the center's own
+    /// mining, and the population logistic. Rates over an interval, so the
+    /// interval is the argument (T-95): a tick passes what is left of its
+    /// cycle, a band crossing the years since the last step.
+    fn advance_economy(&mut self, center: Entity, center_pid: PlanetId, doctrine: &Doctrine, dt_years: f64) {
+        let pe = self.player_entity[self.world.owner.get(center).unwrap().0 as usize];
+        self.credit(pe, self.config.dollar_per_fabrication * self.fabrication_rate(center) * dt_years);
+        let scale = self.tick_scale(dt_years);
+        // 1) Local mining: the center works its own density into its stockpile.
+        self.mine_own_deposit(center, center_pid, scale);
+        // 2) Grow: population logistic toward `K`, paid for out of the planet's
+        // standing biological mass.
+        self.grow_population(center, center_pid, doctrine, scale);
+    }
+
+    /// **Schedule the center's next band crossing, if it falls before its next
+    /// tick** (T-95). The logistic has a closed form, so the time it reaches a
+    /// band edge is solved, not discovered on the next sweep:
+    ///
+    /// ```text
+    /// t = ln( E·(K − x) / (x·(K − E)) ) / r
+    /// ```
+    ///
+    /// with `x` the population, `K` the carrying capacity, `E` the next edge
+    /// between them, all in kt, and `r = growth_rate / rate_reference_years`
+    /// per year. It holds growing toward `K` and shrinking toward it alike.
+    /// The biomass draw can only slow growth, so a crossing solved this way is
+    /// a lower bound on the time; a crossing that finds the edge not yet
+    /// reached costs one decision that changes nothing. At most one crossing
+    /// is scheduled per interval, so a crossing adds at most one event per
+    /// tick per center.
+    fn schedule_band_crossing(&mut self, center: Entity, doctrine: &Doctrine) {
+        let r = doctrine.growth_rate / self.config.rate_reference_years.max(1e-12);
+        let x = self.world.population.get(center).unwrap().max(units::POPULATION_SEED_FLOOR).kilotons();
+        let k = self.world.factors.get(center).unwrap().k_mass().kilotons();
+        if r <= 0.0 || k <= 0.0 || x <= 0.0 {
+            return;
+        }
+        let edge = if x < k {
+            self.bands.edges.iter().map(|e| e.kilotons()).find(|&e| e > x && e < k)
+        } else {
+            self.bands.edges.iter().rev().map(|e| e.kilotons()).find(|&e| e <= x && e > k)
+        };
+        let Some(e) = edge else { return };
+        let t = transcendental::ln(e * (k - x) / (x * (k - e))) / r;
+        // A margin past the root, so the step lands on the far side of the edge:
+        // the step's `exp` is a fit with relative error 5.2e-9, so the margin
+        // buys 1e-7 of relative growth, `1e-7 / r` years (about 6e-6 yr at the
+        // shipped rate).
+        let t = t + 1e-7 / r;
+        let ec = self.econ_clock.get_mut(&center.0).unwrap();
+        if t.is_nan() || t <= 0.0 || self.clock + t >= ec.next_tick {
+            return;
+        }
+        ec.generation += 1;
+        let generation = ec.generation;
+        self.schedule(t, EventKind::BandCrossing { center, generation });
+    }
+
+    /// **A band crossing** (T-95): advance the economy to now, then ask the
+    /// center to decide if what its last declined decision waited on moved —
+    /// which a new population band does.
+    fn sys_band_crossing(&mut self, center: Entity, generation: u64) {
+        let Some(owner) = self.world.owner.get(center).copied() else { return };
+        let Some(ec) = self.econ_clock.get(&center.0).copied() else { return };
+        if ec.generation != generation {
+            return;
+        }
+        let since = self.clock - (ec.next_tick - self.config.cycle_years + ec.partial);
+        if since <= 0.0 {
+            return;
+        }
+        self.econ_clock.get_mut(&center.0).unwrap().partial += since;
+        let doctrine = *self.world.doctrine.get(self.player_entity[owner.0 as usize]).unwrap();
+        let center_pid = *self.world.planet_id.get(center).unwrap();
+        self.advance_economy(center, center_pid, &doctrine, since);
+        if self.free_berths(center) > 0 && !self.still_declined(center) {
+            self.sys_build_decision(center);
+        }
     }
 
     /// Step 1 of [`Self::sys_production_tick`]: the center works its own
     /// deposit into its holding (T-06 split it out; no behavior change).
-    fn mine_own_deposit(&mut self, center: Entity, center_pid: PlanetId) {
+    fn mine_own_deposit(&mut self, center: Entity, center_pid: PlanetId, scale: f64) {
         let amt = {
             let d = self.world.density.get(center).unwrap();
             let stock = d.total_mass();
@@ -6705,7 +6820,7 @@ impl Simulation {
             // one runs on `cycle_years`; an *outpost*'s extraction runs on
             // `mining_tick_years` and is left alone, since that cadence is not
             // what this scales.
-            stock.kilotons() * (self.config.outpost_mining_fraction * work * self.tick_scale()).min(1.0)
+            stock.kilotons() * (self.config.outpost_mining_fraction * work * scale).min(1.0)
         };
         if amt > 0.0 {
             let extracted = self.world.density.get_mut(center).unwrap().extract(Kilotons::new(amt));
@@ -6726,7 +6841,7 @@ impl Simulation {
     /// Step 2 of [`Self::sys_production_tick`]: one closed-form logistic step
     /// of the population, paid out of biomass, then biosphere regrowth (T-06
     /// split it out; no behavior change).
-    fn grow_population(&mut self, center: Entity, center_pid: PlanetId, doctrine: &Doctrine) {
+    fn grow_population(&mut self, center: Entity, center_pid: PlanetId, doctrine: &Doctrine, scale: f64) {
         // **Two constraints, two units, and they are not the same constraint.**
         // The logistic ceiling `K = min(hab, bio_max, infra)` is a Band — a
         // magnitude tier — and says how large this world's civilization can
@@ -6751,7 +6866,7 @@ impl Simulation {
         // **Per *cycle*, so they scale with the step** (T-88). Both are rates
         // over an interval and the interval is `cycle_years`; without this the
         // tick size is a hidden multiplier on the whole economy.
-        let dt = self.tick_scale();
+        let dt = scale;
         let growth = doctrine.growth_rate * dt;
         let regen = self.config.biosphere_regen_rate * doctrine.biosphere_regen_bonus * dt;
         let k = self.world.factors.get(center).unwrap().k();
@@ -7503,14 +7618,16 @@ impl Simulation {
         self.sys_build_decision(center);
     }
 
-    /// **How much of a reference cycle this tick is** (T-88).
+    /// **How much of a reference cycle an economy step of `dt_years` is**
+    /// (T-88; the interval is an argument since T-95).
     ///
     /// Every per-cycle rate is multiplied by this, which is what makes
     /// [`SimConfig::cycle_years`] an *integration step* rather than a knob that
-    /// silently rescales the economy. Exactly `1.0` at the shipped values.
+    /// silently rescales the economy. Exactly `1.0` for a whole tick at the
+    /// shipped values; a band crossing passes the part of a tick it advances.
     #[inline]
-    fn tick_scale(&self) -> f64 {
-        self.config.cycle_years / self.config.rate_reference_years.max(1e-12)
+    fn tick_scale(&self, dt_years: f64) -> f64 {
+        dt_years / self.config.rate_reference_years.max(1e-12)
     }
 
     /// **How many berths this center has spare** (T-69). Zero means every slip
@@ -13109,6 +13226,41 @@ mod tests {
     /// bit, that a center reads exactly `exp(0) = 1`, that a founding raises
     /// the field to the new center's term exactly where that center is the
     /// nearer, and that losing a center rebuilds the field without it.
+    /// **T-95: a band crossing is solved from the closed-form logistic and
+    /// raised at the crossing.** A homeworld is put 3% below a band edge it
+    /// can reach; the crossing must be scheduled before the next tick, and
+    /// advancing the economy to it must land the population on the far side
+    /// of the edge, with the advanced years recorded as part of the interval.
+    #[test]
+    fn a_band_crossing_is_scheduled_at_the_closed_form_time_and_lands_past_the_edge() {
+        let mut sim = Simulation::with_baseline(test_galaxy(3, 1), test_cfg(1));
+        let home = sim.world.player_info.get(sim.player_entity[0]).unwrap().home;
+        let k = sim.world.factors.get(home).unwrap().k_mass();
+        let e = *sim.bands.edges.iter().find(|&&e| e < k).expect("an edge below K");
+        sim.world.population.insert(home, Kilotons::new(e.kilotons() * 0.97));
+        // Ample biomass, so the draw cannot throttle the step.
+        sim.world.factors.get_mut(home).unwrap().biomass = k * 10.0;
+        let before = sim.bands.level(*sim.world.population.get(home).unwrap());
+        sim.econ_clock.insert(home.0, EconClock { partial: 0.0, next_tick: sim.config.cycle_years, generation: 0 });
+        let doctrine = *sim.world.doctrine.get(sim.player_entity[0]).unwrap();
+        sim.queue.clear();
+        sim.schedule_band_crossing(home, &doctrine);
+        let ev = sim.queue.pop().expect("a crossing before the next tick").0;
+        let EventKind::BandCrossing { center, generation } = ev.kind else { panic!("expected a band crossing") };
+        assert!(ev.time > 0.0 && ev.time < sim.config.cycle_years, "crossing at {} yr", ev.time);
+        sim.clock = ev.time;
+        sim.sys_band_crossing(center, generation);
+        let after = *sim.world.population.get(home).unwrap();
+        assert!(after >= e, "the step lands past the edge: {} kt against {} kt", after.kilotons(), e.kilotons());
+        assert!(after.kilotons() < e.kilotons() * 1.0001, "and not far past it: {} kt", after.kilotons());
+        assert!(sim.bands.level(after) > before, "the population is in the next band");
+        assert_eq!(sim.econ_clock[&home.0].partial, ev.time, "the advanced years are part of the interval");
+        // A stale generation is dropped without advancing anything.
+        sim.clock = ev.time + 1.0;
+        sim.sys_band_crossing(center, generation + 7);
+        assert_eq!(*sim.world.population.get(home).unwrap(), after);
+    }
+
     #[test]
     fn the_centrality_field_follows_the_nearest_center() {
         let mut sim = Simulation::with_baseline(test_galaxy(3, 1), test_cfg(1));
