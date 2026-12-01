@@ -48,7 +48,7 @@ recommendation (§11).
 
 | draft said | repository says | resolution |
 |---|---|---|
-| values live in `hyades_visual_design.json`; tools `wada_harmony.py`, `lab.js`, `livery6.py`, `livery7.py`, `lab/zoom.js`, `analysis/zoom_data.py` | none of these files is in the repository | **RATIFIED (the author, 2026-12-01): the lab files stay outside the repository.** This spec states every value; the implementation writes them fresh into the viewer crate (§9.1). A dotted name such as `ships.scale` names a field of that new data module. The numbers the lab measured are reported in §D.68 and are re-measured by the repository's own tests (§8), not imported |
+| values live in the author's lab (a data file, an editor and analysis scripts) | the lab is not in the repository | **RATIFIED (the author, 2026-12-01): the lab files stay outside the repository.** This spec states every value; the implementation writes them fresh into the viewer crate (§9.1). A dotted name such as `ships.scale` names a field of that new data module. The numbers the lab measured are reported in §D.68 and are re-measured by the repository's own tests (§8), not imported |
 | tests in `viewer/tests/design.rs` (ruling 12) | the viewer crate has `viewer/tests/contract.rs` only | `design.rs` is to be written, test-first (§8, §10) |
 | engine numbers "at commit `db3ed2b`" | `HullType::geometry` and `hull_radius` give the same `η`, `τ` and `r` at `2520a1b` (re-run, §D.68) | cited at `2520a1b`; the table (§5.1) adds dry mass, which since T-96 includes the drive and differs from the shell cost |
 | MSV 2 turrets, GSV 6 turrets (§6.1) | a Systems hull's reserved payload fraction is 0 (`HullType::geometry`), so `design_loadout` gives every Systems hull zero beams and zero tubes, at every size | **Systems hulls carry no hardpoints.** A Systems hull is unarmed by the ratified geometry (`Hyades_mineral_cost_curve.md` §2.3). Removed from §6.1 |
@@ -727,7 +727,7 @@ works from this spec and the engine, and creates what it needs:
 | livery search | `viewer/examples/livery_search.rs` (§4.2) | §4.1, §4.2 |
 | the Lineup (all ten hulls and every named Design at zoom 1 size) | a page in `web/` beside `palette.html` | `hulls.rs` |
 
-No Python and no data file outside Rust: the viewer crate already holds the
+No scripts and no data file outside Rust: the viewer crate already holds the
 color math, and a constant in Rust is reachable by the renderer, the tests
 and the palette editor with no loader. Every tool runs inside `AGENTS.md`
 §2's 60-second rule or stays out of CI.
