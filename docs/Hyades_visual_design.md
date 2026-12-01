@@ -481,10 +481,20 @@ principles from them, never a shape, a name, a color scheme or a silhouette.
 **The principles** (each a *placeholder* rule until R-VD16 and R-VD26 are
 ratified):
 
-1. **Silhouette first.** At zoom 1 a hull is identified by its outline in one
-   flat color. Each hull is checked as a solid silhouette at 12, 19 and 31 px
-   from the top, the side and the front. Two Designs whose silhouettes match
-   from any of the three views at their zoom 1 size fail.
+1. **Silhouette first, from every angle.** At zoom 1 a hull is identified by
+   its outline in one flat color. The galaxy view is top-down (interface
+   §6.1) and a hull flies in 3D, so any view of it can reach the screen,
+   turned to any heading. Each hull is checked as a solid silhouette at its
+   zoom 1 length (12, 19.2 or 30.7 px) from 40 directions spread over the
+   sphere, each turned onto its long axis, against every view of every other
+   hull (§8). A Design whose silhouette from some angle matches another
+   hull's from some angle fails.
+   **A mass that tells a Design apart breaks the outline along at least two
+   of the three axes** (*placeholder*, from §D.68.4): a tall element also
+   reaches forward, aft or sideways, and a flat element also bends. A mass
+   that extends along one axis only disappears when seen along that axis: in
+   the first draft, Watchfire's terraces and Vigil's tower vanished from
+   above, and Tripwire seen edge-on matched an LOU seen broadside.
 2. **Each hull has a ruleset, and every Design on it keeps it** (the
    author, 2026-12-01). The ruleset (§5.3.1) fixes the design elements every
    Design on that hull shares — how its edges are chamfered, how its surfaces
@@ -642,8 +652,9 @@ A new Design is written in this order, and lands as a row in §5.4.
    other Design on the hull, because a named Design changes the counter
    graph. Then the stage's budget (principle 9).
 6. **Check it:** every element of its hull's ruleset (§5.3.1), principle 4's
-   2 px, and §8's silhouette difference from every other Design on the same
-   hull in at least one of the top, side and front views.
+   2 px, and principle 1's silhouette difference from every other hull and
+   Design from every angle (§8). Add its massing to
+   `docs/visual/silhouettes/volumes.py` and run `compare.py 0.08 true`.
 7. **Name it** under §5.3.3, then add its row to §5.4 and its hardpoints to
    §6.1.
 
@@ -682,26 +693,26 @@ Design.
 | **LCV** | 0 | a low wedge-shaped deck, wider than long, with a small island aft |
 | **LCU** | 1 | a short heavy foot under a swept sail as tall as the hull is long, a dish at the sail's tip |
 | **LOU** | 1 | a long narrow armored body with a hooded front and swept tail vanes |
-| **MSV** | 1 | an egg-shaped reservoir with a bridge set into its front and a drive cluster aft |
+| **MSV** | 1 | an egg-shaped reservoir with a bridge set into its front, a hauling band round its waist and a drive cluster aft |
 | **ROU** | 1 | a hunched armored body with a keel below and three weapon blisters at the waist |
 | **GSV** | 2 | a great sphere with an iris at the front (R-VD19) and a drive collar aft |
-| **GCV** | 2 | a spheroid core under layered flight decks that spread wider than the core |
+| **GCV** | 2 | a spheroid core under layered flight decks: long chamfered slabs that spread sideways, wider than the core, never round (a round deck seen from above reads as the GSV's sphere) |
 | **GCU** | 2 | a spheroid core under a tall tapering tower, a dish crowning it |
 | **GOU** | 2 | a broad armored body, wider than tall, with a split prow, a spinal, and nose and waist blisters |
 
 | Design: proposed name (engine `Class`) | hull · role (engine) | stage | character | massing and gesture | mount points and hardware |
 |---|---|---|---|---|---|
 | **Taproot** (Meadow) | LSV · Miner | 0 | a tick that has found its host: it clamps on and drinks | primary: the reservoir, squat and heavy. Secondary: two great curved jaws hanging from its belly, longer than the reservoir and open wide. Small: tooth ridges, a cab hunched low at the front. Gesture: **hunched**, everything pulled down toward the rock. Contrast: smooth reservoir, toothed jaws | two jaw mounts on the belly, each ending in a cutting head; an ore intake between them; tool racks along the cab |
-| **Wanderlust** (Spur) | LSV · Scout | 1 | a dandelion seed: light, curious, always leaving | primary: the reservoir, slimmed. Secondary: a sensor lance as long as the hull again, ending in an open dish wider than the reservoir. Small: a lit tip, two fine vanes. Gesture: **reaching**, a long line forward to a wide flower | a sensor lance on a nose mount with an open dish at its tip; no weapon mount |
+| **Wanderlust** (Spur) | LSV · Scout | 1 | a dandelion seed: light, curious, always leaving | primary: the reservoir, slimmed. Secondary: a sensor lance as long as the hull again, ending in an open dish twice the reservoir's width. Small: a lit tip, two fine vanes. Gesture: **reaching**, a long line forward to a wide flower | a sensor lance on a nose mount with an open dish at its tip; no weapon mount |
 | **Outrider** (Tor) | LCV · Scout, armed survey | 0 | the first light an empire sends ahead of itself: a broad, quiet hull with an observatory where its crew stand watch, and a lantern at its bow | primary: a crescent deck like a manta, its wingtips reaching aft of the stern, a raised spine. Secondary: a glass observatory dome lit warm from inside; the lantern, an open cage of curved ribs holding a sensor lens ahead of the bow; two drive nacelles in the trailing edge. Small: window rows behind the leading edge, whisker antennas, the beam on the starboard wing. Gesture: **gliding**, leaning toward what is ahead. Contrast: smooth plated shell, open glowing lantern | one beam mount on the starboard wing's leading edge (the author, 2026-12-01); the lantern on the bow; whisker antennas ahead of it |
-| **Watchfire** (Cairn) | LCV · Picket | 1 | a hilltop beacon that never sleeps | primary: the wedge deck. Secondary: a stepped stack of three terraces rising from the deck's center, as tall as the hull is wide. Small: a fire basket on the top terrace, window slits on each step. Gesture: **upright**, a pyramid on a plank. Contrast: wide base, narrow lit peak | one beam mount on the top terrace beside the beacon; sensor masts on the lower terraces |
-| **Seedfall** (Delta) | MSV · Colonizer | 1 | a seed pod, ready to split and sow | primary: the egg reservoir. Secondary: two curved shell halves cupped around its waist and front, standing off its skin on their own hinges, half again the reservoir's width; a slung habitat beneath. Small: window rows on the habitat, hinge knuckles. Gesture: **cupped**, the shells holding the core like a pod. Contrast: smooth shells, lit busy habitat | hinge mounts for the two shells; a habitat sling under the belly; no weapon mount |
-| **Tradewind** (Ford) | MSV · Freighter | 1 | a patient pack animal, heavy-laden and unhurried | primary: the egg reservoir. Secondary: two stacks of cargo pods saddled over its back and hanging down both sides, together doubling its width; a broad hauling band around the reservoir. Small: pod latches, a cab peering over the load. Gesture: **slung**, weight hanging low on both sides. Contrast: one smooth mass under many boxy ones | pod saddle mounts over the back and down both flanks; cargo latches on every pod |
-| **Hearthland** (Range) | GSV · Colonizer | 2 | a world in a bottle, carried to a new sky | primary: the great sphere. Secondary: a terraced habitat band spiraling once around it; two smaller garden domes riding on its upper half; a slung transfer pod beneath. Small: terrace edges, dome ribs, window speckle. Gesture: **turning**, the spiral leading the eye around the sphere. Contrast: one perfect sphere, irregular terraces | mounts for the terrace band and the garden domes; a transfer-pod cradle beneath |
+| **Watchfire** (Cairn) | LCV · Picket | 1 | a hilltop beacon that never sleeps | primary: the wedge deck. Secondary: a stepped stack of three terraces standing at the stern and stepping out past it, as tall as the hull is wide, so it breaks the outline from above as well as from the side. Small: a fire basket on the top terrace, window slits on each step. Gesture: **upright**, a pyramid on a plank. Contrast: wide base, narrow lit peak | one beam mount on the top terrace beside the beacon; sensor masts on the lower terraces |
+| **Seedfall** (Delta) | MSV · Colonizer | 1 | a seed pod, ready to split and sow | primary: the egg reservoir. Secondary: two curved shell halves cupped around its waist, standing off its skin on their own hinges, twice the reservoir's width with a clear gap between them, their lips reaching forward past the nose; a slung habitat beneath. Small: window rows on the habitat, hinge knuckles. Gesture: **cupped**, the shells holding the core like a pod. Contrast: smooth shells, lit busy habitat | hinge mounts for the two shells; a habitat sling under the belly; no weapon mount |
+| **Tradewind** (Ford) | MSV · Freighter | 1 | a patient pack animal, heavy-laden and unhurried | primary: the egg reservoir. Secondary: two long, low panniers of cargo pods hanging down both sides and running past the stern, a row of pods over its back, together doubling its width; a broad hauling band around the reservoir. Small: pod latches, a cab peering over the load. Gesture: **slung**, weight hanging low on both sides. Contrast: one smooth mass under many boxy ones | pod saddle mounts over the back and down both flanks; cargo latches on every pod |
+| **Hearthland** (Range) | GSV · Colonizer | 2 | a world in a bottle, carried to a new sky | primary: the great sphere. Secondary: a deep terraced habitat band spiraling once around it; two large garden domes riding on its upper half, each a third of the sphere's width; a transfer pod hung on a stalk well below. Small: terrace edges, dome ribs, window speckle. Gesture: **turning**, the spiral leading the eye around the sphere. Contrast: one perfect sphere, irregular terraces | mounts for the terrace band and the garden domes; a transfer-pod cradle beneath |
 | **Plenty** (Strait) | GSV · Freighter | 2 | a harbor that sails: everything comes to it and leaves from it | primary: the great sphere. Secondary: a docking spine aft as long as the sphere's diameter, lined with containers; four cargo blisters bulging from the sphere's flanks; a broad loading collar at the iris. Small: container rows, crane arms on the collar. Gesture: **trailing**, a sphere drawing a long tail. Contrast: round head, linear tail | a docking spine with container racks; crane arms on the loading collar |
 | **Manifest** (Scarp) | GCV · Colonizer, armed | 2 | a city that has decided where it is going, and who is in the way | primary: the core and its spread decks. Secondary: one side of the decks raised into a sheer cliff the full height of the hull, a wall of windows like a skyline; the other side's decks lowered and bristling with turrets; a prow of layered armor. Small: window rows, turret clusters, deck-edge lights. Gesture: **lopsided**, a city on one side, a fortress on the other. Contrast: lit civic cliff, dark armed deck | turret clusters along the lowered deck's edge and on the armored prow; none on the civic cliff |
-| **Vigil** (Butte) | LOU · Sentry (missile) | 1 | a heron standing in still water, one eye open | primary: the long armored body, held level. Secondary: a magazine tower rising from its back, taller than the body is wide, crowned by a sensor head that leans forward. Small: the eye, launcher hatch, tail vanes. Gesture: **poised**, a tall neck over a long body. Contrast: slender tower, heavy base | a launcher hatch at the top of the magazine tower, firing upward; the sensor head above it |
-| **Tripwire** (Mesa) | LOU · Picket (missile) | 1 | a ray on the seabed: flat, wide, invisible until it strikes | primary: the armored body, flattened. Secondary: two broad magazine sponsons sweeping out from its flanks into a delta at least 1.5 × wider than tall; a low dorsal hood. Small: hatches along the trailing edges, a hooded eye slit. Gesture: **spread**, everything flat and wide. Contrast: wide wings, narrow eye slit | rows of launch hatches along the sponsons' trailing edges, firing aft and to the sides; a sensor slit in the hood |
+| **Vigil** (Butte) | LOU · Sentry (missile) | 1 | a heron standing in still water, one eye open | primary: the long armored body, held level. Secondary: a magazine tower rising from its back, taller than the body is wide, crowned by a hammer-shaped sensor head across the neck that reaches ahead of the nose, so the hull is a T from above. Small: the eye, launcher hatch, tail vanes. Gesture: **poised**, a tall neck over a long body. Contrast: slender tower, heavy base | a launcher hatch at the top of the magazine tower, firing upward; the sensor head above it |
+| **Tripwire** (Mesa) | LOU · Picket (missile) | 1 | a ray on the seabed: flat, wide, invisible until it strikes | primary: the armored body, flattened. Secondary: two broad magazine sponsons sweeping forward from its flanks, their tips drooping like a ray's, so it is a shallow arch edge-on; a low dorsal hood. Small: hatches along the trailing edges, a hooded eye slit. Gesture: **spread**, everything flat and wide. Contrast: wide wings, narrow eye slit | rows of launch hatches along the sponsons' trailing edges, firing aft and to the sides; a sensor slit in the hood |
 
 The GSV iris — its blades, opening and interior — is R-VD19. Whether the
 engine's two-role-per-hull classes (Vigil and Tripwire, engine Butte and
@@ -877,8 +888,7 @@ Added by this revision, each against the engine:
 | a hull with zero mounts and zero tubes has no hardpoint | required |
 | every named `Class` has its own part list, and its row in §5.4 has a character, a massing, a gesture and its mount points and hardware | required |
 | every detail that distinguishes a Design meets §5.3 principle 4 at its hull's zoom 1 size | required |
-| no two hull silhouettes match at zoom 1 size from the top, side or front (§5.3 rule 1), by pixel mask difference | ≥ 8% of the larger mask differs (*placeholder*) |
-| every two Designs on one type differ in silhouette at zoom 1 in at least one of top, side and front (§5.3.2 step 6) | ≥ 8% of the larger mask differs (*placeholder*) |
+| no view of one hull matches any view of another at zoom 1 length, over 40 directions, each turned onto its long axis, under 4 reflections (§5.3 principle 1; `docs/visual/silhouettes/compare.py`) | ≥ 8% of the larger mask differs (*placeholder*) |
 | every model's triangle count at zoom 1 is within its stage's budget (§5.3 principle 9) | ≤ the stage's budget (*placeholder*) |
 | every color the models use is a `Palette` color (ruling 36) | required |
 

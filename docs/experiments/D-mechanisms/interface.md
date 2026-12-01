@@ -656,3 +656,77 @@ LOU Butte 0 beams and 1 tube, ROU 12, GOU 440, MSV (Delta) 0. These are
 engine values, exact for this configuration. The draft's hardpoints gave the
 MSV 2 turrets and the GSV 6, which no Systems Design can fill; that is why the
 spec removes them (§0).
+
+### D.68.4 Silhouettes from every angle (2026-12-01)
+
+**Question.** Can each named Design and each `Unnamed` form be told apart
+from any angle at zoom 1? The author raised the concern that a vertical
+silhouette could match a horizontal one. The galaxy view is top-down and a
+hull flies in 3D, so any view of a hull can reach the screen.
+
+**Bed.** 21 hand-built volumes (11 named Designs, 10 `Unnamed` forms) in
+`docs/visual/silhouettes/volumes.py`, read from visual design §5.4 and the
+rulesets of §5.3.1. These are massing studies, not meshes, and every result
+below holds only for these shapes. Each volume is a 176³ voxel grid.
+
+**Method.**
+- Each volume is projected from 40 directions on a Fibonacci lattice over the
+  half sphere. Each hull is drawn at its zoom 1 length: Limited 12 px,
+  Medium 19.2 px, General 30.7 px.
+- Each silhouette is turned so its principal axis lies flat. Pairs are
+  compared under 4 reflections.
+- **Difference** = pixels in one silhouette and not the other ÷ pixels in the
+  larger silhouette, taken at the best alignment.
+- **Confusable share** = the share of either hull's 40 views that fall within
+  the threshold of some view of the other.
+- Harness: `python3 docs/visual/silhouettes/compare.py <threshold> true <out.tsv>`.
+  It takes about 21 s on this container and is deterministic.
+- Sheets: `docs/visual/silhouettes/sheet.py`. The page is
+  `docs/visual/silhouette_study.html`.
+
+**Results.** Counts are of the 210 pairs.
+
+| volumes | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|
+| first draft | 8% | 9 | 25% (LOU, Vigil) |
+| first draft | 15% | 25 | 66% |
+| after three iterations | 8% | **0** | 0% |
+| after three iterations | 15% | 19 | 34% (GCV, GOU, both `Unnamed`) |
+
+- **First draft, at 8%.** The confusable pairs with a named Design or a
+  same-size pair were:
+  - LCV and Watchfire, 4% apart: the terraces vanish from above.
+  - LOU and Vigil, 0%: the tower vanishes from above.
+  - LOU and Tripwire, 3%: the delta seen edge-on matches the LOU seen broadside.
+  - GSV and GCV, 5%: round decks seen from above read as a sphere.
+  - GSV and Hearthland, 5%: the spiral and domes are too small.
+- **Fixes, in three rounds.** Each fix makes the distinguishing mass reach
+  along a second axis:
+  - Watchfire's terraces step out past the stern.
+  - Vigil's sensor head is a hammer reaching ahead of the nose.
+  - Tripwire's wingtips droop.
+  - GCV's decks are chamfered slabs.
+  - Hearthland's domes are larger and its pod hangs on a stalk.
+  - Seedfall's petals are wider, with a gap, reaching past the nose.
+  - Wanderlust's dish is wider.
+  - The MSV carries its hauling band.
+  - Round three gave Tradewind long panniers past the stern. At 15%, its
+    confusable share with Seedfall fell from 45% to 10%.
+- **Inference.** A mass that extends along one axis only makes its hull
+  confusable when seen along that axis. It held for all 4 such masses in the
+  first draft, and each fix removed the confusion. This is the source of
+  §5.3 principle 1's two-axis rule (*placeholder*).
+
+**What is not measured.**
+- Lights, livery, plating and the real meshes are not included. Each would add
+  distinctions, so these counts are an upper bound on confusion for these
+  shapes.
+- Views that fall between the 40 sampled directions are not covered.
+- Whether the remaining 15% pairs matter depends on the zoom 1 camera (R-UI7)
+  and on the author's review of the Lineup.
+
+Data: [`data/D.68.4-silhouettes-08.tsv`](../../../data/D.68.4-silhouettes-08.tsv)
+and [`data/D.68.4-silhouettes-15.tsv`](../../../data/D.68.4-silhouettes-15.tsv) (repository root `data/`, documented in `data/README.md`) are
+the final volumes at 8% and 15%. Columns: the pair, the smallest difference
+over all view pairs, the confusable share, and the largest difference among
+the three axis views.
