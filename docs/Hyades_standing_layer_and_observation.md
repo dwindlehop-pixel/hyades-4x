@@ -816,9 +816,11 @@ be checked against the sweep-tuned values before this is treated as settled.
 > normalizer is zero and **every hull carries nothing**. It stayed invisible
 > because the freighter is an MSV and the Medium hull *is* the normalization
 > unit, so the haul per trip never moved. `SimConfig::hull_ladder_fault` now
-> refuses such a configuration outright. **The cost ladder must be swept
+> refuses such a configuration outright. ~~**The cost ladder must be swept
 > jointly, or the radius ladder swept directly with cost derived from it**
-> (`hyades_todo.md` T-43).
+> (`hyades_todo.md` T-43).~~ *Closed (the author's ruling of 2026-12-01):
+> T-56 stage 3c deleted the normalizer, so one leg can be swept again; a
+> price still sets its hull's radius, which is design law #3's geometry.*
 >
 > *The radius prediction.* At the shipped 1 : 3 : 9 cost ladder the implied
 > radii are **1 : √3 : 3 = 1 : 1.73 : 3**, not 1 : 2.2 : 4. But the cost ladder
