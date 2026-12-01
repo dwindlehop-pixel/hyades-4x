@@ -626,11 +626,8 @@ the table on plates drawn with replacement) giving each cell's spread.
 The values in the spec's §8 first table, as the draft reported them.
 Livery shares of a hull's surface: field 9–31%, stripe 0.8–5.8%, trim
 0.5–12%, accent 0–5.4%; plating 13–47%. Zoom 1 models: 196–1,452 triangles.
-Systems and Offensive light colors 0.107 apart in OKLab. Two values whose
-spec content the author has since removed (2026-12-01): Variant K's material
-colors, minimum ΔE 0.078; and the enclosed hull's area/volume^(2/3) over its
-reference solid's, worst |ratio − 1| 0.090 (GCU, 72 grid cells) and 0.091
-(GOU, 128). In the *beams* replay the hulls of one stack are
+Systems and Offensive light colors 0.107 apart in OKLab. Variant K's material
+colors: minimum ΔE 0.078. In the *beams* replay the hulls of one stack are
 under 10⁻¹⁴ ly apart. Each is one measurement on one data file; no spread
 across files exists.
 
