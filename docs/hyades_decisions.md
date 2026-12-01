@@ -66,7 +66,7 @@ the issue.
 | R-C6 | [#153](https://github.com/dwindlehop-pixel/hyades-4x/issues/153) | The V state-vector, and exact versus estimator |
 | R-C7 | [#154](https://github.com/dwindlehop-pixel/hyades-4x/issues/154) | Balance metrics and thresholds |
 | R-C8 | [#372](https://github.com/dwindlehop-pixel/hyades-4x/issues/372) | ~~What counts as answering a timing attack~~ — resolved: the answer's effect in the simulation (card contract §11.3) |
-| R-C9 | [#373](https://github.com/dwindlehop-pixel/hyades-4x/issues/373) | A timing attack's value per unanswered round, and the `n` it is balanced at |
+| R-C9 | [#373](https://github.com/dwindlehop-pixel/hyades-4x/issues/373) | A timing attack's value per unanswered round — shape resolved (rising per round, total ∝ n², card contract §11.4); open: the `n` it is balanced at |
 | R-C10 | [#374](https://github.com/dwindlehop-pixel/hyades-4x/issues/374) | ~~When the answer to a timing attack moves from tier 0 to tier 1~~ — resolved: answer tier equals attack tier (card contract §11.5) |
 | R-C11 | [#375](https://github.com/dwindlehop-pixel/hyades-4x/issues/375) | Allocating timing attacks and their answers across Proactive and Reactive trees |
 
