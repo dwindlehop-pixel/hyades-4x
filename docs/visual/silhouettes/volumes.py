@@ -74,27 +74,45 @@ M['LCV'] = deck(lambda a: .5-1.0*a, lambda a: -.5+0*a, .6, lambda a: .09*(1-.6*a
 M['GCV'] = ell((0,0,0),(.32,.26,.26)) | (box((0,.08,0),(.36,.03,.56)) & (abs(X)/.36 + abs(Z)/.56 <= 1.6)) | (box((-.08,.2,0),(.26,.025,.42)) & (abs(X+.08)/.26 + abs(Z)/.42 <= 1.6))
 M['LCU'] = box((0,-.42,0),(.28,.1,.2)) | (abs(Z) <= .04) & (Y >= -.35) & (Y <= .5) & (X <= .2 - .5*(Y+.35)) & (X >= -.15 - .45*(Y+.35)) | disk((-.25,.52,0),.14,.02,'y')
 M['GCU'] = ell((0,-.25,0),(.3,.22,.25)) | ((X**2 + Z**2) <= (.14*(1-(Y+.05)/.7))**2) & (Y > -.05) & (Y < .62) | disk((0,.62,0),.18,.02,'y')
-# Offensive: predators. Head low, every line raked forward, a weapon reaching past the nose; the LOU the least round, the GOU the roundest of the three.
-M['LOU'] = facet(.28, .52, lambda s: .06*(1-s)+.01, lambda s: .07*(1-s)+.01) | rell((.17,.01,0),(1,.15,0),(0,1,0),(.13,.06,.075)) \
-    | tcap((.06,0,0),(-.02,0,0),.025,.025) | facet(-.55, -.02, lambda s: .02+.11*np.maximum(np.sin(np.pi*s), 0)**.7, lambda s: .02+.12*np.maximum(np.sin(np.pi*s), 0)**.7) \
-    | tcap((-.55,0,0),(-.72,-.04,0),.025,.004) \
-    | mirror(lambda k: chain([(.46,-.02,.05*k),(.6,-.03,.12*k),(.72,-.04,.04*k)],[.025,.02,.005])) \
-    | mirror(lambda k: rell((-.02,.06,.2*k),(-1,.1,.7*k),(0,1,0),(.3,.014,.09)))
-M['ROU'] = rell((-.05,.05,0),(1,-.1,0),(0,1,0),(.36,.17,.19)) | rell((.32,-.04,0),(1,-.2,0),(0,1,0),(.22,.08,.12)) \
-    | tcap((.32,-.1,0),(.62,-.12,0),.05,.02) \
-    | (abs(Z) < .018) & (Y > .12) & (Y < .12 + .3*np.clip((X + .25)/.25, 0, 1)) & (X < .02 - .4*(Y - .12)) \
-    | mirror(lambda k: rell((-.08,-.1,.3*k),(-.7,-.35,.6*k),(0,1,0),(.22,.02,.07))) \
-    | tcap((-.4,.03,0),(-.66,.06,0),.08,.02) | (abs(Z) < .015) & (X < -.58) & (X > -.78) & (abs(Y - .05) < .2*(-.58 - X)/.2) \
-    | mirror(lambda k: ell((.08,-.02,.17*k),(.05,.04,.04)))
-# GOU: a leviathan, rounded and massive, its prow split by an open jaw that glows in its throat
-jaw_ = (X > .02) & (abs(Y + .02 - .02*np.clip((X - .02)/.4, 0, 1)) < .015 + .2*np.clip((X - .02)/.45, 0, 1))
-M['GOU'] = (rell((.2,-.04,0),(1,-.1,0),(0,1,0),(.36,.22,.27)) & ~jaw_) | rell((-.22,.06,0),(1,.08,0),(0,1,0),(.4,.27,.3)) \
-    | tcap((-.55,.04,0),(-.92,.0,0),.17,.03) | mirror(lambda k: rell((-.88,0,.12*k),(-.6,0,.8*k),(0,1,0),(.16,.02,.05))) \
-    | sum_parts([tcap((x, .25 + .1*np.exp(-((x + .2)/.35)**2), 0), (x - .12, .45 + .08*np.exp(-((x + .2)/.35)**2), 0), .035, .004) for x in np.linspace(-.6, .2, 7)]) \
-    | mirror(lambda k: rell((-.15,-.12,.28*k),(-.6,-.3,.75*k),(0,1,0),(.3,.025,.09))) \
-    | sum_parts([tcap((x, -.02 + .2*np.clip((x - .02)/.45, 0, 1) + .03, z), (x + .02, -.02 + .2*np.clip((x - .02)/.45, 0, 1) - .04, z), .018, .003) for x in (.25, .37, .48) for z in (-.1, 0, .1)]) \
-    | sum_parts([tcap((x, -.04 - .2*np.clip((x - .02)/.45, 0, 1) - .02, z), (x + .02, -.04 - .2*np.clip((x - .02)/.45, 0, 1) + .05, z), .018, .003) for x in (.25, .37, .48) for z in (-.1, 0, .1)]) \
-    | mirror(lambda k: ell((.32,.14,.17*k),(.035,.03,.03)))
+# Offensive: warships that hunt. Predator cues as ship hardware, never anatomy (the author, 2026-12-01): a weapon
+# reaching past the prow, a low armored brow over a sensor cluster, chines and dorsal armor ridges, a waist ahead
+# of the drive, every line raked forward. The LOU the least round, the GOU the roundest of the three (§5.2).
+def lou_fore(x0=-.08, x1=.46):  # the chined forebody, a diamond section sharpened to a blade nose
+    return facet(x0, x1, lambda s: .075*(1 - s)**.8 + .008, lambda s: .1*(1 - s)**.7 + .008)
+def lou_aft(x0=-.56, x1=-.2, h=.085, w=.11):  # the drive section, a heavier faceted block
+    return facet(x0, x1, lambda s: h*(.8 + .2*s), lambda s: w*(.75 + .25*s))
+def nozzle(p, q, r0, r1): return tcap(p, q, r0, r1)
+def ridges(x0, x1, n, y, h, r=.012):  # dorsal armor ridges raked forward
+    return sum_parts([tcap((x, y, 0), (x + .5*h, y + h, 0), r, .003) for x in np.linspace(x0, x1, n)])
+M['LOU'] = lou_fore() | tcap((-.06,0,0),(-.22,0,0),.035,.035) | lou_aft() \
+    | nozzle((-.56,0,0),(-.66,0,0),.045,.06) \
+    | facet(.12, .34, lambda s: .03*(1 - s) + .005, lambda s: .07*(1 - s) + .01, y0=.06) \
+    | mirror(lambda k: tcap((.2,-.01,.06*k),(.66,-.025,.035*k),.02,.008)) \
+    | mirror(lambda k: ell((.1,0,.09*k),(.035,.03,.03))) \
+    | mirror(lambda k: (abs(Y) < .012) & (X > -.56) & (X < -.18 - .9*(Z*k - .08)) & (Z*k > .06) & (Z*k < .08 + .55*(X + .56))) \
+    | ridges(-.5, -.25, 3, .07, .07) \
+    | (abs(Z) < .014) & (Y < 0) & (X > -.5) & (X < .1) & (Y > -.04 - .16*np.clip((X + .5)/.35, 0, 1)*np.clip((.1 - X)/.25, 0, 1))
+# ROU: a hunter-killer on the engine's cylinder: a long chined hull, the prow lower than the shoulders, a spinal
+# barrel jutting past the prow beneath it, a raked dorsal sensor mast, swept radiator fins, turret blisters, two drives low aft
+M['ROU'] = tcap((-.46,.05,0),(.2,.03,0),.14,.11) \
+    | facet(.12, .58, lambda s: .1*(1 - s)**.8 + .01, lambda s: .12*(1 - s)**.7 + .01, y0=-.01) \
+    | tcap((.25,-.09,0),(.74,-.11,0),.035,.018) | facet(.05, .5, lambda s: .03*(1 - s) + .01, lambda s: .09*(1 - s) + .01, y0=-.09) \
+    | (abs(Z) < .016) & (Y > .15) & (Y < .15 + .26*np.clip((X + .3)/.25, 0, 1)) & (X < -.02 - .45*(Y - .15)) \
+    | mirror(lambda k: rell((-.2,-.03,.24*k),(-.75,-.15,.65*k),(0,1,0),(.22,.015,.07))) \
+    | ell((-.02,.17,0),(.06,.04,.05)) | mirror(lambda k: ell((-.02,.03,.15*k),(.06,.05,.04))) \
+    | mirror(lambda k: nozzle((-.44,-.04,.08*k),(-.62,-.05,.09*k),.05,.07)) \
+    | ridges(-.42, -.15, 4, .17, .06, .014)
+# GOU: a battleship, rounded and massive, its prow split into two armored horns with the spinal gun between them;
+# armor ridges down the back, broad flank sponsons with turret rows, a drive bank behind a narrowed neck
+M['GOU'] = rell((-.08,.02,0),(1,.03,0),(0,1,0),(.48,.22,.27)) \
+    | mirror(lambda k: rell((.46,-.02,.12*k),(1,-.05,-.12*k),(0,1,0),(.36,.12,.07))) \
+    | tcap((.15,0,0),(.9,-.01,0),.065,.05) \
+    | mirror(lambda k: rell((-.12,-.05,.25*k),(1,0,.1*k),(0,1,0),(.36,.08,.1))) \
+    | mirror(lambda k: sum_parts([ell((x,.05,.31*k - .05*k*x),(.035,.035,.03)) for x in (-.36,-.2,-.04,.12)])) \
+    | sum_parts([box((x,.24 - .1*((x + .1)/.5)**2,0),(.05,.03,.06)) for x in (-.4,-.25,-.1,.05,.2)]) \
+    | ridges(-.46, .2, 6, .21, .06, .02) \
+    | tcap((-.5,.02,0),(-.66,.01,0),.16,.12) \
+    | sum_parts([nozzle((-.64,.01 + .09*np.sin(a),.09*np.cos(a)),(-.82,.01 + .11*np.sin(a),.11*np.cos(a)),.05,.065) for a in np.radians([90,18,162,234,306])])
 # ---------- named Designs ----------
 M['Taproot'] = ell((-.02,.1,0),(.36,.24,.3)) | ell((.32,.05,0),(.1,.08,.1)) \
     | mirror(lambda k: chain([(-.1,-.1,.18*k),(.2,-.26,.44*k),(.56,-.36,.42*k),(.74,-.3,.16*k)],[.1,.09,.07,.025]))
@@ -133,16 +151,22 @@ wall_ = (np.sqrt((X + .05)**2 + (Z + .1)**2) > .5) & (np.sqrt((X + .05)**2 + (Z 
 M['Manifest'] = ell((0,0,0),(.34,.2,.28)) | (ell((-.02,-.04,0),(.48,.06,.5))) | tcap((.32,0,0),(.78,-.02,0),.13,.02) | wall_ \
     | sum_parts([((X - (-.05 + .52*np.cos(a)))**2 + (Z - (-.1 + .52*np.sin(a)))**2 < .055**2) & (Y > -.04) & (Y < .32) | ell((-.05 + .52*np.cos(a), .33, -.1 + .52*np.sin(a)), (.06, .05, .06)) for a in np.radians([25, 65, 105, 145])]) \
     | ell((-.05,.12,-.18),(.24,.2,.2)) | ell((.12,.08,-.3),(.12,.14,.12)) | ell((-.22,.1,-.32),(.1,.16,.1))
-# Vigil: a scorpion over its burrow, claws open, its tail arched over its back with the sting poised
-M['Vigil'] = rell((.08,0,0),(1,0,0),(0,1,0),(.22,.06,.14)) & (Y > -.05) | facet(-.42, -.1, lambda s: .05, lambda s: .06 + .05*s) \
-    | chain([(-.38,.02,0),(-.5,.18,0),(-.45,.36,0),(-.25,.47,0),(-.04,.46,0),(.1,.38,0)],[.05,.045,.04,.035,.03,.012]) \
-    | mirror(lambda k: chain([(.22,0,.1*k),(.38,0,.2*k),(.52,0,.19*k),(.7,0,.12*k)],[.03,.03,.035,.008])) \
-    | mirror(lambda k: tcap((.52,0,.19*k),(.66,0,.27*k),.025,.006)) \
-    | mirror(lambda k: sum_parts([chain([(x,0,.1*k),(x - .04,.05,.26*k),(x - .09,-.1,.32*k)],[.018,.014,.006]) for x in (.12,.0,-.12)]))
-# Tripwire: a trapdoor spider, flat and wide, legs drawn in under the rim of its lid, waiting for the ground to shake
-M['Tripwire'] = ((abs(X)/.3 + abs(Z)/.36 <= 1.3) & (abs(X) < .28) & (abs(Z) < .32) & (Y > -.04) & (Y < .03 + .22*np.clip(X/.28,0,1))) \
-    | sum_parts([chain([(.2*np.cos(a), 0, .25*np.sin(a)), (.42*np.cos(a), .1, .45*np.sin(a)), (.56*np.cos(a), -.12, .54*np.sin(a))], [.025, .018, .005]) for a in np.radians([20, 55, 120, 160, -20, -55, -120, -160])]) \
-    | sum_parts([ell((.27, .02 + .02*j, (i - 1.5)*.035), (.015, .012, .012)) for i in range(4) for j in range(2)])
+# Vigil: the LOU hull with its magazine tower raised and swept forward, the box launcher on top aimed over the prow;
+# two sensor prongs spread wide at the nose
+M['Vigil'] = lou_fore(-.05, .38) | tcap((-.04,0,0),(-.16,0,0),.035,.035) | lou_aft(-.5, -.14, .09, .1) \
+    | nozzle((-.5,0,0),(-.6,0,0),.045,.06) \
+    | facet(-.36, -.12, lambda s: .03 + .0*s, lambda s: .035, y0=.08) | tcap((-.3,.08,0),(-.16,.34,0),.05,.035) | box((.0,.36,0),(.17,.04,.04)) \
+    | mirror(lambda k: tcap((.18,0,.06*k),(.52,-.01,.13*k),.022,.008)) \
+    | mirror(lambda k: (abs(Y) < .012) & (X > -.5) & (X < -.12 - .9*(Z*k - .08)) & (Z*k > .06) & (Z*k < .08 + .5*(X + .5))) \
+    | ridges(-.12, .2, 4, .06, .05)
+# Tripwire: a low wide arrowhead slab under a raised armored hatch, a launcher sponson on each flank,
+# four sensor spars angled down from the sponsons, two drives aft
+M['Tripwire'] = ((abs(Z) < .3*np.clip((.44 - X)/.5, 0, 1)) & (X > -.42) & (abs(Y) < .045 - .05*abs(Z))) \
+    | ((abs(Z) < .1*np.clip((.42 - X)/.25, 0, 1.3)) & (X > -.1) & (X < .4) & (Y > .03 + .25*(X + .1)) & (Y < .06 + .25*(X + .1))) \
+    | mirror(lambda k: box((-.08,.02,.33*k),(.24,.08,.05))) | mirror(lambda k: box((.13,.05,.33*k),(.06,.05,.04))) \
+    | mirror(lambda k: chain([(.1,-.02,.36*k),(.3,-.09,.46*k)],[.016,.004]) | chain([(-.1,-.02,.37*k),(.06,-.1,.52*k)],[.016,.004])) \
+    | mirror(lambda k: nozzle((-.42,0,.1*k),(-.52,0,.11*k),.035,.05)) \
+    | sum_parts([ell((.27, .07, (i - 1.5)*.04), (.012, .012, .012)) for i in range(4)])
 
 SIZE = {'L':12.0,'M':19.2,'G':30.7}
 HULL = {'LSV':'L','LCV':'L','LCU':'L','LOU':'L','MSV':'M','ROU':'M','GSV':'G','GCV':'G','GCU':'G','GOU':'G',

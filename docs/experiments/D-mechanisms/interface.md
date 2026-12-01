@@ -753,7 +753,33 @@ Same bed and method as round 1:
   hull is the hardest case for this check. At 12 px a Limited hull covers about
   70 pixels. The inference rests on this one pair.
 
-The data files below are round 2.
+**Round 3: the Offensive hulls as spaceships (2026-12-01).** The author
+rejected round 2's Offensive forms: the predator lineage was meant to suggest
+design elements, and the round 2 forms read as animals, not spaceships. The
+spec now says a lineage supplies cues built from ship hardware, never anatomy.
+
+- LOU, ROU, GOU, Vigil and Tripwire were redrawn as warships: a chined dart
+  with twin rails (LOU), a hunter-killer with a spinal barrel and a raked
+  dorsal mast (ROU), a battleship with a split armored prow and five drive
+  bells (GOU), the dart with a raised launcher tower (Vigil), and a flat
+  arrowhead with a raised hatch and launcher sponsons (Tripwire).
+- The first redraw left the LOU confusable with the `Unnamed` LCV from 6% of
+  angles at 8%, and Tripwire with it from 2.5%: both were flat in the
+  edge-on views. A ventral keel on the LOU and taller sponsons on Tripwire
+  removed both.
+
+| volumes | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|
+| round 3 | 8% | **1** (Taproot, `Unnamed` LSV) | 4% |
+| round 3 | 15% | 14 | 32.5% (`Unnamed` LSV, Tripwire) |
+
+At 15% the count rose from 8 to 14. The six new pairs each set an Offensive
+form against a Systems or Contact form (Tripwire with the `Unnamed` LSV, LCV and
+LCU; the `Unnamed` LCV with the LOU and the ROU; the LOU with Wanderlust); the largest is 32.5% of angles. Round 2's Systems and Contact
+Designs are unchanged and are still drawn as animals (a moth, an owl, a
+nautilus, a humpback), which the new spec rule does not allow.
+
+The data files below are round 3.
 
 Data: [`data/D.68.4-silhouettes-08.tsv`](../../../data/D.68.4-silhouettes-08.tsv)
 and [`data/D.68.4-silhouettes-15.tsv`](../../../data/D.68.4-silhouettes-15.tsv) (repository root `data/`, documented in `data/README.md`) are

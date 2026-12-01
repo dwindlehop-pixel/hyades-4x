@@ -572,15 +572,20 @@ the least round of all (`η`, §5.1).
 | **SV** (Systems) | a home that travels: generous, rounded, lived-in | shells, carapaces, gourds, whales, worlds: living things that carry others inside them | **buoyant**, heavy and calm | a swollen primary mass; secondary masses **wrap** it (ribs, rings, coils) or **hang** from it (jaws, fins, pods) | a cluster of rounded masses around one large one |
 | **CV** (Contact) | a working platform that goes out and looks | rays, moths, owls: wide-winged things that search | **spread**, gliding and alert | a broad wing or deck; a crew perch **rises** on top; an open sensor element (a lantern, eyes, antennae) **reaches** ahead | a low wide shape with a broken skyline |
 | **CU** (Contact) | a lighthouse: tall, still, listening | lighthouses, herons, standing stones | **upright**, poised | an upright spire or sail; secondary masses **crown** it (dishes, rings, a beacon) and **anchor** it (a heavy foot) | a tower, taller than long from the side |
-| **OU** (Offensive) | a predator: an animal that kills for a living | wasps, scorpions, spiders, sharks, leviathans | **stalking**: the head lower than the shoulders, every line raked forward toward the target | an armored body narrowed behind its mass (a waist, a tail), so the front reads as the business end; a weapon that **reaches past the nose** (mandibles, claws, a sting, a jaw) | a shape with a clear front, leaning at you |
+| **OU** (Offensive) | a warship built to hunt | cues from wasps, scorpions, sharks and leviathans, carried as ship hardware | **stalking**: the prow lower than the shoulders, every line raked forward toward the target | an armored hull narrowed ahead of its drive section, so the front reads as the business end; a weapon that **reaches past the prow** (prongs, a spinal barrel, a raised launcher, split armored horns) | a shape with a clear front, leaning at you |
 
-**Every Offensive Design carries the predator's five marks**:
+**A lineage supplies cues, not anatomy** (the author, 2026-12-01). A cue is a
+proportion, a gesture or one feature, and it is built from ship hardware:
+armor, drives, radiators, weapons and sensors. A Design is a spaceship first;
+no Design is drawn as an animal's body, limbs, tail or head.
 
-1. a weapon that reaches past the nose;
-2. a cluster of small eyes in the threat color, never windows;
-3. overlapping armor with spines or ridges down the back;
-4. no round surface larger than an eye, except on the GOU, whose bulk is rounded the way a whale's skull is;
-5. a narrowing behind the mass.
+**Every Offensive Design carries five predator cues**, each built from ship hardware:
+
+1. a weapon that reaches past the prow (rails, a spinal barrel, a raised launcher);
+2. a sensor cluster in the threat color under a low armored brow, never windows;
+3. chines and overlapping dorsal armor ridges raked forward;
+4. no round surface larger than a turret blister, except on the GOU, whose hull is rounded;
+5. a waist ahead of the drive section.
 
 CV and CU share the engine's geometry (§5.1), so they are told apart by
 orientation first: from the front, a CV is wide and a CU is tall.
@@ -624,19 +629,19 @@ with stage (principle 9). Every row is *proposed* (R-VD16).
 
 | element | LOU | ROU | GOU |
 |---|---|---|---|
-| lineage | a wasp, a scorpion, a trapdoor spider: small and venomous | a shark, a wolf: the pack hunter | a leviathan: the thing beneath the ship |
-| roundedness | the least round (`η` 0.64): segments, spines, claws | angular (0.73): one swept line from snout over the shoulder to the tail | rounded (0.93): a massive rounded head and shoulders, the roundest predator |
-| curved surface | only the arch of a tail, the curve of a claw | one long sweep; flat beveled flanks | a whale's skull, a ribbed flank |
-| chamfer and angle | knife-edge chamfers at 30–45° | heavy bevels | rounded mass, cut sharp at the jaw and the spines |
-| openness | closed | closed; intakes like gills | closed, except the split jaw at the prow, open and glowing in its throat |
-| asymmetry | allowed: one claw may be larger | allowed in the weapon layout | allowed, large |
-| crew sections | none visible: a cluster of 3–6 eye slits | an armored bridge behind a slit in the shoulder | none: the GOU is uncrewed |
-| greebles | segment ridges and spines along the back | moderate, in the gill recesses | dense, in the trenches between ribs |
-| lights | the eye cluster, in the threat color | a thin eye line | eye clusters along the flanks; the throat's glow |
-| nacelles | one, in the tail segment | two, low at the flanks behind the fins | a bank of bells at the root of the tail |
-| hardware and mounts | at the tip of what reaches: a claw, a mandible, a sting | in the jaw, on the dorsal blade, in gill blisters | the spinal in the throat; mounts in rows along the ribs like teeth |
+| lineage (cues only) | a wasp, a scorpion, a trapdoor spider: small and venomous; a blade prow, prongs, a waist | a shark: the pack hunter; a low prow, a raked dorsal mast, swept fins | a leviathan: the thing beneath the ship; a massive rounded hull, a split prow |
+| roundedness | the least round (`η` 0.64): faceted blades and rails | angular (0.73): one swept line from prow over the shoulder to the drives | rounded (0.93): a massive rounded hull, the roundest Offensive hull |
+| curved surface | none: flat facets meeting at chines | one long sweep; flat beveled flanks | the rounded hull and sponsons |
+| chamfer and angle | knife-edge chamfers at 30–45° | heavy bevels | rounded mass, cut sharp at the split prow and the dorsal ridges |
+| openness | closed | closed; intakes recessed in the flanks | closed, except the gap between the prow horns, where the spinal gun's muzzle glows |
+| asymmetry | allowed in the weapon layout | allowed in the weapon layout | allowed, large |
+| crew sections | none visible: a cluster of 3–6 sensor slits under the brow | an armored bridge behind a slit in the shoulder | none: the GOU is uncrewed |
+| greebles | armor ridges along the back | moderate, in the flank intakes | dense, between the dorsal ridges and along the sponsons |
+| lights | the sensor cluster, in the threat color | a thin sensor line | sensor clusters along the flanks; the muzzle's glow |
+| nacelles | one bell behind the drive section | two, low at the flanks behind the fins | a ring of five bells behind a narrowed neck |
+| hardware and mounts | at the tip of what reaches: twin rails past the prow; two flank turrets | a spinal barrel under the prow; turret blisters on the dorsal and the flanks | the spinal between the prow horns; turret rows along the sponsons; dorsal turrets |
 | shader | matte black lacquer, a sheen on the edges | matte armor, worn edges | matte black, emissive trenches |
-| texture | overlapping segment plates | layered plates overlapping toward the rear | plates following the ribs |
+| texture | overlapping plates raked forward | layered plates overlapping toward the rear | plates following the hull's curve |
 
 #### 5.3.2 Adding a named Design — OPEN (R-VD26)
 
@@ -707,13 +712,13 @@ Design.
 | **LSV** | 0 | a beetle: a domed carapace split down its spine, a flat belly, a cab glazed under the carapace's lip, a drive block under the stern |
 | **LCV** | 0 | a low wedge-shaped deck, wider than long, with a small island aft |
 | **LCU** | 1 | a short heavy foot under a swept sail as tall as the hull is long, a dish at the sail's tip |
-| **LOU** | 1 | a wasp: a pointed head with mandibles reaching past it, a thorax, a pinched waist, a heavy segmented abdomen ending in a sting, two blade-like radiator wings swept back |
+| **LOU** | 1 | a dart: a chined blade forebody under a low armored brow, twin rails reaching past the prow, a narrow waist, a heavier faceted drive section with dorsal ridges, delta radiators swept back, a ventral keel, one drive bell |
 | **MSV** | 1 | a ribbed gourd: a swollen reservoir with three ribs round it, a bridge set into its front and a drive cluster aft |
-| **ROU** | 1 | a shark: shoulders higher than its lowered head, a lower jaw jutting past the snout, a raked dorsal blade, swept pectoral fins, gill blisters, a tail with a tall fin |
+| **ROU** | 1 | a hunter-killer on the engine's cylinder: a chined prow lower than its shoulders, a spinal barrel jutting past the prow beneath it, a raked dorsal sensor mast, swept radiator fins, turret blisters on the dorsal and flanks, two drive bells low aft |
 | **GSV** | 2 | a great sphere with an iris at the front (R-VD19) and a drive collar aft |
 | **GCV** | 2 | a spheroid core under layered flight decks: long chamfered slabs that spread sideways, wider than the core, never round (a round deck seen from above reads as the GSV's sphere) |
 | **GCU** | 2 | a spheroid core under a tall tapering tower, a dish crowning it |
-| **GOU** | 2 | a leviathan: a rounded head lower than its massive shoulders, split by a toothed jaw open at the prow; a row of spines down its back, swept fins at its flanks, a tapering tail |
+| **GOU** | 2 | a battleship: a massive rounded hull whose prow splits into two armored horns with the spinal gun between them; dorsal turrets and armor ridges, broad flank sponsons carrying turret rows, a ring of five drive bells behind a narrowed neck |
 
 | Design: proposed name (engine `Class`) | hull · role (engine) | stage | character | massing and gesture | mount points and hardware |
 |---|---|---|---|---|---|
@@ -726,8 +731,8 @@ Design.
 | **Hearthland** (Range) | GSV · Colonizer | 2 | a world carried to a new sky, and its sky carried with it | primary: the great sphere. Secondary: a broad ring of gardens tilted around it, wider than the sphere; terraced mountains climbing its upper half; a glass arch over its pole. Small: garden domes, terrace edges, city speckle. Gesture: **orbiting**. Contrast: a perfect sphere, a tilted ring | transfer pods docked along the ring; piers at the ring's rim; no weapon mount |
 | **Plenty** (Strait) | GSV · Freighter | 2 | a horn of plenty: everything comes out of it | primary: a great horn, swollen at its mouth and curling up to a point aft. Secondary: a collar round the mouth; containers spilling forward out of it. Small: cranes at the rim, container rows. Gesture: **pouring**. Contrast: the smooth curl, the busy spill at the mouth | cranes and docking clamps around the mouth's rim; container racks inside it |
 | **Manifest** (Scarp) | GCV · Colonizer, armed | 2 | a walled city on the march, and whoever is in the way | primary: the round core and its spread deck. Secondary: a ram for a prow; a curved curtain wall with four round towers along one flank; the domed city rising on the other. Small: window walls, turret clusters, deck-edge lights. Gesture: **advancing**, lopsided. Contrast: lit domes, dark wall | turrets on the four towers and along the wall; the ram; none in the city |
-| **Vigil** (Butte) | LOU · Sentry (missile) | 1 | a scorpion over its burrow: claws open toward whoever comes, its tail arched over its back with the sting poised | primary: a low segmented body pinched behind the carapace. Secondary: a segmented tail arching up and over the body, its sting pointing forward over the head; two claws open past the nose. Small: the eye cluster, legs, spines. Gesture: **poised to strike**. Contrast: a low body, a high tail | the launcher in the sting, firing forward over the head; sensors in the claws |
-| **Tripwire** (Mesa) | LOU · Picket (missile) | 1 | a trapdoor spider: flat and wide, legs drawn in under the rim of its lid, waiting for the ground to shake | primary: a flat faceted body under a lid raised at the front. Secondary: eight jointed legs splayed from under the rim, knees high, the front pairs reaching ahead. Small: the eye cluster under the lid's lip, hatches. Gesture: **crouched**, ready to spring. Contrast: a flat lid, spiky legs | launch cells under the raised lid; tripwire sensors at the leg tips |
+| **Vigil** (Butte) | LOU · Sentry (missile) | 1 | a sentry that holds its launcher raised over its own prow, like a scorpion's sting (a cue) | primary: the LOU's dart hull, shortened. Secondary: the magazine tower raked forward from the drive section, a box launcher on top aimed over the prow; two sensor prongs spread in a V past the prow. Small: the sensor cluster, dorsal ridges, delta radiators. Gesture: **poised to strike**. Contrast: a low hull, a high launcher | the box launcher on the magazine tower, firing forward over the prow; sensors in the prongs |
+| **Tripwire** (Mesa) | LOU · Picket (missile) | 1 | a picket lying low and wide, its hatch cracked open, like a trapdoor spider's lid (a cue) | primary: a flat arrowhead hull. Secondary: an armored hatch raised at the prow; a launcher sponson on each flank; four sensor spars angled down and forward from the sponsons. Small: the sensor cluster under the hatch's lip, two drive bells. Gesture: **crouched**, ready to spring. Contrast: a flat hull, raised hatch and sponsons | a box launcher in each sponson; tripwire sensors at the spar tips |
 
 The GSV iris — its blades, opening and interior — is R-VD19. Whether the
 engine's two-role-per-hull classes (Vigil and Tripwire, engine Butte and
