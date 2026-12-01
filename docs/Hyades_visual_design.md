@@ -569,23 +569,28 @@ the least round of all (`η`, §5.1).
 
 | family | character | lineage | gesture | massing habit | at zoom 1 |
 |---|---|---|---|---|---|
-| **SV** (Systems) | a home that travels: generous, rounded, lived-in | shells, carapaces, gourds, whales, worlds: living things that carry others inside them | **buoyant**, heavy and calm | a swollen primary mass; secondary masses **wrap** it (ribs, rings, coils) or **hang** from it (jaws, fins, pods) | a cluster of rounded masses around one large one |
-| **CV** (Contact) | a working platform that goes out and looks | rays, moths, owls: wide-winged things that search | **spread**, gliding and alert | a broad wing or deck; a crew perch **rises** on top; an open sensor element (a lantern, eyes, antennae) **reaches** ahead | a low wide shape with a broken skyline |
-| **CU** (Contact) | a lighthouse: tall, still, listening | lighthouses, herons, standing stones | **upright**, poised | an upright spire or sail; secondary masses **crown** it (dishes, rings, a beacon) and **anchor** it (a heavy foot) | a tower, taller than long from the side |
-| **OU** (Offensive) | a warship built to hunt | cues from wasps, scorpions, sharks and leviathans, carried as ship hardware | **stalking**: the prow lower than the shoulders, every line raked forward toward the target | an armored hull narrowed ahead of its drive section, so the front reads as the business end; a weapon that **reaches past the prow** (prongs, a spinal barrel, a raised launcher, split armored horns) | a shape with a clear front, leaning at you |
+| **SV** (Systems) | a home that travels: generous, rounded, lived-in | shells, carapaces, gourds, whales, worlds (gesture only) | **buoyant**, heavy and calm | a swollen primary mass; secondary masses **wrap** it (bands, rings, cowls) or **hang** from it on struts (tanks, booms, pods) | a cluster of rounded masses around one large one |
+| **CV** (Contact) | a working platform that goes out and looks | rays, moths, owls (gesture only) | **spread**, gliding and alert | a broad wing or deck; a crew perch **rises** on top; an open sensor element (a lantern, dishes, antenna booms) **reaches** ahead | a low wide shape with a broken skyline |
+| **CU** (Contact) | a lighthouse: tall, still, listening | lighthouses, herons, standing stones (gesture only) | **upright**, poised | an upright spire or sail; secondary masses **crown** it (dishes, rings, a beacon) and **anchor** it (a heavy foot) | a tower, taller than long from the side |
+| **OU** (Offensive) | a warship built to hunt | wasps, scorpions, sharks, leviathans (gesture only) | **stalking**: the prow lower than the shoulders, every line raked forward toward the target | an angular armored forebody over a cylindrical core, ahead of a heavier drive section, so the front reads as the business end; a weapon that **reaches past the prow** (rails, a spinal barrel, a raised launcher, a split armored prow) | a shape with a clear front, leaning at you |
 
-**A lineage supplies cues, not anatomy** (the author, 2026-12-01). A cue is a
-proportion, a gesture or one feature, and it is built from ship hardware:
-armor, drives, radiators, weapons and sensors. A Design is a spaceship first;
-no Design is drawn as an animal's body, limbs, tail or head.
+**Every form reads as a spaceship first** (the author, 2026-12-01). It is
+assembled from ship parts: pressure hulls, tanks, curved armor cowls and
+plates, struts and trusses, booms, dishes, turrets, radiator panels and
+drive bells. The benchmark is the author's reference images from the
+*Stars! Supernova Genesis* ship designer, which read as spaceships even as
+untextured clay. A lineage shows only in the overall gesture or one
+proportion (raised panels, a high wide sensor boom, a raised launcher); no
+Design is drawn as an animal or an object, and no part is shaped as a body,
+limb, tail, head or shell.
 
 **Every Offensive Design carries five predator cues**, each built from ship hardware:
 
 1. a weapon that reaches past the prow (rails, a spinal barrel, a raised launcher);
 2. a sensor cluster in the threat color under a low armored brow, never windows;
-3. chines and overlapping dorsal armor ridges raked forward;
+3. chines and angular armor plates over a cylindrical core;
 4. no round surface larger than a turret blister, except on the GOU, whose hull is rounded;
-5. a waist ahead of the drive section.
+5. a heavier drive section behind the armored forebody.
 
 CV and CU share the engine's geometry (§5.1), so they are told apart by
 orientation first: from the front, a CV is wide and a CU is tall.
@@ -597,23 +602,23 @@ with stage (principle 9). Every row is *proposed* (R-VD16).
 
 | element | LSV | MSV | GSV |
 |---|---|---|---|
-| lineage | a beetle or a tick: a carapace over working parts | a gourd, a whale, a nautilus: a ribbed shell that holds many | a world, a moon, a horn of plenty: the biggest thing that carries life |
+| lineage (gesture only) | a beetle or a tick: a carapace over working parts | a gourd, a whale, a nautilus: a ribbed shell that holds many | a world, a moon, a horn of plenty: the biggest thing that carries life |
 | roundedness | rounded (`η` 0.86): a domed carapace, a flat belly | very round (0.98): swollen, ribbed | the roundest (1.00): a sphere or a great curving horn |
 | curved surface | compound over the back; the belly flat | compound, broken by ribs | compound at every scale |
 | chamfer and angle | none: every edge filleted | small fillets on the ribs | rounded steps; no sharp edge |
-| openness | closed carapace; the tools and jaws underneath | closed, with bays and chambers that open | closed, with large glazed openings (the iris, domes, a horn's mouth) |
+| openness | closed cowl; the tools and booms underneath | closed, with bays and chambers that open | closed, with large glazed openings (the iris, domes, a horn's mouth) |
 | asymmetry | bilateral | bilateral, or a spiral (a coil) | radial; rings, spirals and curls allowed |
 | crew sections | a cab glazed under the carapace's lip | a bridge with a wraparound window band; lit chambers | whole decks and terraces of windows; garden domes |
 | greebles | sparse, 2–4, underneath | moderate, along the ribs | dense, in the rings, terraces and mouths |
 | lights | warm cab windows; one white running light | warm window bands; amber cargo markers | city-light speckle; garden light |
 | nacelles | none: one drive block under the stern | a faired cluster aft, or a fluke | a drive collar ring aft |
-| hardware and mounts | under the belly: jaws, tools | on the ribs and fins | on rings, piers and the mouth's rim |
+| hardware and mounts | under the belly on struts: booms, tools | on the ribs and fins | on rings, piers and the mouth's rim |
 | shader | satin painted metal | satin metal, glossy glazing | satin metal, glazing lit from inside |
 | texture | plates in rows across the carapace, split down the spine like wing cases | plate rows following the ribs | plates in rings of latitude |
 
 | element | LCV | GCV | LCU | GCU |
 |---|---|---|---|---|
-| lineage | a ray, a moth, an owl | a flight of birds, a flying city | a heron, a standing stone | a lighthouse, a minaret |
+| lineage (gesture only) | a ray, a moth, an owl | a flight of birds, a flying city | a heron, a standing stone | a lighthouse, a minaret |
 | roundedness | angular (`η` 0.75): a flat wing, its top gently domed | round (0.96): a round core under spreading decks and walls | angular (0.75): a lean sail on a heavy foot | round (0.96): a round core under a tapering tower |
 | curved surface | single-curvature sweeps: wings, a crowned spine | decks and walls curved in plan, the core domed | one large swept surface | nested curved fins up the tower |
 | chamfer and angle | soft leading edge, sharp trailing edge | lit lips on every deck edge | blade edges | flared lips at each tier |
@@ -629,7 +634,7 @@ with stage (principle 9). Every row is *proposed* (R-VD16).
 
 | element | LOU | ROU | GOU |
 |---|---|---|---|
-| lineage (cues only) | a wasp, a scorpion, a trapdoor spider: small and venomous; a blade prow, prongs, a waist | a shark: the pack hunter; a low prow, a raked dorsal mast, swept fins | a leviathan: the thing beneath the ship; a massive rounded hull, a split prow |
+| lineage (gesture only) | a wasp, a scorpion, a trapdoor spider: small and venomous; a blade prow, prongs, a waist | a shark: the pack hunter; a low prow, a raked dorsal mast, swept fins | a leviathan: the thing beneath the ship; a massive rounded hull, a split prow |
 | roundedness | the least round (`η` 0.64): faceted blades and rails | angular (0.73): one swept line from prow over the shoulder to the drives | rounded (0.93): a massive rounded hull, the roundest Offensive hull |
 | curved surface | none: flat facets meeting at chines | one long sweep; flat beveled flanks | the rounded hull and sponsons |
 | chamfer and angle | knife-edge chamfers at 30–45° | heavy bevels | rounded mass, cut sharp at the split prow and the dorsal ridges |
@@ -709,30 +714,30 @@ Design.
 
 | hull | stage | `Unnamed` form |
 |---|---|---|
-| **LSV** | 0 | a beetle: a domed carapace split down its spine, a flat belly, a cab glazed under the carapace's lip, a drive block under the stern |
+| **LSV** | 0 | a short cylindrical pressure hull under a curved armor cowl split down its spine, a cab sphere at the bow, a tank on a strut under each flank, one drive bell |
 | **LCV** | 0 | a low wedge-shaped deck, wider than long, with a small island aft |
-| **LCU** | 1 | a short heavy foot under a swept sail as tall as the hull is long, a dish at the sail's tip |
-| **LOU** | 1 | a dart: a chined blade forebody under a low armored brow, twin rails reaching past the prow, a narrow waist, a heavier faceted drive section with dorsal ridges, delta radiators swept back, a ventral keel, one drive bell |
-| **MSV** | 1 | a ribbed gourd: a swollen reservoir with three ribs round it, a bridge set into its front and a drive cluster aft |
-| **ROU** | 1 | a hunter-killer on the engine's cylinder: a chined prow lower than its shoulders, a spinal barrel jutting past the prow beneath it, a raked dorsal sensor mast, swept radiator fins, turret blisters on the dorsal and flanks, two drive bells low aft |
-| **GSV** | 2 | a great sphere with an iris at the front (R-VD19) and a drive collar aft |
+| **LCU** | 1 | a mast ship: a drive block with two bells and a small cab at its foot, a swept mast-sail as tall as the hull is long with three sensor pods across it, a dish at its tip |
+| **LOU** | 1 | a cylindrical core with a chined armored prow and a low armored brow, twin rails past the prow, two flank turrets, a heavier drive section with one bell, radiator panels on struts, a ventral keel |
+| **MSV** | 1 | a large spherical tank cradled by three armor bands, a bridge module at the bow, a drive block with three bells aft, one side tank on struts (asymmetric) |
+| **ROU** | 1 | a cylindrical hull (the engine's solid) with a chined prow lower than its shoulders, a spinal barrel jutting past the prow beneath it, a dorsal sensor mast, three turrets, two drive nacelles on pylons with radiator fins |
+| **GSV** | 2 | a great sphere banded at its equator, an iris at the front (R-VD19), a drive collar and four drive bells aft, two masts |
 | **GCV** | 2 | a spheroid core under layered flight decks: long chamfered slabs that spread sideways, wider than the core, never round (a round deck seen from above reads as the GSV's sphere) |
-| **GCU** | 2 | a spheroid core under a tall tapering tower, a dish crowning it |
-| **GOU** | 2 | a battleship: a massive rounded hull whose prow splits into two armored horns with the spinal gun between them; dorsal turrets and armor ridges, broad flank sponsons carrying turret rows, a ring of five drive bells behind a narrowed neck |
+| **GCU** | 2 | a spheroid core banded at its equator, a stepped tower of three drums with rings, a dish crowning it, three strut-mounted sensor arms and three drive bells under the core |
+| **GOU** | 2 | a massive rounded hull whose armored prow splits around the spinal gun; a stepped superstructure with two turrets; broad sponsons carrying turret rows; a drive block with five bells |
 
 | Design: proposed name (engine `Class`) | hull · role (engine) | stage | character | massing and gesture | mount points and hardware |
 |---|---|---|---|---|---|
-| **Taproot** (Meadow) | LSV · Miner | 0 | a tick that has found its host: it clamps on and drinks | primary: the carapace, squat and heavy. Secondary: two great curved jaws hanging from its belly and spreading wider than the carapace like a stag beetle's, reaching well past the nose. Small: tooth ridges, the cab hunched low at the front. Gesture: **hunched**, everything pulled down toward the rock. Contrast: smooth carapace, toothed jaws | two jaw mounts on the belly, each ending in a cutting head; an ore intake between them; tool racks along the cab |
-| **Wanderlust** (Spur) | LSV · Scout | 1 | a moth that flew toward a star and kept going | primary: a small domed body. Secondary: two pairs of broad rounded wings (radiators) spread wide and swept back, the forewings larger; two feathered antennae (sensor arrays) curving forward and outward, each as long as the body. Small: wing veins, the cab like an eye. Gesture: **yearning**, the antennae reaching ahead, the wings trailing. Contrast: solid body, fine feathered antennae | sensor arrays along the antennae; radiator panels in the wings; no weapon mount |
+| **Taproot** (Meadow) | LSV · Miner | 0 | a mining tug that clamps onto a rock and works it | primary: the LSV's pressure hull under its split armor cowl, squat. Secondary: two cutter booms on struts under the belly, spread wider than the hull and reaching well past the cab, each ending in a cutter disk; an ore hopper between them. Small: the cab sphere, the drive bell. Gesture: **hunched** toward the rock (a tick's, as a gesture only). Contrast: smooth cowl, working booms | a cutter head at the tip of each boom; the ore intake in the hopper; tool racks along the cab |
+| **Wanderlust** (Spur) | LSV · Scout | 1 | a small, light scout that goes farther than anything else | primary: a slim pressure hull with a cab sphere and one drive bell. Secondary: a long sensor boom ahead of the cab with a sensor sphere at its tip; two antenna booms raking forward and out; two broad radiator panels on struts, raised in a dihedral. Small: the boom tips, strut joints. Gesture: **reaching**, the booms ahead of the hull (a moth's antennae and raised wings, as a gesture only). Contrast: a small hull, wide panels and long booms | sensors on the three booms; radiators in the panels; no weapon mount |
 | **Outrider** (Tor) | LCV · Scout, armed survey | 0 | the first light an empire sends ahead of itself: a broad, quiet hull with an observatory where its crew stand watch, and a lantern at its bow | primary: a crescent deck like a manta, its wingtips reaching aft of the stern, a raised spine. Secondary: a glass observatory dome lit warm from inside; the lantern, an open cage of curved ribs holding a sensor lens ahead of the bow; two drive nacelles in the trailing edge. Small: window rows behind the leading edge, whisker antennas, the beam on the starboard wing. Gesture: **gliding**, leaning toward what is ahead. Contrast: smooth plated shell, open glowing lantern | one beam mount on the starboard wing's leading edge (the author, 2026-12-01); the lantern on the bow; whisker antennas ahead of it |
-| **Watchfire** (Cairn) | LCV · Picket | 1 | a night bird on a branch: wings folded, a great head with two eyes turned toward the dark | primary: the wing deck, folded back. Secondary: a raised head at the front, wider than the deck is deep, with two large sensor eyes and two ear tufts (antennae) raking back above it. Small: crew windows in the brow between the eyes, talon-like landing gear. Gesture: **watchful**, the head high and still. Contrast: smooth folded wings, two great glowing eyes | one beam mount on the port wing's leading edge; the sensor eyes; antennae in the ear tufts |
-| **Seedfall** (Delta) | MSV · Colonizer | 1 | a nautilus carrying its young: a coiled, chambered shell with lit rooms in every chamber | primary: the coiled shell, its open mouth facing forward. Secondary: a crown of six curved docking arms reaching forward from the mouth. Small: chamber windows following the coil, the ribs between chambers. Gesture: **coiled**, curling forward. Contrast: smooth shell, busy arms | docking arms at the mouth; habitat chambers; no weapon mount |
-| **Tradewind** (Ford) | MSV · Freighter | 1 | a humpback on a long migration, heavy with what it carries | primary: a long body with a deep ribbed belly. Secondary: two long pectoral cargo racks sweeping out and back from the shoulders, each as long as the hull is wide, carrying pods; a broad fluke at the stern. Small: the bridge window at the head, pod markers. Gesture: **gliding**, heavy and unhurried. Contrast: smooth back, ribbed belly | pods racked along the pectoral racks; belly bay doors; no weapon mount |
-| **Hearthland** (Range) | GSV · Colonizer | 2 | a world carried to a new sky, and its sky carried with it | primary: the great sphere. Secondary: a broad ring of gardens tilted around it, wider than the sphere; terraced mountains climbing its upper half; a glass arch over its pole. Small: garden domes, terrace edges, city speckle. Gesture: **orbiting**. Contrast: a perfect sphere, a tilted ring | transfer pods docked along the ring; piers at the ring's rim; no weapon mount |
-| **Plenty** (Strait) | GSV · Freighter | 2 | a horn of plenty: everything comes out of it | primary: a great horn, swollen at its mouth and curling up to a point aft. Secondary: a collar round the mouth; containers spilling forward out of it. Small: cranes at the rim, container rows. Gesture: **pouring**. Contrast: the smooth curl, the busy spill at the mouth | cranes and docking clamps around the mouth's rim; container racks inside it |
-| **Manifest** (Scarp) | GCV · Colonizer, armed | 2 | a walled city on the march, and whoever is in the way | primary: the round core and its spread deck. Secondary: a ram for a prow; a curved curtain wall with four round towers along one flank; the domed city rising on the other. Small: window walls, turret clusters, deck-edge lights. Gesture: **advancing**, lopsided. Contrast: lit domes, dark wall | turrets on the four towers and along the wall; the ram; none in the city |
-| **Vigil** (Butte) | LOU · Sentry (missile) | 1 | a sentry that holds its launcher raised over its own prow, like a scorpion's sting (a cue) | primary: the LOU's dart hull, shortened. Secondary: the magazine tower raked forward from the drive section, a box launcher on top aimed over the prow; two sensor prongs spread in a V past the prow. Small: the sensor cluster, dorsal ridges, delta radiators. Gesture: **poised to strike**. Contrast: a low hull, a high launcher | the box launcher on the magazine tower, firing forward over the prow; sensors in the prongs |
-| **Tripwire** (Mesa) | LOU · Picket (missile) | 1 | a picket lying low and wide, its hatch cracked open, like a trapdoor spider's lid (a cue) | primary: a flat arrowhead hull. Secondary: an armored hatch raised at the prow; a launcher sponson on each flank; four sensor spars angled down and forward from the sponsons. Small: the sensor cluster under the hatch's lip, two drive bells. Gesture: **crouched**, ready to spring. Contrast: a flat hull, raised hatch and sponsons | a box launcher in each sponson; tripwire sensors at the spar tips |
+| **Watchfire** (Cairn) | LCV · Picket | 1 | a picket that watches a lane with two great sensor dishes | primary: the swept wing deck with a superstructure block. Secondary: a transverse sensor boom on a pylon above the bow, wider than the deck is deep, with a forward-facing dish at each end; two antennas raking back above it. Small: crew windows in the superstructure, a turret on the port wing, two drive bells. Gesture: **watchful**, the dishes high and wide (an owl's eyes, as a gesture only). Contrast: a low deck, a high wide boom | one beam turret on the port wing; the two dishes; antennas |
+| **Seedfall** (Delta) | MSV · Colonizer | 1 | a habitat ring carrying a colony to its new world | primary: a long spine with a rotating habitat ring around its middle, wider than the hull is long, on four spokes. Secondary: a docking hub at the bow with six arms, each holding a landing pod; a drive block aft with two bells. Small: ring windows, spoke joints. Gesture: **coiled** around its spine. Contrast: a thin spine, a broad ring | docking arms and pods at the bow; habitat in the ring; no weapon mount |
+| **Tradewind** (Ford) | MSV · Freighter | 1 | a long-haul freighter, heavy with what it carries | primary: a spine truss lined with stacked cargo containers. Secondary: two cargo racks swept out and back from the bow, each carrying two containers; a broad flat radiator fin aft, raised above the drive. Small: the bridge at the bow, two drive bells. Gesture: **laden**, unhurried (a humpback's pectorals and fluke, as a gesture only). Contrast: a busy container stack, a plain fin | containers along the spine and the racks; belly bay doors; no weapon mount |
+| **Hearthland** (Range) | GSV · Colonizer | 2 | a world carried to a new sky | primary: the great sphere. Secondary: a habitat ring tilted around it on four spokes, wider than the sphere; a cluster of glazed domes on its upper face; a drive block with three bells aft. Small: dome glazing, ring windows, city speckle. Gesture: **orbiting**. Contrast: a smooth sphere, a tilted ring | transfer pods docked along the ring; no weapon mount |
+| **Plenty** (Strait) | GSV · Freighter | 2 | a bulk carrier whose cargo spills out of its open bow | primary: a stepped hull of three drums, widening toward a cargo mouth at the bow, armor cowls over the top. Secondary: a block of stacked containers standing in the mouth; two side tanks on struts; a bridge tower with a mast on top; three drive bells aft. Small: crane struts at the mouth's rim, container rows. Gesture: **pouring** forward (a horn of plenty, as a gesture only). Contrast: smooth drums, a busy mouth | cranes and docking clamps at the mouth's rim; containers inside it |
+| **Manifest** (Scarp) | GCV · Colonizer, armed | 2 | a walled city on the march, and whoever is in the way | primary: the round core and its spread deck. Secondary: a wedge ram for a prow; an armored bulwark along the starboard edge carrying four gun towers; the domed city rising on the port side. Small: window walls, gun barrels, deck-edge lights, three drive bells. Gesture: **advancing**, lopsided. Contrast: lit domes, dark bulwark | a turret on each of the four towers; the ram; none in the city |
+| **Vigil** (Butte) | LOU · Sentry (missile) | 1 | a sentry that holds its launcher raised over its own prow | primary: the LOU's armored hull, shortened. Secondary: a straight magazine tower rising from the drive section, the box launcher on top aimed over the prow with four tube mouths; two sensor rails spread in a V past the prow. Small: radiator panels on struts, the drive bell. Gesture: **poised to strike** (a scorpion's raised sting, as a gesture only). Contrast: a low hull, a high launcher | the box launcher on the magazine tower, firing forward over the prow; sensors in the rails |
+| **Tripwire** (Mesa) | LOU · Picket (missile) | 1 | a picket lying low and wide with its hatch cracked open | primary: a flat arrowhead hull. Secondary: an armored hatch raised at the prow; a cylindrical launcher pod on a strut along each flank; four antenna spars angled down from the pods. Small: the sensor cluster under the hatch's lip, two drive bells. Gesture: **crouched**, ready to spring (a trapdoor spider's lid, as a gesture only). Contrast: a flat hull, raised hatch and pods | a launcher in each pod; tripwire sensors at the spar tips |
 
 The GSV iris — its blades, opening and interior — is R-VD19. Whether the
 engine's two-role-per-hull classes (Vigil and Tripwire, engine Butte and

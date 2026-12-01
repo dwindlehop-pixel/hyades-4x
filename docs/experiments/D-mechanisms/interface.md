@@ -779,7 +779,36 @@ LCU; the `Unnamed` LCV with the LOU and the ROU; the LOU with Wanderlust); the l
 Designs are unchanged and are still drawn as animals (a moth, an owl, a
 nautilus, a humpback), which the new spec rule does not allow.
 
-The data files below are round 3.
+**Round 4: every form built from ship parts (2026-12-01).** The author
+found round 3 still too literal and set the benchmark: the reference images
+from the *Stars! Supernova Genesis* ship designer read as spaceships even in
+clay. Those ships are assembled from parts: pressure hulls, tanks, curved
+armor cowls, struts, booms and drive bells.
+
+- `volumes.py` gained a parts kit (`cyl`, `cowl`, `bell`, `strut`,
+  `turret`), and 16 forms were rebuilt from it: the LSV, MSV, GSV, LOU, ROU
+  and GOU `Unnamed` forms and ten Designs. The LCU and GCU `Unnamed` forms
+  were then rebuilt the same way (a mast ship; a stepped tower on a banded
+  core), since in clay they read as a post and a vase. The LCV and GCV
+  `Unnamed` forms and Outrider are unchanged. The round 1–3 definitions and
+  three unused helpers were deleted.
+- The first measurement, before the LCU and GCU were rebuilt, left two pairs confusable at 8%: the `Unnamed` LCU
+  and LSV (5% of angles) and the `Unnamed` GCU and Plenty (2.5%). Wider
+  side tanks on the LSV removed the first. Plenty needed a bridge tower and
+  two side tanks on struts before the second cleared.
+
+| volumes | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|
+| round 4 | 8% | **0** | — |
+| round 4 | 15% | 9 | 28.75% (`Unnamed` GCV, Hearthland) |
+
+Taproot against the `Unnamed` LSV, the one pair that failed at 8% in rounds 2
+and 3, is confusable from 2.5% of angles at 15% (30% in round 3). The round 2
+inference that a Limited Design hung under its hull is the hardest case does
+not hold for these volumes: struts and booms change the outline from more
+angles than a carapace's jaws did.
+
+The data files below are round 4.
 
 Data: [`data/D.68.4-silhouettes-08.tsv`](../../../data/D.68.4-silhouettes-08.tsv)
 and [`data/D.68.4-silhouettes-15.tsv`](../../../data/D.68.4-silhouettes-15.tsv) (repository root `data/`, documented in `data/README.md`) are
