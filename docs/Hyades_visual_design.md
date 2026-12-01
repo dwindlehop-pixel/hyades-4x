@@ -641,10 +641,14 @@ yes, because the engine treats them as two Designs and a player chooses
 between them. The stage of each Design is a *placeholder* until the
 Technology tree sets which card unlocks it.
 
-**A sample: Outrider (engine `Tor`)** is drawn as a low-poly model at zoom 0
-and as its zoom 1 silhouettes in the review page linked from the PR that
-landed this revision; it is an illustration for the author's review, not a
-mesh the game reads (§5.5 is).
+**A sample: Outrider (engine `Tor`)** is drawn as a low-poly model with its
+zoom 1 silhouettes beside the `Unnamed` LCV's in
+`docs/visual/outrider_sample.html` (a standalone page; it loads three.js
+r128 from cdnjs). It is an illustration for the author's review, not a mesh
+the game reads (§5.5 is). Measured on that page: 298 triangles (stage 0
+budget ≤ 300), and its silhouette differs from the `Unnamed` form's by 0% from
+the top, 63% from the side and 55% from the front — one model, one render
+size, so a single estimate with no spread.
 
 ### 5.5 The hull files — OPEN (R-VD7)
 
