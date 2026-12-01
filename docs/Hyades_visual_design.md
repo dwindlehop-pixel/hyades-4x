@@ -553,9 +553,9 @@ A new Design is written in this order, and lands as a row in §5.4.
 
 1. **The character line.** One sentence describing what the ship is like to
    meet, written before any shape, in the way the Culture novels describe a
-   ship class by what it does to whoever meets it. *Example:* "Outrider — a
-   hunter's hide on a ridge: a low deck that rears up at the bow into a
-   crag, the beam hidden under its brow." The line must not fit any existing
+   ship class by what it does to whoever meets it. *Example:* "Outrider — the first
+   light an empire sends ahead of itself: a broad, quiet hull with an
+   observatory where its crew stand watch, and a lantern at its bow." The line must not fit any existing
    Design on the same type; if two lines could swap, one of them is rewritten.
 2. **The massing.** One primary mass (about 60% of the silhouette), its
    secondary masses (about 30% together) and small details (about 10%)
@@ -623,7 +623,7 @@ difference.
 |---|---|---|---|---|---|
 | **Taproot** (Meadow) | LSV · Miner | 0 | a tick that has found its host: it clamps on and drinks | primary: the reservoir, squat and heavy. Secondary: two great curved jaws hanging from its belly, longer than the reservoir and open wide. Small: tooth ridges, a cab hunched low at the front. Gesture: **hunched**, everything pulled down toward the rock. Contrast: smooth reservoir, toothed jaws | a cutting seam between the jaws glows white and throws sparks while the hull mines; dark in transit |
 | **Wanderlust** (Spur) | LSV · Scout | 1 | a dandelion seed: light, curious, always leaving | primary: the reservoir, slimmed. Secondary: a sensor lance as long as the hull again, ending in an open dish wider than the reservoir. Small: a lit tip, two fine vanes. Gesture: **reaching**, a long line forward to a wide flower | the dish turns in a slow circle; its rim flashes once per sweep, faster while surveying |
-| **Outrider** (Tor) | LCV · Scout, armed survey | 0 | a hunter's hide on a ridge: a low deck that rears up at the bow into a crag, the beam hidden under its brow | primary: the wedge deck. Secondary: a craggy sensor outcrop rising from the front third of the deck, taller than the deck is deep, overhanging the bow like a brow. Small: the beam's muzzle under the brow, the island aft, lit deck edges. Gesture: **rearing**, low at the back, high at the front. Contrast: flat deck, broken crag | the crag's sensor slit glows and sweeps side to side; it narrows and turns the weapon color when the hull opens fire |
+| **Outrider** (Tor) | LCV · Scout, armed survey | 0 | the first light an empire sends ahead of itself: a broad, quiet hull with an observatory where its crew stand watch, and a lantern at its bow | primary: a crescent deck like a manta, its wingtips reaching aft of the stern, a raised spine. Secondary: a glass observatory dome lit warm from inside; the lantern, an open cage of curved ribs holding a sensor lens ahead of the bow; two drive nacelles in the trailing edge. Small: window rows behind the leading edge, whisker antennas, the beam under the chin. Gesture: **gliding**, leaning toward what is ahead. Contrast: smooth plated shell, open glowing lantern | the lantern's lens breathes in the Contact light and sends a survey pulse ahead; it turns the weapon color when the hull opens fire |
 | **Watchfire** (Cairn) | LCV · Picket | 1 | a hilltop beacon that never sleeps | primary: the wedge deck. Secondary: a stepped stack of three terraces rising from the deck's center, as tall as the hull is wide. Small: a fire basket on the top terrace, window slits on each step. Gesture: **upright**, a pyramid on a plank. Contrast: wide base, narrow lit peak | a beacon fire on the top terrace, steady orange; it flares bright when the picket sights a hull |
 | **Seedfall** (Delta) | MSV · Colonizer | 1 | a seed pod, ready to split and sow | primary: the egg reservoir. Secondary: two curved shell halves cupped around its waist and front, standing off its skin on their own hinges, half again the reservoir's width; a slung habitat beneath. Small: window rows on the habitat, hinge knuckles. Gesture: **cupped**, the shells holding the core like a pod. Contrast: smooth shells, lit busy habitat | the shells part slowly on arrival; the habitat's windows glow warm gold and go out row by row as the settlers leave |
 | **Tradewind** (Ford) | MSV · Freighter | 1 | a patient pack animal, heavy-laden and unhurried | primary: the egg reservoir. Secondary: two stacks of cargo pods saddled over its back and hanging down both sides, together doubling its width; a broad hauling band around the reservoir. Small: pod latches, a cab peering over the load. Gesture: **slung**, weight hanging low on both sides. Contrast: one smooth mass under many boxy ones | each pod carries an amber marker light, lit while full; the saddle visibly shrinks as pods are delivered |
@@ -641,14 +641,14 @@ yes, because the engine treats them as two Designs and a player chooses
 between them. The stage of each Design is a *placeholder* until the
 Technology tree sets which card unlocks it.
 
-**A sample: Outrider (engine `Tor`)** is drawn as a low-poly model with its
-zoom 1 silhouettes beside the `Unnamed` LCV's in
-`docs/visual/outrider_sample.html` (a standalone page; it loads three.js
-r128 from cdnjs). It is an illustration for the author's review, not a mesh
-the game reads (§5.5 is). Measured on that page: 298 triangles (stage 0
-budget ≤ 300), and its silhouette differs from the `Unnamed` form's by 0% from
-the top, 63% from the side and 55% from the front — one model, one render
-size, so a single estimate with no spread.
+**A sample: Outrider (engine `Tor`)** is drawn as its zoom 0 hero view, the
+inspection model shown in an info panel beside its engine stats and livery,
+in `docs/visual/outrider_sample.html` (a standalone page; it loads three.js
+r128 from cdnjs and three.js 0.128.0's post-processing from jsDelivr). It is
+an illustration for the author's review, not a mesh the game reads (§5.5 is),
+and it carries no triangle budget: the stage budgets in principle 9 apply to
+the zoom 1 map model, which is a separate, smaller mesh not yet drawn, so the
+quarter-mask check of principle 8 has not been run for this Design.
 
 ### 5.5 The hull files — OPEN (R-VD7)
 

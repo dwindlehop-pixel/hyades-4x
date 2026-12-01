@@ -1,362 +1,423 @@
-<title>Outrider Sample Hull</title>
+<title>Outrider Hero View</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Chakra+Petch:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
 <style>
-/* Layout: a hangar bay. The model fills the left; the spec sheet and the zoom 1 silhouettes stack on the right, one column on a phone. */
+/* Layout: an info panel, after a strategy game's ship designer. A narrow stat column, the hero view in the middle, the ship's character on the right; stacks on a phone. */
 :root {
-  --ink: #0b0d14;          /* the juicy background (interface ruling 37) */
-  --panel: #131724;
-  --rule: #262c3f;
-  --fg: #dfe4f2;
-  --muted: #8a93ad;
-  --glow: #80ffcc;         /* Contact light color, Calamine Blue */
-  --weapon: #d94d99;       /* weapon material, Rosepeter */
+  --ink: #05060c;
+  --panel: #0d1020;
+  --edge: #2a3150;
+  --fg: #e6e9f5;
+  --muted: #8c94b4;
+  --lantern: #80ffcc;     /* Contact light color, Calamine Blue */
+  --warm: #ffcf9a;
   --display: "Chakra Petch", "Eurostile", "Segoe UI", sans-serif;
-  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --prose: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   color-scheme: dark;
 }
-body { background: var(--ink); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; }
-.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 32px; max-width: 1280px; margin: 0 auto; display: grid; gap: 20px; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
-@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
-header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; }
-h1 { font-family: var(--display); font-weight: 600; font-size: 2rem; letter-spacing: 0.04em; margin: 0; text-wrap: balance; }
-.tag { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
-.stage { position: relative; min-width: 0; background: radial-gradient(ellipse at 50% 40%, #171c2e 0%, var(--ink) 70%); border: 1px solid var(--rule); border-radius: 6px; aspect-ratio: 4 / 3; max-width: 100%; overflow: hidden; touch-action: none; cursor: grab; }
-.stage canvas { display: block; width: 100%; height: 100%; }
-.controls { position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
-button { font-family: var(--display); font-size: 0.85rem; letter-spacing: 0.05em; background: #1b2133; color: var(--fg); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 12px; cursor: pointer; }
-button[aria-pressed="true"] { border-color: var(--glow); color: var(--glow); }
-button:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
-.hint { position: absolute; right: 12px; top: 10px; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
-aside { min-width: 0; display: grid; gap: 16px; align-content: start; }
-section { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; min-width: 0; }
-h2 { font-family: var(--display); font-weight: 500; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
-.character { font-size: 1.05rem; margin: 0; }
-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0; }
-dt { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); padding-top: 2px; }
-dd { margin: 0; }
-.sil { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; font-family: var(--mono); font-size: 0.75rem; }
-.sil canvas { width: 100%; max-width: 96px; aspect-ratio: 1; image-rendering: pixelated; background: #000; border: 1px solid var(--rule); }
-.sil .h { color: var(--muted); text-align: center; }
-.num { font-variant-numeric: tabular-nums; }
-.note { color: var(--muted); font-size: 0.82rem; margin: 8px 0 0; }
-.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
-.sw { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; }
-.sw i { width: 14px; height: 14px; border-radius: 2px; display: inline-block; border: 1px solid #ffffff22; }
+html, body { height: 100%; }
+body { background: var(--ink); color: var(--fg); font-family: var(--display); font-size: 14px; }
+.frame { box-sizing: border-box; min-height: 100%; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px; display: grid; gap: 14px; grid-template-columns: 210px minmax(0, 1fr) 300px; grid-template-rows: auto minmax(0, 1fr); max-width: 1500px; margin: 0 auto; }
+@media (max-width: 1000px) { .frame { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .hero { aspect-ratio: 4 / 3; } }
+.title { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; border-bottom: 1px solid var(--edge); padding-bottom: 10px; }
+h1 { margin: 0; font-weight: 600; font-size: 1.9rem; letter-spacing: 0.18em; }
+.sub { font-family: var(--mono); color: var(--muted); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.col { background: var(--panel); border: 1px solid var(--edge); border-radius: 4px; padding: 14px; min-width: 0; display: grid; gap: 14px; align-content: start; }
+h2 { margin: 0 0 6px; font-weight: 500; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; margin: 0; font-size: 0.85rem; }
+dt { color: var(--muted); }
+dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.hero { position: relative; min-width: 0; min-height: 420px; border: 1px solid var(--edge); border-radius: 4px; overflow: hidden; background: #000; touch-action: none; cursor: grab; }
+.hero canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+.hero .cap { position: absolute; left: 14px; bottom: 12px; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.06em; pointer-events: none; }
+.prose { font-family: var(--prose); font-size: 1.22rem; line-height: 1.45; margin: 0; }
+.prose em { color: var(--warm); font-style: italic; }
+.small { font-family: var(--prose); font-size: 1.02rem; line-height: 1.45; color: #c9cee2; margin: 0; }
+.note { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); line-height: 1.5; margin: 0; }
+.sw { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 4px 8px; align-items: center; font-size: 0.78rem; }
+.sw i { width: 12px; height: 12px; border-radius: 2px; border: 1px solid #ffffff22; }
 </style>
 
-<div class="wrap">
-  <header>
+<div class="frame">
+  <div class="title">
     <h1>OUTRIDER</h1>
-    <span class="tag">engine class Tor · LCV · armed survey · stage 0</span>
-  </header>
-
-  <div class="stage" id="stage">
-    <canvas id="view" aria-label="Rotating low-poly model of the Outrider"></canvas>
-    <div class="hint">drag to turn</div>
-    <div class="controls">
-      <button id="bDesign" aria-pressed="true">Outrider</button>
-      <button id="bUnnamed" aria-pressed="false">Unnamed LCV</button>
-      <button id="bFire" aria-pressed="false">Open fire</button>
-    </div>
+    <span class="sub">engine class Tor · LCV · Contact Vehicle, Limited · deep space scout</span>
   </div>
 
-  <aside>
+  <div class="col">
+    <section>
+      <h2>Hull (engine)</h2>
+      <dl>
+        <dt>family</dt><dd>Contact</dd>
+        <dt>size</dt><dd>Limited</dd>
+        <dt>dry mass</dt><dd>0.0200 kt</dd>
+        <dt>shape efficiency η</dt><dd>0.75</dd>
+        <dt>equal-vol. radius</dt><dd>0.345 u</dd>
+        <dt>at 56 m per unit</dt><dd>≈ 19 m</dd>
+        <dt>beam mounts</dt><dd>1</dd>
+        <dt>role</dt><dd>armed survey</dd>
+        <dt>stage</dt><dd>0, seeded</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Livery shown</h2>
+      <div class="sw">
+        <i style="background:#008aa1"></i><span>plating · Cage Ice</span>
+        <i style="background:#0057ba"></i><span>field · Self</span>
+        <i style="background:#b8b8ff"></i><span>stripe</span>
+        <i style="background:#5c7287"></i><span>trim</span>
+        <i style="background:#362304"></i><span>accent</span>
+        <i style="background:#d94d99"></i><span>weapon · Rosepeter</span>
+        <i style="background:#80ffcc"></i><span>Contact light</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="hero" id="hero">
+    <canvas id="view" aria-label="The Outrider, a deep space scout, drifting toward a distant star"></canvas>
+    <div class="cap">zoom 0 · inspection · drag to turn</div>
+  </div>
+
+  <div class="col">
     <section>
       <h2>Character</h2>
-      <p class="character">A hunter's hide on a ridge: a low deck that rears up at the bow into a crag, the beam hidden under its brow.</p>
+      <p class="prose">The first light an empire sends ahead of itself. A broad, quiet hull carries an <em>observatory</em> where its crew stand watch, and a <em>lantern</em> at its bow that looks for somewhere worth loving.</p>
     </section>
     <section>
       <h2>Massing and gesture</h2>
-      <dl>
-        <dt>primary</dt><dd>the wedge deck, low and broad (Contact: width ≥ 2 × height)</dd>
-        <dt>secondary</dt><dd>a craggy sensor outcrop on the front third, taller than the deck is deep, overhanging the bow like a brow</dd>
-        <dt>small</dt><dd>beam muzzle under the brow · island aft with a window row · lit deck edges · two drive bells</dd>
-        <dt>gesture</dt><dd>rearing: low at the stern, high at the bow</dd>
-        <dt>contrast</dt><dd>flat ruled deck against a broken, faceted crag</dd>
-        <dt>live</dt><dd>the crag's sensor slit sweeps side to side; on <em>Open fire</em> it narrows, locks forward and turns the weapon color</dd>
-      </dl>
+      <p class="small"><b>Primary:</b> a crescent deck like a manta, its wingtips reaching aft of the stern, a raised spine down its back, its belly flatter than its back. <b>Secondary:</b> the glass observatory dome, lit warm from inside; the lantern, a cage of curved ribs holding a sensor lens at the bow; two drive nacelles folded into the trailing edge. <b>Small:</b> window rows behind the leading edge, whisker antennas, the beam tucked under the chin. <b>Gesture:</b> gliding, leaning toward what is ahead. <b>Contrast:</b> a smooth, plated shell against the open, glowing lantern.</p>
     </section>
     <section>
-      <h2>Zoom 1 silhouettes, 12 px long</h2>
-      <div class="sil" id="sil">
-        <span></span><span class="h">top</span><span class="h">side</span><span class="h">front</span>
-        <span>Unnamed</span><canvas width="16" height="16"></canvas><canvas width="16" height="16"></canvas><canvas width="16" height="16"></canvas>
-        <span>Outrider</span><canvas width="16" height="16"></canvas><canvas width="16" height="16"></canvas><canvas width="16" height="16"></canvas>
-        <span>differs</span><span class="num h" id="d0">–</span><span class="num h" id="d1">–</span><span class="num h" id="d2">–</span>
-      </div>
-      <p class="note">"Differs" is pixels that differ between the two masks, as a share of the Unnamed mask, measured on this page at true zoom 1 size. Principle 8 asks for at least 25% in one view (placeholder).</p>
+      <h2>Live signature</h2>
+      <p class="small">The lantern's lens breathes slowly. While surveying, a pale ring pulses out from it toward the star it is studying.</p>
     </section>
-    <section>
-      <h2>Budget</h2>
-      <dl>
-        <dt>triangles</dt><dd class="num" id="tris">–</dd>
-        <dt>stage 0 limit</dt><dd class="num">≤ 300 at zoom 1 (placeholder)</dd>
-      </dl>
-    </section>
-    <section>
-      <h2>Colors on this model</h2>
-      <div class="swatches">
-        <span class="sw"><i style="background:#008aa1"></i>plating, Cage Ice (basic)</span>
-        <span class="sw"><i style="background:#0057ba"></i>field</span>
-        <span class="sw"><i style="background:#b8b8ff"></i>stripe</span>
-        <span class="sw"><i style="background:#5c7287"></i>trim</span>
-        <span class="sw"><i style="background:#362304"></i>accent</span>
-        <span class="sw"><i style="background:#d94d99"></i>weapon</span>
-        <span class="sw"><i style="background:#80ffcc"></i>Contact light</span>
-      </div>
-      <p class="note">Livery shown is <code>Self</code> (§4.1). Hardware grays are placeholders (§9.1). An illustration for review, not a mesh the game reads.</p>
-    </section>
-  </aside>
+    <p class="note">Sample for review (visual design §5.4). Text is placeholder, not the author's flavor text. The lantern's open ribs are structure standing in place of plating (principle 7). Plating is basic tier, so its plates are standard rectangles (§5.6). This is the zoom 0 hero view; the zoom 1 map model is a separate, smaller mesh.</p>
+  </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
 (function () {
-  const C = {
-    plating: 0x008aa1, field: 0x0057ba, stripe: 0xb8b8ff, trim: 0x5c7287, accent: 0x362304,
-    weapon: 0xd94d99, light: 0x80ffcc, hwDark: 0x2a2d33, hwMid: 0x5a5e66, exhaust: 0xcfe6ff
-  };
-  const lin = (c) => new THREE.Color(c).convertSRGBToLinear();
-  const flat = (c, extra) => new THREE.MeshStandardMaterial(Object.assign({ color: lin(c), flatShading: true, roughness: 0.7, metalness: 0.1 }, extra || {}));
-  const glow = (c) => new THREE.MeshBasicMaterial({ color: lin(c) });
+  const COL = { plating: '#008aa1', field: '#0057ba', stripe: '#b8b8ff', trim: '#5c7287', accent: '#362304', weapon: '#d94d99', lantern: '#80ffcc', warm: '#ffc48a', steel: '#6d7480', dark: '#23262c' };
+  const lin = (h) => new THREE.Color(h).convertSRGBToLinear();
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-  // The hull axis is +x forward, +y up, +z to starboard.
-  function deckShape() {
-    const s = new THREE.Shape();
-    // top-view outline (x forward, y here is the hull's z)
-    s.moveTo(-0.85, -0.95); s.lineTo(0.15, -1.05); s.lineTo(0.85, -0.42);
-    s.lineTo(0.95, 0.0); s.lineTo(0.85, 0.42); s.lineTo(0.15, 1.05);
-    s.lineTo(-0.85, 0.95); s.lineTo(-0.95, 0.0); s.closePath();
-    return s;
-  }
-
-  function buildDeck(group) {
-    const g = new THREE.ExtrudeGeometry(deckShape(), { depth: 0.22, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.06, bevelSegments: 1, curveSegments: 1 });
-    // (the bevel is the chamfer the trim sits on)
-    g.rotateX(-Math.PI / 2);           // extrude along +y
-    g.translate(0, -0.11, 0);
-    // caps take the field, the sides and chamfers the trim
-    const deck = new THREE.Mesh(g, [flat(C.field), flat(C.trim)]);
-    group.add(deck);
-    // a shallow keel underneath, in plating
-    const keel = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.28, 6, 1, true), flat(C.plating));
-    keel.rotation.x = Math.PI; keel.scale.set(1.25, 1, 0.95); keel.position.set(-0.05, -0.32, 0);
-    group.add(keel);
-    // the stripe: a band across the deck's top
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.012, 1.95), flat(C.stripe));
-    stripe.position.set(-0.25, 0.168, 0);
-    group.add(stripe);
-    // the island aft, its front in the accent, a window row in the Contact light
-    const island = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.42), flat(C.plating));
-    island.position.set(-0.62, 0.27, 0);
-    group.add(island);
-    const islandFront = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.2, 0.4), flat(C.accent));
-    islandFront.position.set(-0.455, 0.27, 0);
-    group.add(islandFront);
-    const windows = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.03), glow(C.light));
-    windows.rotation.y = Math.PI / 2; windows.position.set(-0.443, 0.31, 0);
-    group.add(windows);
-    // drive bells at the stern, flush with the hull
-    for (const z of [-0.45, 0.45]) {
-      const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.18, 6, 1, true), flat(C.hwDark, { side: THREE.DoubleSide }));
-      bell.rotation.z = Math.PI / 2; bell.position.set(-1.0, -0.03, z);
-      group.add(bell);
-      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.55, 6, 1, true), new THREE.MeshBasicMaterial({ color: C.exhaust, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
-      flame.rotation.z = Math.PI / 2; flame.position.set(-1.36, -0.03, z);
-      flame.userData.exhaust = true;
-      group.add(flame);
-    }
-    // lit deck edges: points along the outline
-    // (lights are points, not triangles: at zoom 1 each is one lit pixel)
-    const pts = deckShape().getPoints(), lp = [];
-    for (let i = 0; i < pts.length; i++) {
-      const a = pts[i], b = pts[(i + 1) % pts.length];
-      lp.push((a.x + b.x) / 2 * 1.05, 0.13, (a.y + b.y) / 2 * 1.05);
-    }
-    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
-    group.add(new THREE.Points(lg, new THREE.PointsMaterial({ color: lin(C.light), size: 0.06 })));
-  }
-
-  function buildCrag(group) {
-    const crag = new THREE.Group();
-    // faceted rocks: fixed seeds, so the shape is the same on every load
-    const rocks = [
-      { r: 0.40, p: [0.40, 0.36, 0.0], s: [1.1, 1.3, 1.25], rot: [0.3, 0.2, 0.1] },
-      { r: 0.30, p: [0.28, 0.66, -0.14], s: [0.95, 1.5, 0.9], rot: [0.9, 0.4, 0.2] },
-      { r: 0.24, p: [0.56, 0.70, 0.16], s: [1.2, 1.1, 0.95], rot: [0.1, 1.1, 0.6] },
-      { r: 0.20, p: [0.12, 0.42, 0.30], s: [1.0, 1.2, 1.0], rot: [0.5, 0.8, 1.2] }
-    ];
-    for (const k of rocks) {
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(k.r, 0), flat(C.plating));
-      m.position.set(...k.p); m.scale.set(...k.s); m.rotation.set(...k.rot);
-      crag.add(m);
-    }
-    // the brow: a slab overhanging the bow
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.62), flat(C.plating));
-    brow.position.set(0.80, 0.62, 0); brow.rotation.z = -0.26;
-    crag.add(brow);
-    // the sensor slit on the crag's face, which sweeps
-    const slit = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.05, 0.16), glow(C.light));
-    slit.position.set(0.93, 0.50, 0);
-    slit.userData.slit = true;
-    crag.add(slit);
-    // the beam muzzle under the brow
-    const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.32, 6), flat(C.weapon));
-    housing.rotation.z = Math.PI / 2; housing.position.set(0.86, 0.3, 0);
-    crag.add(housing);
-    const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 6), flat(C.accent));
-    muzzle.rotation.z = Math.PI / 2; muzzle.position.set(1.03, 0.3, 0);
-    crag.add(muzzle);
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 6, 4), new THREE.MeshBasicMaterial({ color: C.weapon, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending }));
-    beam.rotation.z = Math.PI / 2; beam.position.set(4.05, 0.3, 0); beam.visible = false;
-    beam.userData.beam = true;
-    crag.add(beam);
-    // a sensor mast at the crag's crown
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.32, 3), flat(C.hwMid));
-    mast.position.set(0.30, 1.08, -0.12);
-    crag.add(mast);
-    group.add(crag);
-    return crag;
-  }
-
-  function buildUnnamed() {
-    const g = new THREE.Group();
-    buildDeck(g);
-    // the Unnamed LCV mounts its beam on the deck's bow
-    const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.28, 6), flat(C.weapon));
-    housing.rotation.z = Math.PI / 2; housing.position.set(0.72, 0.22, 0);
-    g.add(housing);
-    return g;
-  }
-  function buildOutrider() {
-    const g = new THREE.Group();
-    buildDeck(g);
-    buildCrag(g);
-    return g;
-  }
-
-  function triCount(obj) {
-    let n = 0;
-    obj.traverse(o => {
-      if (o.isMesh && !o.userData.beam && !o.userData.exhaust) {
-        const geo = o.geometry;
-        n += (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
-      }
-    });
-    return Math.round(n);
-  }
-
-  // ----- the main view -----
+  // ---------- renderer, scene, camera ----------
+  const hero = document.getElementById('hero');
   const canvas = document.getElementById('view');
-  const stage = document.getElementById('stage');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();
-  scene.background = lin(0x0b0d14);
-  const camera = new THREE.PerspectiveCamera(32, 4 / 3, 0.1, 100);
-  scene.add(new THREE.HemisphereLight(0xbcd2ff, 0x1a1420, 0.65));
-  const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(3, 5, 4); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x80ffcc, 0.35); rim.position.set(-4, 2, -3); scene.add(rim);
+  const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.05, 400);
 
-  // a field of faint stars
-  const starGeo = new THREE.BufferGeometry();
-  const sp = []; let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 500; i++) { const t = rnd() * Math.PI * 2, u = rnd() * 2 - 1, r = 30; const q = Math.sqrt(1 - u * u); sp.push(r * q * Math.cos(t), r * u, r * q * Math.sin(t)); }
-  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
-  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x8a93ad, size: 0.06 })));
-
-  const models = { design: buildOutrider(), unnamed: buildUnnamed() };
-  let current = models.design; scene.add(current);
-  let firing = false;
-  document.getElementById('tris').textContent = triCount(models.design) + ' (Outrider) · ' + triCount(models.unnamed) + ' (Unnamed)';
-
-  let yaw = -0.7, pitch = 0.42, dist = 5.2;
-  function placeCamera() {
-    camera.position.set(dist * Math.cos(pitch) * Math.cos(yaw), dist * Math.sin(pitch), dist * Math.cos(pitch) * Math.sin(yaw));
-    camera.lookAt(0.05, 0.2, 0);
+  // ---------- the sky: a nebula, a star field, and the star it is heading for ----------
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false,
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `
+      varying vec3 vDir;
+      float hash(vec3 p){ p = fract(p*0.3183099+.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+      float noise(vec3 x){ vec3 i=floor(x); vec3 f=fract(x); f=f*f*(3.0-2.0*f);
+        return mix(mix(mix(hash(i+vec3(0,0,0)),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+                   mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z); }
+      float fbm(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<6;i++){ s+=a*noise(p); p*=2.03; a*=0.5; } return s; }
+      void main(){
+        vec3 d = normalize(vDir);
+        float n = fbm(d*2.2 + vec3(3.1,0.4,1.7));
+        float m = fbm(d*4.5 + n*1.8);
+        float band = exp(-pow((d.y*1.1 + 0.25*sin(d.x*2.0) + 0.15), 2.0) * 5.0);
+        vec3 deep = vec3(0.004, 0.006, 0.018);
+        vec3 teal = vec3(0.02, 0.10, 0.12);
+        vec3 rose = vec3(0.16, 0.035, 0.09);
+        vec3 gold = vec3(0.22, 0.13, 0.05);
+        vec3 c = deep;
+        c += teal * smoothstep(0.45, 0.85, m) * band * 1.4;
+        c += rose * smoothstep(0.5, 0.9, n) * band * 1.2;
+        // the destination star's glow, ahead of the ship (+x, slightly up)
+        vec3 target = normalize(vec3(1.0, 0.12, -0.18));
+        float g = max(dot(d, target), 0.0);
+        c += gold * pow(g, 60.0) * 2.0 + vec3(1.0,0.85,0.6) * pow(g, 2000.0) * 6.0;
+        gl_FragColor = vec4(c, 1.0);
+      }`
+  });
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(200, 48, 24), skyMat));
+  {
+    const n = 2600, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const t = rnd() * Math.PI * 2, u = rnd() * 2 - 1, q = Math.sqrt(1 - u * u), r = 180;
+      pos.set([r * q * Math.cos(t), r * u, r * q * Math.sin(t)], i * 3);
+      const warm = rnd(); const c = warm < 0.2 ? [1.0, 0.82, 0.62] : warm < 0.5 ? [0.75, 0.85, 1.0] : [0.92, 0.94, 1.0];
+      const b = Math.pow(rnd(), 3.0) * 1.4 + 0.15; col.set([c[0] * b, c[1] * b, c[2] * b], i * 3);
+      size[i] = 0.6 + Math.pow(rnd(), 6.0) * 3.0;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('size', new THREE.BufferAttribute(size, 1));
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexColors: true,
+      vertexShader: 'attribute float size; varying vec3 vC; void main(){ vC = color; vec4 mv = modelViewMatrix*vec4(position,1.0); gl_PointSize = size * (300.0 / -mv.z) * 0.6; gl_Position = projectionMatrix*mv; }',
+      fragmentShader: 'varying vec3 vC; void main(){ float d = length(gl_PointCoord-0.5); float a = smoothstep(0.5,0.0,d); gl_FragColor = vec4(vC*a, a); }' });
+    scene.add(new THREE.Points(g, m));
   }
-  let drag = null;
-  stage.addEventListener('pointerdown', e => { if (e.target.tagName === 'BUTTON') return; drag = { x: e.clientX, y: e.clientY }; stage.setPointerCapture(e.pointerId); stage.style.cursor = 'grabbing'; });
-  stage.addEventListener('pointermove', e => { if (!drag) return; yaw += (e.clientX - drag.x) * 0.01; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - drag.y) * 0.01)); drag = { x: e.clientX, y: e.clientY }; });
-  const end = () => { drag = null; stage.style.cursor = 'grab'; };
-  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+
+  // ---------- lighting and reflections ----------
+  {
+    // an environment for the plating to reflect: the nebula's colors and the bright star ahead
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#2a3a5c'); grad.addColorStop(0.5, '#141a2c'); grad.addColorStop(1, '#07080f');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    const blob = (x, y, r, col) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+    blob(128, 110, 26, 'rgba(255,225,180,1)'); blob(128, 110, 90, 'rgba(200,140,70,0.5)');
+    blob(380, 90, 120, 'rgba(40,160,150,0.35)'); blob(300, 170, 100, 'rgba(160,50,110,0.3)');
+    const etex = new THREE.CanvasTexture(c); etex.mapping = THREE.EquirectangularReflectionMapping; etex.encoding = THREE.sRGBEncoding;
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromEquirectangular(etex).texture;
+  }
+  scene.add(new THREE.HemisphereLight(lin('#6f8fb8'), lin('#1a0d18'), 0.35));
+  const sun = new THREE.DirectionalLight(lin('#ffe2bd'), 1.8); sun.position.set(12, 3, -3); scene.add(sun);
+  const fill = new THREE.DirectionalLight(lin('#5fa8c8'), 0.35); fill.position.set(-6, 4, 6); scene.add(fill);
+  const under = new THREE.DirectionalLight(lin('#c25a8a'), 0.25); under.position.set(0, -6, 2); scene.add(under);
+
+  // ---------- the plating texture: standard rectangular plates (basic tier), the livery painted on top ----------
+  function platingTexture() {
+    const W = 2048, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    // u runs bow (left) to stern (right) of the deck; v runs port to starboard; top half = upper skin, bottom half = belly
+    g.fillStyle = COL.plating; g.fillRect(0, 0, W, H);
+    // livery on the upper skin: the field over the broad back, a stripe band across it, trim at the rim
+    g.fillStyle = '#0a3f8c'; g.fillRect(0, 40, W, H / 2 - 80);
+    // the spine stays bare plating, so the field reads as two wing panels
+    g.fillStyle = COL.plating; g.fillRect(0, H / 4 - 46, W, 92);
+    g.fillStyle = COL.trim; g.fillRect(0, H / 4 - 52, W, 6); g.fillRect(0, H / 4 + 46, W, 6);
+    g.fillStyle = COL.stripe; g.fillRect(W * 0.56, 40, 34, H / 2 - 80);
+    // the accent: one small block at the spine's head
+    g.fillStyle = COL.accent; g.fillRect(W * 0.06, H / 4 - 40, 70, 80);
+    g.fillStyle = COL.trim; g.fillRect(0, 0, W, 40); g.fillRect(0, H / 2 - 40, W, 40);
+    // standard plates: one size everywhere, staggered rows, per-plate tone
+    const pw = 40, ph = 22;
+    for (let row = 0; row * ph < H; row++) {
+      const off = (row % 2) * pw / 2;
+      for (let x = -pw; x < W; x += pw) {
+        const t = (rnd() - 0.5) * 0.06;
+        g.fillStyle = t > 0 ? `rgba(255,255,255,${t})` : `rgba(0,0,0,${-t})`;
+        g.fillRect(x + off + 1, row * ph + 1, pw - 2, ph - 2);
+        g.strokeStyle = 'rgba(0,0,0,0.28)'; g.lineWidth = 1.5;
+        g.strokeRect(x + off, row * ph, pw, ph);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+    return tex;
+  }
+  function roughTexture() {
+    const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, W, H);
+    const pw = 32, ph = 18;
+    for (let row = 0; row * ph < H; row++) { const off = (row % 2) * pw / 2;
+      for (let x = -pw; x < W; x += pw) { const v = 110 + Math.floor(rnd() * 60); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x + off + 1, row * ph + 1, pw - 2, ph - 2); } }
+    return new THREE.CanvasTexture(c);
+  }
+
+  const ship = new THREE.Group();
+  scene.add(ship);
+
+  // ---------- primary mass: the swept lens deck ----------
+  // x is forward. half-width w(u), upper and lower skin heights, u in [0,1] from bow to stern.
+  // planform as a manta: the leading edge sweeps back hard from a narrow head, the trailing edge is a
+  // crescent whose wingtips reach aft of the stern. s in [-1,1] runs port to starboard, c in [0,1] runs
+  // leading edge to trailing edge.
+  const SPAN = 1.75, BOW = 1.5, STERN = -2.65;
+  const xLE = (a) => BOW - 4.1 * Math.pow(a, 1.15);
+  const xTE = (a) => -1.35 - 1.3 * Math.pow(a, 2.2);
+  const thick = (a) => (0.045 + 0.19 * Math.exp(-Math.pow(a * SPAN / 0.3, 2))) * (1 - 0.7 * a);
+  const camber = (c) => Math.pow(Math.sin(Math.PI * Math.pow(c, 0.8)), 0.6);
+  const xAt = (s, c) => { const a = Math.abs(s); return xLE(a) + c * (xTE(a) - xLE(a)); };
+  const topAt = (s, c) => thick(Math.abs(s)) * camber(c) + 0.004;
+  const botAt = (s, c) => 0.5 * thick(Math.abs(s)) * camber(c) + 0.004;
+  const uOf = (x) => (BOW - x) / (BOW - STERN);
+  function deckGeometry() {
+    const NS = 180, NC = 110, pos = [], uv = [], idx = [];
+    for (const side of [1, -1]) { // upper skin, then belly
+      const base = pos.length / 3;
+      for (let i = 0; i <= NS; i++) {
+        const t = -1 + 2 * i / NS, sv = Math.sign(t) * Math.pow(Math.abs(t), 1.25); // denser at the spine
+        for (let j = 0; j <= NC; j++) {
+          const c = j / NC, x = xAt(sv, c);
+          pos.push(x, side > 0 ? topAt(sv, c) : -botAt(sv, c), sv * SPAN);
+          uv.push(uOf(x), side > 0 ? 0.75 + 0.25 * sv : 0.25 - 0.25 * sv);
+        }
+      }
+      for (let i = 0; i < NS; i++) for (let j = 0; j < NC; j++) {
+        const q = base + i * (NC + 1) + j, r = q + NC + 1;
+        if (side > 0) idx.push(q, q + 1, r, r, q + 1, r + 1); else idx.push(q, r, q + 1, r, r + 1, q + 1);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  }
+  const hullMat = new THREE.MeshStandardMaterial({ map: platingTexture(), roughnessMap: roughTexture(), roughness: 0.45, metalness: 0.55, envMapIntensity: 1.3, side: THREE.DoubleSide });
+  ship.add(new THREE.Mesh(deckGeometry(), hullMat));
+
+  // window rows behind the leading edge, warm: people aboard
+  {
+    const pts = [];
+    // two rows along the leading edge of each wing, just behind the rim
+    for (const side of [-1, 1]) for (let k = 0; k < 60; k++) {
+      const sv = side * (0.12 + 0.6 * k / 59);
+      for (const c of [0.1, 0.16]) pts.push(xAt(sv, c), topAt(sv, c) + 0.003, sv * SPAN);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    ship.add(new THREE.Points(g, new THREE.PointsMaterial({ color: lin(COL.warm).multiplyScalar(3.0), size: 0.022 })));
+  }
+
+  // ---------- secondary: the observatory dome, lit from within ----------
+  {
+    const domeX = xAt(0, 0.3), domeY = topAt(0, 0.3) - 0.02;
+    const glass = new THREE.MeshPhysicalMaterial({ color: lin('#9fc4d8'), metalness: 0.0, roughness: 0.05, transmission: 0.7, transparent: true, opacity: 0.32, envMapIntensity: 1.6, clearcoat: 1.0 });
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.26, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), glass);
+    dome.position.set(domeX, domeY, 0); dome.scale.set(1.25, 0.72, 1.0);
+    ship.add(dome);
+    // ribs of the dome's frame
+    for (let k = 0; k < 8; k++) {
+      const a = k / 8 * Math.PI;
+      const curve = new THREE.EllipseCurve(0, 0, 0.262 * 1.25, 0.262 * 0.72, 0, Math.PI, false, 0);
+      const p2 = curve.getPoints(32).map(p => new THREE.Vector3(p.x * Math.cos(a), p.y, p.x * Math.sin(a) / 1.25));
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p2), 40, 0.004, 5), new THREE.MeshStandardMaterial({ color: lin(COL.trim), metalness: 0.8, roughness: 0.35 }));
+      tube.position.set(domeX, domeY, 0); ship.add(tube);
+    }
+    // the warm interior: a lit floor, a central telescope, and small standing figures
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(0.29, 40), new THREE.MeshBasicMaterial({ color: lin('#ffb36b').multiplyScalar(1.1) }));
+    floor.rotation.x = -Math.PI / 2; floor.scale.set(1.2, 0.95, 1); floor.position.set(domeX, domeY + 0.004, 0); ship.add(floor);
+    const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.03, 0.2, 12), new THREE.MeshStandardMaterial({ color: lin(COL.steel), metalness: 0.9, roughness: 0.3 }));
+    scope.position.set(domeX + 0.04, domeY + 0.09, 0); scope.rotation.z = -1.0; ship.add(scope);
+    for (const [dx, dz] of [[0.12, 0.08], [0.15, -0.05], [-0.1, 0.12]]) {
+      const fig = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.034, 6), new THREE.MeshBasicMaterial({ color: 0x0a0a10 }));
+      fig.position.set(domeX + dx, domeY + 0.022, dz); ship.add(fig);
+    }
+    const glowLight = new THREE.PointLight(lin('#ffb36b'), 1.4, 0.9, 2); glowLight.position.set(domeX, domeY + 0.08, 0); ship.add(glowLight);
+  }
+
+  // ---------- secondary: the lantern at the bow ----------
+  const lantern = new THREE.Group(); ship.add(lantern);
+  const bowX = BOW + 0.02;
+  const lensMat = new THREE.MeshStandardMaterial({ color: lin(COL.lantern), emissive: lin(COL.lantern), emissiveIntensity: 2.2, roughness: 0.2, metalness: 0 });
+  const lens = new THREE.Mesh(new THREE.SphereGeometry(0.085, 40, 24), lensMat);
+  lens.position.set(bowX + 0.34, 0.06, 0); lantern.add(lens);
+  const lensLight = new THREE.PointLight(lin(COL.lantern), 1.6, 1.6, 2); lensLight.position.copy(lens.position); lantern.add(lensLight);
+  // curved ribs from the bow to a crown ahead of the lens: open structure, standing in place of plating
+  const ribMat = new THREE.MeshStandardMaterial({ color: lin('#c8d2dc'), metalness: 0.9, roughness: 0.28 });
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * Math.PI * 2;
+    const r0 = 0.16, rMid = 0.2;
+    const p = [
+      new THREE.Vector3(bowX - 0.02, 0.04 + Math.sin(a) * 0.05, Math.cos(a) * r0),
+      new THREE.Vector3(bowX + 0.2, 0.06 + Math.sin(a) * rMid, Math.cos(a) * rMid * 1.2),
+      new THREE.Vector3(bowX + 0.46, 0.06 + Math.sin(a) * 0.12, Math.cos(a) * 0.14),
+      new THREE.Vector3(bowX + 0.6, 0.06, 0)
+    ];
+    lantern.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 48, 0.0065, 6), ribMat));
+  }
+  // a ring cradling the lens
+  { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.008, 8, 64), ribMat); ring.position.copy(lens.position); ring.rotation.y = Math.PI / 2; lantern.add(ring); }
+  // whisker antennas reaching far ahead
+  for (const [dy, dz, len] of [[0.05, 0.05, 1.3], [0.08, -0.06, 1.05], [0.02, 0.0, 1.6]]) {
+    const p = [new THREE.Vector3(bowX + 0.6, 0.06, 0), new THREE.Vector3(bowX + 0.6 + len * 0.5, 0.06 + dy, dz), new THREE.Vector3(bowX + 0.6 + len, 0.06 + dy * 1.6, dz * 1.9)];
+    lantern.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 40, 0.0018, 4), ribMat));
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 6), new THREE.MeshBasicMaterial({ color: lin(COL.lantern).multiplyScalar(4) }));
+    tip.position.copy(p[2]); lantern.add(tip);
+  }
+  // the survey pulse: a ring that travels out from the lens
+  const pulse = new THREE.Mesh(new THREE.TorusGeometry(1, 0.004, 6, 96), new THREE.MeshBasicMaterial({ color: lin(COL.lantern).multiplyScalar(2.5), transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  pulse.rotation.y = Math.PI / 2; ship.add(pulse);
+
+  // the beam, tucked under the chin, in the weapon material
+  {
+    const m = new THREE.MeshStandardMaterial({ color: lin(COL.weapon), metalness: 0.4, roughness: 0.35 });
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.034, 0.3, 16), m);
+    h.rotation.z = Math.PI / 2; h.position.set(bowX - 0.12, -0.075, 0); h.scale.set(1, 0.7, 1); ship.add(h);
+    const mz = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.006, 8, 20), new THREE.MeshStandardMaterial({ color: lin(COL.accent), metalness: 0.6, roughness: 0.4 }));
+    mz.rotation.y = Math.PI / 2; mz.position.set(bowX - 0.015, -0.075, 0); ship.add(mz);
+  }
+
+  // ---------- secondary: drive nacelles folded into the trailing edge ----------
+  const plumes = [];
+  for (const side of [-1, 1]) {
+    const z = side * 0.36, x = xTE(0.36 / SPAN) + 0.1;
+    const prof = [];
+    for (let k = 0; k <= 16; k++) { const t = k / 16; prof.push(new THREE.Vector2(0.075 * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 0.03 * t, t * 0.55)); }
+    const nac = new THREE.Mesh(new THREE.LatheGeometry(prof, 32), new THREE.MeshStandardMaterial({ color: lin(COL.trim), metalness: 0.7, roughness: 0.4 }));
+    nac.rotation.z = Math.PI / 2; nac.position.set(x + 0.42, -0.02, z); ship.add(nac);
+    const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.06, 32, 1, true), new THREE.MeshStandardMaterial({ color: lin(COL.dark), metalness: 0.9, roughness: 0.5, side: THREE.DoubleSide }));
+    bell.rotation.z = Math.PI / 2; bell.position.set(x - 0.15, -0.02, z); ship.add(bell);
+    const core = new THREE.Mesh(new THREE.CircleGeometry(0.058, 32), new THREE.MeshBasicMaterial({ color: lin('#bfe4ff').multiplyScalar(2.2) }));
+    core.rotation.y = -Math.PI / 2; core.position.set(x - 0.155, -0.02, z); ship.add(core);
+    // the plume: soft additive cones
+    for (let k = 0; k < 3; k++) {
+      const pl = new THREE.Mesh(new THREE.ConeGeometry(0.05 - k * 0.012, 0.9 + k * 0.5, 24, 1, true), new THREE.MeshBasicMaterial({ color: lin('#7fc8ff').multiplyScalar(0.7 - k * 0.15), transparent: true, opacity: 0.18 - k * 0.04, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      pl.rotation.z = Math.PI / 2; pl.position.set(x - 0.15 - (0.45 + k * 0.25), -0.02, z);
+      ship.add(pl); plumes.push(pl);
+    }
+  }
+
+  // ---------- post: bloom, for the lantern, the windows and the drive ----------
+  const composer = new THREE.EffectComposer(renderer);
+  composer.addPass(new THREE.RenderPass(scene, camera));
+  const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(512, 512), 0.75, 0.6, 0.82);
+  composer.addPass(bloom);
+
+  // ---------- camera: a low three-quarter hero angle, drag to turn ----------
+  let yaw = 2.35, pitch = 0.38, dist = 10.5, drag = null;
+  const target = new THREE.Vector3(-0.45, 0.05, 0);
+  hero.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; hero.setPointerCapture(e.pointerId); hero.style.cursor = 'grabbing'; });
+  hero.addEventListener('pointermove', e => { if (!drag) return; yaw -= (e.clientX - drag.x) * 0.008; pitch = Math.max(-0.9, Math.min(1.1, pitch + (e.clientY - drag.y) * 0.006)); drag = { x: e.clientX, y: e.clientY }; });
+  const endDrag = () => { drag = null; hero.style.cursor = 'grab'; };
+  hero.addEventListener('pointerup', endDrag); hero.addEventListener('pointercancel', endDrag);
+  hero.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(3.0, Math.min(14, dist * (1 + e.deltaY * 0.001))); }, { passive: false });
 
   function resize() {
-    const w = stage.clientWidth, h = stage.clientHeight;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    const w = hero.clientWidth, h = hero.clientHeight;
+    renderer.setSize(w, h, false); composer.setSize(w, h);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
   }
-  new ResizeObserver(resize).observe(stage);
-
-  const bD = document.getElementById('bDesign'), bU = document.getElementById('bUnnamed'), bF = document.getElementById('bFire');
-  function show(which) {
-    scene.remove(current); current = models[which]; scene.add(current);
-    bD.setAttribute('aria-pressed', which === 'design'); bU.setAttribute('aria-pressed', which === 'unnamed');
-    bF.disabled = which !== 'design';
-  }
-  bD.onclick = () => show('design'); bU.onclick = () => show('unnamed');
-  bF.onclick = () => { firing = !firing; bF.setAttribute('aria-pressed', firing); bF.textContent = firing ? 'Cease fire' : 'Open fire'; };
+  new ResizeObserver(resize).observe(hero);
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clock = new THREE.Clock();
   function frame() {
     const t = clock.getElapsedTime();
-    if (!drag && !reduce) yaw += 0.0025;
-    placeCamera();
-    models.design.traverse(o => {
-      if (o.userData.slit) {
-        if (firing) { o.position.z = 0; o.scale.set(1, 0.5, 0.6); o.material.color.setHex(C.weapon); }
-        else { o.position.z = reduce ? 0 : Math.sin(t * 1.6) * 0.2; o.scale.set(1, 1, 1); o.material.color.setHex(C.light); }
-      }
-      if (o.userData.beam) { o.visible = firing && (Math.floor(t * 4) % 3 !== 2); }
-    });
-    renderer.render(scene, camera);
+    if (!drag && !reduce) yaw += 0.0009;
+    camera.position.set(target.x + dist * Math.cos(pitch) * Math.cos(yaw), target.y + dist * Math.sin(pitch), target.z + dist * Math.cos(pitch) * Math.sin(yaw));
+    camera.lookAt(target);
+    // a slow drift and bank, as if under way
+    ship.rotation.z = reduce ? 0.04 : 0.04 + Math.sin(t * 0.25) * 0.02;
+    ship.rotation.x = reduce ? -0.05 : -0.05 + Math.sin(t * 0.18) * 0.03;
+    // the lantern breathes; the survey pulse travels out
+    const breath = reduce ? 1 : 0.8 + 0.4 * (0.5 + 0.5 * Math.sin(t * 1.3));
+    lensMat.emissiveIntensity = 2.2 * breath; lensLight.intensity = 1.6 * breath;
+    const ph = reduce ? 0.4 : (t * 0.35) % 1;
+    pulse.position.set(lens.position.x + ph * 2.2, lens.position.y, 0);
+    pulse.scale.setScalar(0.08 + ph * 0.9);
+    pulse.material.opacity = 0.6 * (1 - ph) * (ph > 0.02 ? 1 : 0);
+    plumes.forEach((p, i) => { p.material.opacity = (0.18 - (i % 3) * 0.04) * (reduce ? 1 : 0.85 + 0.15 * Math.sin(t * 20 + i)); });
+    composer.render();
     requestAnimationFrame(frame);
   }
   resize(); frame();
-
-  // ----- zoom 1 silhouettes and the mask difference -----
-  const SIZE = 16, LENGTH_PX = 12;
-  const silR = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
-  silR.setSize(SIZE, SIZE); silR.setPixelRatio(1);
-  const black = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const HULL_LEN = 1.9; // stern to bow of the deck, in model units
-  const half = (SIZE / LENGTH_PX) * HULL_LEN / 2;
-  const views = [
-    { pos: [0, 10, 0], up: [1, 0, 0] },    // top, bow up the screen
-    { pos: [0, 0, 10], up: [0, 1, 0] },    // side, from starboard
-    { pos: [10, 0, 0], up: [0, 1, 0] }     // front
-  ];
-  function mask(model, v) {
-    const s = new THREE.Scene(); s.background = new THREE.Color(0x000000);
-    const clone = model.clone(true);
-    clone.traverse(o => { if (o.isMesh) { o.material = black; if (o.userData.beam || o.userData.exhaust) o.visible = false; } });
-    s.add(clone);
-    const cam = new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 50);
-    cam.position.set(...v.pos); cam.up.set(...v.up); cam.lookAt(0, 0.2, 0);
-    silR.render(s, cam);
-    const c2 = document.createElement('canvas'); c2.width = SIZE; c2.height = SIZE;
-    const ctx = c2.getContext('2d'); ctx.drawImage(silR.domElement, 0, 0);
-    const d = ctx.getImageData(0, 0, SIZE, SIZE).data;
-    const m = new Uint8Array(SIZE * SIZE);
-    for (let i = 0; i < SIZE * SIZE; i++) m[i] = d[i * 4] > 127 ? 1 : 0;
-    return m;
-  }
-  const cells = document.querySelectorAll('#sil canvas');
-  views.forEach((v, i) => {
-    const mu = mask(models.unnamed, v), md = mask(models.design, v);
-    let diff = 0, base = 0;
-    for (let k = 0; k < mu.length; k++) { base += mu[k]; diff += mu[k] !== md[k] ? 1 : 0; }
-    [[mu, cells[i]], [md, cells[3 + i]]].forEach(([m, cv]) => {
-      const ctx = cv.getContext('2d'); const img = ctx.createImageData(SIZE, SIZE);
-      for (let k = 0; k < m.length; k++) { const on = m[k] ? 255 : 0; img.data.set([on ? 0x80 : 0, on ? 0xff : 0, on ? 0xcc : 0, 255], k * 4); }
-      ctx.putImageData(img, 0, 0);
-    });
-    document.getElementById('d' + i).textContent = base ? Math.round(100 * diff / base) + '%' : '–';
-  });
 })();
 </script>
