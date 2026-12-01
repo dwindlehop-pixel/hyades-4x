@@ -7,8 +7,15 @@ that abstract the close-up model. It is written for an implementing agent and
 for the author's review.
 
 **This spec carries ratified and open decisions only** (`AGENTS.md` §6). The
-measurements behind it — the author's visual lab and this revision's checks
-against the engine — are in `docs/experiments/` §D.68.
+measurements behind it — the values the author's draft reported and this
+revision's checks against the engine — are in `docs/experiments/` §D.68.
+
+**This spec is the source of every value the implementation needs.** The
+author's draft was made with a visual lab (a data file, an editor and
+analysis scripts) that is **not** coming into the repository (the author,
+2026-12-01). Nothing here depends on it: every color, shape, rule and
+placeholder magnitude is written in this document, and §9.1 lists what the
+implementation creates fresh in the repository to hold them.
 
 Status key: **RATIFIED** — the author's ruling; **BUILT** — implemented to a
 ratified decision; **OPEN** — a decision not yet made, with a recommendation
@@ -33,7 +40,7 @@ implementation so the first thing built is the view of one fight (zoom 1,
 
 ## 0. Reconciliation with the repository (this revision)
 
-The author's draft (format version 5 of `hyades_visual_design.json`) was not
+The author's draft was not
 yet checked against `docs/` or the engine. This table lists every conflict
 found and how this revision resolves it. A resolution that changes the
 author's design goal is not made here; it is an open decision with a
@@ -41,7 +48,7 @@ recommendation (§11).
 
 | draft said | repository says | resolution |
 |---|---|---|
-| values live in `hyades_visual_design.json`; tools `wada_harmony.py`, `lab.js`, `livery6.py`, `livery7.py`, `lab/zoom.js`, `analysis/zoom_data.py` | none of these files is in the repository | the lab is the author's, outside the repository. Importing it is the first implementation issue (§9, §10). Until then every lab-derived value in this spec is an estimate from the author's lab, recorded in §D.68 |
+| values live in `hyades_visual_design.json`; tools `wada_harmony.py`, `lab.js`, `livery6.py`, `livery7.py`, `lab/zoom.js`, `analysis/zoom_data.py` | none of these files is in the repository | **RATIFIED (the author, 2026-12-01): the lab files stay outside the repository.** This spec states every value; the implementation writes them fresh into the viewer crate (§9.1). A dotted name such as `ships.scale` names a field of that new data module. The numbers the lab measured are reported in §D.68 and are re-measured by the repository's own tests (§8), not imported |
 | tests in `viewer/tests/design.rs` (ruling 12) | the viewer crate has `viewer/tests/contract.rs` only | `design.rs` is to be written, test-first (§8, §10) |
 | engine numbers "at commit `db3ed2b`" | `HullType::geometry` and `hull_radius` give the same `η`, `τ` and `r` at `2520a1b` (re-run, §D.68) | cited at `2520a1b`; the table (§5.1) adds dry mass, which since T-96 includes the drive and differs from the shell cost |
 | MSV 2 turrets, GSV 6 turrets (§6.1) | a Systems hull's reserved payload fraction is 0 (`HullType::geometry`), so `design_loadout` gives every Systems hull zero beams and zero tubes, at every size | **Systems hulls carry no hardpoints.** A Systems hull is unarmed by the ratified geometry (`Hyades_mineral_cost_curve.md` §2.3). Removed from §6.1 |
@@ -50,7 +57,7 @@ recommendation (§11).
 | four drive technologies (fusion torch, bond-energy rocket, magnetoplasma, countermass keel) | the engine has one drive quantity, specific thrust, scaled by one per-empire factor `f` (Technology §8, T-136, nothing built) | the four looks are proposed Design content with no engine quantity behind them (§7, R-VD10). The prototype draws one exhaust whose length follows the replay's `accel` and whose side follows `burn` |
 | liveries for self, mutual defense, trading partner, non-aggression, neutral, enemy, total war | politics §7.1 RATIFIED a stance enum per ordered pair: `Unknown`, `Neutral`, `TradePartner`, `Mercenary`, `Client`/`Patron`, `Rival`, `Foe`; the engine today knows `Relation::{Enemy, Neutral}` only (T-11) | **RATIFIED (R-VD23):** the ratified stance enum, in three groups (§4.1). The two new neutral permutations are OPEN (R-VD28) |
 | "ruling 16 binds every level" (stack members placed around a position is R-VD21) | ruling 16 is the tactical mode's; interface §7.1 already lays juicy clusters out around their place ("Tactical mode is unchanged: there a glyph stands on its hull (ruling 16)") | ruling 16 does not bind the juicy zoom levels; R-VD21 no longer asks it |
-| material, livery and light colors are Wada colors in the lab's JSON | ruling 36: both modes draw only in the palette (`viewer/src/palette.rs::Palette`), and the palette's material colors are R-UI1's tone-mapped `hy_*` colors, with platinum at OKLCH 0.84, 0.012, 250 | every color in this spec becomes a `Palette` entry, so the live editor and a ratification reach it. Which material colors the two modes share is **OPEN (R-VD24)** |
+| material, livery and light colors are Wada colors in the draft's data file | ruling 36: both modes draw only in the palette (`viewer/src/palette.rs::Palette`), and the palette's material colors are R-UI1's tone-mapped `hy_*` colors, with platinum at OKLCH 0.84, 0.012, 250 | every color in this spec becomes a `Palette` entry, so the live editor and a ratification reach it. Which material colors the two modes share is **OPEN (R-VD24)** |
 | owner identity at zooms 1–3 by relationship or by seat color (R-VD22) | ruling 27: a stack's **owner** reads while it is under attack. Two seats with one stance toward the viewer wear one livery | relationship alone cannot satisfy ruling 27; zooms 1–2 need a seat cue (§12.1, R-VD22) |
 | zoom 1: "wrecks stay dark where they drifted" | ruling 22: a wreck fades to a pinpoint after 250 ms of wall time; a wreck coasts (warfare §8.19) | a wreck's model goes dark and fades to a pinpoint over 250 ms, and the pinpoint follows the coasting wreck (§12.2) |
 | zoom 2 strength bar: relative costs Limited 1, Medium 4, General 16 | ruling 17: magnitudes are Band readings. The engine's shell costs are 0.02, 0.10, 1.0 kt (1 : 5 : 50) | the bar reads the engine's cost-ladder Band of the armed hulls' summed cost (§12.3) |
@@ -125,7 +132,8 @@ A ship carries five kinds of surface, each with one job.
 | **hardware** | nothing; it shows the ship is built | gray (frame, steel, dark): frame between panels, exposed structure (trusses, girder rings, decks, masts), engine blocks, barrels and cells. Colored: rings on Contact towers and capacitor banks (**rim**). Greebles take the plating's own color, darkened (**greeble**, **greeble_dark**), §5.6. All hardware carries human-scale texture |
 | **decal** (a display, §4.3) | the owner's seat | projected over one panel on each flank |
 
-**Harmony** — OPEN, a method for comparing color pairs (R-VD5). The lab
+**Harmony** — OPEN, a method for comparing color pairs (R-VD5); **not built
+in the prototype**, which needs none of it. The draft
 estimates a harmony relation from Wada Sanzō's color combinations: each pair
 of Wada's 159 colors falls in a cell by lightness gap (4 bins) and hue gap (5
 bins, one of them for pairs with a near-neutral color), and a pair's harmony
@@ -134,7 +142,9 @@ share of all pairs in it (a log-ratio: the logarithm of one share over
 another; positive means Wada placed that relation together more often than
 chance would). The table and its range are in §D.68.1. No confidence interval
 has been computed for it, so a harmony difference smaller than the table's
-spread between cells is not used to choose between two colors.
+spread between cells is not used to choose between two colors. Building it
+needs Wada's 159 colors and his combination lists as data in the repository,
+sourced from a published edition (References) and not from the lab.
 
 ---
 
@@ -257,7 +267,7 @@ All storm values are *placeholders*.
 The draft refers to this section (and to four references on thermal tiles,
 gold multilayer insulation and radar-absorbent coatings) but does not contain
 it. Recorded: Variant K's material colors fail the 0.12 minimum ΔE between
-materials (0.078 in the lab, §D.68). R-VD20 — adopt, keep as a comparison, or
+materials (0.078 as the draft reported it, §D.68). R-VD20 — adopt, keep as a comparison, or
 drop — waits on the author's text.
 
 ---
@@ -331,11 +341,13 @@ must keep (limits are *placeholders*, checked in §8):
   grayest, and each row's field–stripe contrast as high as the set allows (the
   stripe band crosses field faces, §4.3).
 
-The lab's `livery6.py` enumerates sets and arrangements, and `livery7.py`
-applies color substitutions: a substitute is a Wada color not used elsewhere
-in the design that shares a Wada plate with at least one color of its set,
-passes the rules above, and does not bring any two stances' colors in one slot
-closer than before. Neither tool is in the repository yet (§9).
+A search over arrangements under these rules is a Rust example to be
+written, `viewer/examples/livery_search.rs` (§9.1): it enumerates the
+permutations of a set, keeps those that pass every rule above, and prints
+them ranked by the smallest same-slot ΔE. R-VD28's two neutral permutations
+are its first use. Substituting a color from outside the sets (the draft
+drew substitutes from Wada plates that share a color with the set) needs the
+Wada data of §2 and is not part of the prototype.
 
 ### 4.3 The livery and decal are a display, not paint — OPEN (R-VD18)
 
@@ -363,8 +375,8 @@ from the replay.
   | CU | the tower's or sail's flat sides | a band near the top | the leading faces | the dish |
   | OU | the dorsal armor (top and upper facets) | a chevron band across the nose | the chines (sides) | fin tips, the flare's face |
 
-  Shares of the hull's surface measured in the lab are in §D.68.2
-  (*estimates*).
+  Shares of the hull's surface the draft reported are in §D.68.2
+  (*estimates*); the meshes' own shares are re-measured by §8's tests.
 - **Trim and accent elsewhere:** nozzle collars and weapon tips take their
   livery colors directly.
 - **The display** draws the same triangles a second time, lifted along their
@@ -467,8 +479,8 @@ principles from them, never a shape, a name, a color scheme or a silhouette.
   once reads it everywhere. No published source available to this revision
   describes that game's ship silhouettes; nothing here is drawn from them.
 - **What neither source has: the budget.** Zoom 1 draws a Limited hull 12 px
-  long and a General hull 31 px, in 196–1,452 triangles (lab estimate,
-  §D.68.2), many at once. Detail that needs a close camera does not exist at
+  long and a General hull 31 px, in 196–1,452 triangles (the draft's
+  estimate, §D.68.2), many at once. Detail that needs a close camera does not exist at
   zoom 1. So every cue below is assigned to the zoom at which it is visible.
 
 **The principles** (each a *placeholder* rule until R-VD16 and R-VD26 are
@@ -546,13 +558,25 @@ two Designs and a player chooses between them.
 
 ### 5.5 The hull files — OPEN (R-VD7)
 
-Each hull is a list of parts in the lab's JSON (`ships.<hull>`): lofts and
-balls (the enclosed hull), hardware parts, each part's `paint` map and
-`bands` (§4.3), its hardpoints (§6.1) and its greeble coverage (§5.6). A
-Design's signature part is a part entry under `designs.<Class>`. The schema is
-the lab's (format version 5) and is not in the repository; §9 imports it. The
-implementation reads the same file, so the lab and the game cannot draw a hull
-differently.
+Each hull is a list of parts, written fresh in Rust in
+`viewer/src/hulls.rs` from §5.1 (sizes, read from the engine's `HullType`,
+never restated) and §5.3–§5.4 (the parts). There is no external data file
+and no parser: the tables are Rust constants the renderer and the tests both
+read, so the Lineup, the game and the checks cannot draw a hull differently.
+
+| part field | meaning |
+|---|---|
+| `kind` | `Loft` (cross-sections along the hull axis), `Ball` (an ellipsoid), `Box`, `Cylinder`, `Cone`, `Truss` (a frame member) |
+| `at`, `size` | position and extents in hull units, relative to the hull's radius `r` |
+| `enclosed` | whether it counts toward the enclosed hull of §5.2's surface check |
+| `paint` | which channel each face takes: plating, a livery slot (§4.3), hardware, weapon material |
+| `hardpoints` | the hardpoints on the part (§6.1) |
+| `greebles` | coverage on its plating faces (§5.6) |
+
+A Design's signature part is one more part, keyed by `Class` (`ships.designs`).
+A hull's own values override its kind's (`ships.kinds.<kind>`), field by field.
+The first meshes are low-poly and placeholders; the part list is what R-VD7
+reviews.
 
 ### 5.6 Human scale, texture and greebles — OPEN (R-VD5, R-VD17)
 
@@ -658,12 +682,15 @@ and widths are *placeholders*.
 
 ## 8. Checks
 
-Port these as tests in `viewer/tests/design.rs` (ruling 12), written before the
-renderer they test. Limits are *placeholders*. The expected values are the
-lab's measurements of the current proposal (§D.68.2) and become the tests'
-goldens once the lab's data file is in the repository.
+Write these as tests in `viewer/tests/design.rs` (ruling 12), before the
+renderer they test, using the viewer's own OKLab conversion
+(`viewer/src/color.rs`) and the Machado et al. deuteranopia matrix at
+severity 1.0. Limits are *placeholders*. The tests assert the **limits**; the
+middle column is what the author's draft reported (§D.68.2), kept so a reader
+can see whether the repository's values differ. The values the tests measure
+on first run are recorded in §D.68, and the reported column is not a golden.
 
-| check | lab value | limit |
+| check | draft's reported value | limit |
 |---|---|---|
 | materials: min ΔE | 0.158 (Magenta – Red) | ≥ 0.12 |
 | materials under deuteranopia: min ΔE | 0.081 (Cyan – Magenta) | ≥ 0.04 |
@@ -675,13 +702,13 @@ goldens once the lab's data file is in the repository.
 | the same under deuteranopia | 0.205 | ≥ 0.05 |
 | any livery color to any material color | 0.082 (Deep Violet / Plumbeous – Cyan) | ≥ 0.08 |
 | fixed hardware color to material color | 0.115 (rim – Green) | ≥ 0.10 |
-| livery–plating harmony: worst (livery, material) mean; mean of 49 | −0.251 (`Client` on Blue); 0.008 | reported |
-| material pairs Wada placed together | 6 of 21 | reported |
-| livery color pairs Wada placed together | 27 of 42 | reported |
+| livery–plating harmony: worst (livery, material) mean; mean of 49 | −0.251 (`Client` on Blue); 0.008 | reported once the harmony method of §2 is built; not in the prototype |
+| material pairs Wada placed together | 6 of 21 | reported once the Wada data of §2 exists; not in the prototype |
+| livery color pairs Wada placed together | 27 of 42 | reported once the Wada data of §2 exists; not in the prototype |
 | enclosed hull area/volume^(2/3) over the engine solid's: worst \|ratio − 1\| | 0.090 (GCU) at 72 grid cells; 0.091 (GOU) at 128 | ≤ 0.10 |
 | every mesh vertex and normal finite | — | required |
 
-Added by this revision, each against the engine rather than the lab:
+Added by this revision, each against the engine:
 
 | check | limit |
 |---|---|
@@ -696,18 +723,27 @@ The stance checks are written against the rows of §4.1; they are re-run when R-
 
 ---
 
-## 9. Data and tooling — OPEN
+## 9. Data and tooling
 
-### 9.1 The lab
+### 9.1 Built from the repository — RATIFIED (the author, 2026-12-01)
 
-The values in this spec are held in the author's lab: `hyades_visual_design.json`
-(format version 5), `lab.js` (the editor and the Lineup), `lab/zoom.js` (the
-zoom prototype), and the Python tools `wada_harmony.py`, `livery6.py`,
-`livery7.py` and `analysis/zoom_data.py`. None is in the repository. The first
-implementation step (§10) imports them, with the data file's colors moved into
-`Palette` (R-VD24) and its hull parts into a file the viewer reads (§5.5).
-Python tools stay tools: they run offline and nothing in CI depends on them
-(`AGENTS.md` §2's 60-second rule).
+The author's lab stays outside the repository. Every implementation step
+works from this spec and the engine, and creates what it needs:
+
+| what | where it goes | source |
+|---|---|---|
+| material, livery, light, hardware and effect colors | `Palette` entries (`viewer/src/palette.rs`, ruling 36) | the hex values in §3.1, §4.1 and §5.6 |
+| colors this spec names without a value: hardware frame, steel and dark grays, rim (Buffy Citrine) and cut (Dark Slate Purple) | `Palette` entries, marked *placeholder* | chosen by the implementer: the Wada colors from a published edition (References), the grays at OKLCH L 0.35 / 0.55 / 0.20, C ≤ 0.01 (*placeholders*) |
+| finishes, effect strengths, scale, lights, greebles, livery blocks | `viewer/src/styling.rs`, a Rust module of constants; the dotted names in this spec (`ships.scale`, `materials.tier`, `lighting.twinkle` …) are its fields | §3–§7 |
+| hull parts and signature parts | `viewer/src/hulls.rs` (§5.5) | §5.1, §5.3–§5.4 |
+| checks | `viewer/tests/design.rs` (§8) | §8 |
+| livery search | `viewer/examples/livery_search.rs` (§4.2) | §4.1, §4.2 |
+| the Lineup (all ten hulls and every named Design at zoom 1 size) | a page in `web/` beside `palette.html` | `hulls.rs` |
+
+No Python and no data file outside Rust: the viewer crate already holds the
+color math, and a constant in Rust is reachable by the renderer, the tests
+and the palette editor with no loader. Every tool runs inside `AGENTS.md`
+§2's 60-second rule or stays out of CI.
 
 ### 9.2 What the replay must carry
 
@@ -734,10 +770,11 @@ The order puts the prototype the author asked for first: one fight drawn so a
 player and an observer can see who is shooting whom and who is losing. Each
 step is a GitHub issue (§11, last table).
 
-1. **Import the lab** (§9.1) and move its colors into `Palette`.
+1. **Design data** (§9.1): the colors into `Palette`, the finishes, lights
+   and scale into `viewer/src/styling.rs`.
 2. **Replay fields** for plating and stance (§9.2).
 3. **`viewer/tests/design.rs`**: the color checks first (§8), which need only
-   the data file.
+   step 1.
 4. **Low-poly hull meshes** for the ten hulls and the named Designs' signature
    parts, from the hull files (§5.4, §5.5), with the geometry checks of §8.
 5. **Zoom 1, the engagement view** (§12.2): flat-shaded meshes on WebGL2,
@@ -760,7 +797,7 @@ step is a GitHub issue (§11, last table).
 | [R-VD1](https://github.com/dwindlehop-pixel/hyades-4x/issues/378) | Plating rule: `tier_dominant` or `largest_share` (§3.2) | `tier_dominant` | the author's choice on the zoom 0 view of a mixed-bill hull |
 | [R-VD4](https://github.com/dwindlehop-pixel/hyades-4x/issues/379) | Hostile set: Wada 147 or Wada 237 (§4.1) | 147 | the author's choice on the live view |
 | [R-VD5](https://github.com/dwindlehop-pixel/hyades-4x/issues/380) | Hardware share and its rim and cut colors (Buffy Citrine, Dark Slate Purple), greeble shades and work-light shares, greeble coverage per hull, decals, the harmony method (§2, §4.4, §5.6) | as in §5.6 | the author's review on the zoom 0 Lineup |
-| [R-VD6](https://github.com/dwindlehop-pixel/hyades-4x/issues/381) | A balance check: area-weighted OKLab mean per hull near neutral (Munsell) | not computed | computing it on the imported lab, then the author's judgment whether to make it a test |
+| [R-VD6](https://github.com/dwindlehop-pixel/hyades-4x/issues/381) | A balance check: area-weighted OKLab mean per hull near neutral (Munsell) | not computed | computing it on `hulls.rs` (§9.1), then the author's judgment whether to make it a test |
 | [R-VD7](https://github.com/dwindlehop-pixel/hyades-4x/issues/382) | All ten hulls under the type languages: parts, livery blocks, hardpoint layouts and module looks (§5.4–§6.1). The earlier ratification of the Limited and Medium hulls applied to profile bodies this replaces | §5.4, §6.1 | the author's review of the Lineup at zoom 0 and zoom 1 |
 | [R-VD8](https://github.com/dwindlehop-pixel/hyades-4x/issues/383) | Panel relief | 0.15 `τ` | the author's review at zoom 0 |
 | [R-VD9](https://github.com/dwindlehop-pixel/hyades-4x/issues/384) | Apex storm values (§3.4) | §3.4 | the author's review at zoom 0 |
@@ -777,7 +814,7 @@ step is a GitHub issue (§11, last table).
 | [R-VD22](https://github.com/dwindlehop-pixel/hyades-4x/issues/395) | Owner identity at zooms 1–3 under ruling 27; how zoom 3 marks a contested flow; §12.4 | seat color on counts and cluster rings (recommended) | the author's ruling, and the text of §12.4 |
 | ~~[R-VD23](https://github.com/dwindlehop-pixel/hyades-4x/issues/396)~~ | ~~Which stances the liveries show, and in which group (§4.1)~~ — **resolved**: the ratified stance enum in three groups (§4.1) | — | ratified by the author, 2026-12-01 |
 | [R-VD28](https://github.com/dwindlehop-pixel/hyades-4x/issues/411) | The neutral permutations for `Unknown` and `Mercenary`, and which draft permutation each allied and hostile stance takes (§4.1) | draft row order, placeholder | two permutations of the neutral set with no slot in common that pass §8's ΔE check, then the author's review |
-| [R-VD24](https://github.com/dwindlehop-pixel/hyades-4x/issues/397) | One set of material colors for both modes (§3.1, ruling 36) | two proposals | the author's choice on the live editor |
+| [R-VD24](https://github.com/dwindlehop-pixel/hyades-4x/issues/397) | One set of material colors for both modes (§3.1, ruling 36) | two proposals | the author's choice on the palette editor (`web/palette.html`) |
 | [R-VD25](https://github.com/dwindlehop-pixel/hyades-4x/issues/398) | A hardpoint as a drawn group of mounts (§6.1) | mounts divided evenly | the author's review at zoom 1 |
 | [R-VD26](https://github.com/dwindlehop-pixel/hyades-4x/issues/399) | A Design is the base hull plus one signature part, and the parts of §5.4 | §5.3, §5.4 | the author's review of the Lineup at zoom 1 |
 | [R-VD27](https://github.com/dwindlehop-pixel/hyades-4x/issues/400) | How a hull's role is conveyed by animation (§1.1) | not specified | a proposal, then the author's review |
@@ -789,7 +826,7 @@ reused.
 
 | step (§10) | issue |
 |---|---|
-| 1. Import the lab | [#401](https://github.com/dwindlehop-pixel/hyades-4x/issues/401) |
+| 1. Design data, written fresh from this spec | [#401](https://github.com/dwindlehop-pixel/hyades-4x/issues/401) |
 | 2. Replay fields for plating and stance | [#402](https://github.com/dwindlehop-pixel/hyades-4x/issues/402) |
 | 3. `viewer/tests/design.rs` | [#403](https://github.com/dwindlehop-pixel/hyades-4x/issues/403) |
 | 4. Low-poly hull meshes | [#404](https://github.com/dwindlehop-pixel/hyades-4x/issues/404) |
@@ -807,9 +844,10 @@ view. Three further levels abstract them. Each level draws its marks from
 cues the closer level already showed, so a player who knows the close-up can
 read the far view and anticipate what the close-up holds — *yomi* (Japanese
 for "reading"; in fighting games, predicting an opponent's next move from
-what is visible). The lab's prototype (`lab/zoom.js`) runs on two engine
-replays: *beams*, a Tor stack closing on a parked Cairn stack (years 0–0.3),
-and *twelve*, twelve seats at years 480–500. Every magnitude here is a
+what is visible). The draft's prototype, outside the repository, ran on
+two engine replays: *beams*, a Tor stack closing on a parked Cairn stack
+(years 0–0.3; the repository's `beams` demo, `src/demos.rs`), and *twelve*,
+twelve seats at years 480–500 (no repository demo yet; §10 step 5 adds one). Every magnitude here is a
 *placeholder*.
 
 These levels are the juicy mode's levels of detail (ruling 4). They replace
@@ -832,7 +870,7 @@ a level's bound jumps to the next.
 At engagement range (7.90 × 10⁻³ ly at the arena's accuracy, warfare §8.19.1)
 a phone 412 px wide shows both sides at about 7,500 px/ly. The hulls of a
 stack can share one position in the engine (their spread in *beams* is under
-10⁻¹⁴ ly, lab estimate), so zoom 1 and zoom 2 place a stack's members around
+10⁻¹⁴ ly, the draft's estimate), so zoom 1 and zoom 2 place a stack's members around
 its position, as interface §7.1's clusters already do; ruling 16 binds the
 tactical mode only.
 
@@ -851,7 +889,7 @@ the materials), and the models and lights keep the livery and material.
 ### 12.2 Zoom 1 · engagement — the prototype
 
 - **Models** are the hull's parts at low poly (§5.4): 196–1,452 triangles
-  (lab estimate), every face one flat color: plating in the hull's material,
+  (the draft's estimate), every face one flat color: plating in the hull's material,
   livery blocks in the viewer's stance colors, hardware gray, weapons in the
   weapon material; the drive's exhaust at the stern (§7).
 - **Size by class, not to scale**: a Limited hull is 12 px long, a Medium
@@ -860,7 +898,7 @@ the materials), and the models and lights keep the livery and material.
   Limited hull at under 5 px beside a General one at 31.
 - **Type by language** (§5.3.1): SV a ball or box in a frame, CV wide flat
   decks, CU an upright tower, OU a faceted dart. **Design by its signature
-  part** (§5.4). Two optional cues, in the lab's menu: *lights* (SV a steady
+  part** (§5.4). Two optional cues, toggled in the view's menu: *lights* (SV a steady
   row of windows, CV a pair blinking in turn, CU a beacon circling the hull,
   OU a double strobe at the nose, in the family's light color) and *badges*
   (each group's zoom 2 shape beside its count). The **Lineup** shows all ten
@@ -889,11 +927,11 @@ the materials), and the models and lights keep the livery and material.
   classes inward; past 64 lights a cluster brightens instead (interface §7.1).
 - **Light size** by class (1.25 px × class step^0.75); **shape** by type: SV a
   round glow, CV a square, CU a light in a ring (a dish), OU a four-point
-  star (the Systems and Offensive light colors are 0.107 apart in OKLab in the
-  lab, too close to tell apart at this size, so shape carries the type);
+  star (the Systems and Offensive light colors are 0.107 apart in OKLab, as
+  reported in the draft, too close to tell apart at this size, so shape carries the type);
   **color** by plating material, so tier reads as hue family (basic C/M/Y,
   super R/G/B, apex Platinum). Until the replay carries the bill (§9.2), the
-  lab's placeholder: a seat's General hulls take its archetype's super, its
+  draft's placeholder: a seat's General hulls take its archetype's super, its
   GCU and GOU Platinum, the rest the basic of that super.
 - **Strength**: under each cluster its exact hull count and a bar whose
   length is the engine's cost-ladder Band reading of its armed hulls' summed
@@ -944,7 +982,6 @@ on a hex edge is marked, but has no §12.4. It waits on the author's text.
 - G. M. Machado, M. M. Oliveira, L. A. F. Fernandes, [*A Physiologically-based Model for Simulation of Color Vision Deficiency*](https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html), IEEE TVCG 15(6), 2009.
 - B. Walter, S. R. Marschner, H. Li, K. E. Torrance, [*Microfacet Models for Refraction through Rough Surfaces*](https://www.cs.cornell.edu/~srm/publications/EGSR07-btdf.html), EGSR 2007: GGX.
 - Blizzard Entertainment, [*Patch 2.1 Preview*](https://news.blizzard.com/en-us/article/12077572/2-1): StarCraft II club icon and decal limits.
-- IETF, [RFC 7396, JSON Merge Patch](https://www.rfc-editor.org/rfc/rfc7396): the lab's per-hull overrides.
 - Inigo Quilez, [*Domain warping*](https://iquilezles.org/articles/warp/): the storm's noise.
 - CCP Games, [*Iconic Ships Reimagined — The Minmatar Rupture*](https://www.eveonline.com/news/view/iconic-ships-reimagined-the-minmatar-rupture) (2017): faction surface treatment, silhouette from several views, base hull and bolted-on variants, the polygon cost of concealed detail (§5.3).
 - CCP Games, [*The Dominix, Work In Progress And A New Art Director*](https://www.eveonline.com/news/view/the-dominix-work-in-progress-and-a-new-art-director) (2015): keeping a ship's silhouette across a redesign (§5.3).

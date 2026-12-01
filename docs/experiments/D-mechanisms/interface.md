@@ -604,10 +604,12 @@ moves a light by more than a few pixels a frame (`palette`'s ring fight, at
 ## D.68 The visual design draft: the author's lab and the engine
 
 Supports `Hyades_visual_design.md` (Rev 1) §0, §2, §5.1, §6.1, §8 and §12.
-Two beds: the author's visual lab (`hyades_visual_design.json` format
-version 5 and its tools, outside the repository), whose numbers are recorded
-here as the author's draft gave them and have not been re-run; and the engine
-at `2520a1b`, re-run for this revision.
+Two beds: the author's visual lab, which stays outside the repository (the
+author, 2026-12-01), whose numbers are recorded here as the author's draft
+gave them and cannot be re-run from the repository; and the engine at
+`2520a1b`, re-run for this revision. The repository's own measurements of
+the same quantities come from `viewer/tests/design.rs` once it is written
+(spec §8, §9.1) and are to be added here beside these.
 
 ### D.68.1 Wada harmony (the lab, not re-run)
 
