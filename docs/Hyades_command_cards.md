@@ -111,6 +111,13 @@ land-grab whose win-condition is holding what you already took), and
 Production is back-loaded *and* Proactive (no shallow rush, but its late game
 is still about acting, not answering).
 
+**Timing attacks cross the Identity axis** (`Hyades_card_contract.md` §11, the
+author's ruling): some cards accrue value for each round their target has not
+answered them with a tier-0 card (tier 1 in the late game), and both
+Identities carry them. How they are allocated across the six trees, and the
+recommendation that each attack's answers include a tree of the opposite
+Identity, is R-C11 (`OPEN`).
+
 **Depth is tuned independently per tree:** a tree too strong in playtest gets **deeper** (more lead time to its win), one too weak gets **shallower**. Branching fills the trees, leaves room for cross-tree combos, gives each branch a **distinct board signature** (the yomi tell), and lets each path tell its own story.
 
 ---
