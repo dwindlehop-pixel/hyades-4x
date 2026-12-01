@@ -113,10 +113,9 @@ is still about acting, not answering).
 
 **Timing attacks cross the Identity axis** (`Hyades_card_contract.md` §11, the
 author's ruling): some cards accrue value for each round their target has not
-answered them with a tier-0 card (tier 1 in the late game), and both
-Identities carry them. How they are allocated across the six trees, and the
-recommendation that each attack's answers include a tree of the opposite
-Identity, is R-C11 (`OPEN`).
+answered them with a card of the attack's own tier, and both Identities carry
+them. No separate allocation rule exists: this section's tree design places
+them (R-C11, ratified, contract §11.6).
 
 **Depth is tuned independently per tree:** a tree too strong in playtest gets **deeper** (more lead time to its win), one too weak gets **shallower**. Branching fills the trees, leaves room for cross-tree combos, gives each branch a **distinct board signature** (the yomi tell), and lets each path tell its own story.
 

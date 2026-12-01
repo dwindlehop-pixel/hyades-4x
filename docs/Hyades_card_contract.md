@@ -1,5 +1,5 @@
 # Hyades — Card Design Contract & Balancing
-*The normative spec for what a Hyades card **is**, how its effect realizes in the simulation theater, and how the whole list is balanced by Monte Carlo without a live playerbase. Governs every card (round-1 and beyond) in `hyades_opening_actions_r1.json` and successors. Companion to `Hyades_simulation_model.md` (sim §), `Hyades_command_cards.md` (cmd §), `Hyades_galaxy_and_autopilot.md` (world model), and `Hyades_autopilot_colonization_growth.md` (the first detailed autopilot). Calls flagged **R-Cn**. **Rev 2:** cards issue **instant global orders** executed at light-speed via relativistic event-scheduling (§2, correcting the earlier "no instant" framing); the always-false `arbitrary_input` flag is dropped (the rule in §1 stands). **§11** adds timing attacks: cards whose value accrues for each round the target has not answered (the author's ruling), with R-C8, R-C10 and R-C9's shape ratified and R-C9's balance point and R-C11 open.*
+*The normative spec for what a Hyades card **is**, how its effect realizes in the simulation theater, and how the whole list is balanced by Monte Carlo without a live playerbase. Governs every card (round-1 and beyond) in `hyades_opening_actions_r1.json` and successors. Companion to `Hyades_simulation_model.md` (sim §), `Hyades_command_cards.md` (cmd §), `Hyades_galaxy_and_autopilot.md` (world model), and `Hyades_autopilot_colonization_growth.md` (the first detailed autopilot). Calls flagged **R-Cn**. **Rev 2:** cards issue **instant global orders** executed at light-speed via relativistic event-scheduling (§2, correcting the earlier "no instant" framing); the always-false `arbitrary_input` flag is dropped (the rule in §1 stands). **§11** adds timing attacks: cards whose value accrues for each round the target has not answered (the author's ruling), with R-C8–R-C11 ratified.*
 
 ---
 
@@ -125,7 +125,7 @@ Until 1–4 exist, cards beyond round 1 can be *named and slotted* (saga beats) 
 ---
 
 ## 9. Ratification points
-- ~~**[R-C1](https://github.com/dwindlehop-pixel/hyades-4x/issues/148)** closed list of legal `target_rule` kinds~~ — **resolved (§1.1)** · **[R-C2](https://github.com/dwindlehop-pixel/hyades-4x/issues/149)** realization curves per order family · **[R-C3](https://github.com/dwindlehop-pixel/hyades-4x/issues/150)** scaling house-rules per tree · **[R-C4](https://github.com/dwindlehop-pixel/hyades-4x/issues/151)** lock the engine-efficiency example (magnitude/class/singleton) once hulls exist · **[R-C5](https://github.com/dwindlehop-pixel/hyades-4x/issues/152)** order precedence algebra · **[R-C6](https://github.com/dwindlehop-pixel/hyades-4x/issues/153)** `V` state-vector + exact-vs-estimator · **[R-C7](https://github.com/dwindlehop-pixel/hyades-4x/issues/154)** balance metrics + thresholds · ~~**[R-C8](https://github.com/dwindlehop-pixel/hyades-4x/issues/372)** what counts as answering a timing attack~~ — **resolved (§11.3): the answer's effect in the simulation** · **[R-C9](https://github.com/dwindlehop-pixel/hyades-4x/issues/373)** a timing attack's value per unanswered round (**shape resolved, §11.4: rising per round, total ∝ n²**), and the `n` its band is read at (open) · ~~**[R-C10](https://github.com/dwindlehop-pixel/hyades-4x/issues/374)** when the answer moves from tier 0 to tier 1~~ — **resolved (§11.5): answer tier equals attack tier** · **[R-C11](https://github.com/dwindlehop-pixel/hyades-4x/issues/375)** the allocation of timing attacks across Proactive and Reactive trees (§11.6)
+- ~~**[R-C1](https://github.com/dwindlehop-pixel/hyades-4x/issues/148)** closed list of legal `target_rule` kinds~~ — **resolved (§1.1)** · **[R-C2](https://github.com/dwindlehop-pixel/hyades-4x/issues/149)** realization curves per order family · **[R-C3](https://github.com/dwindlehop-pixel/hyades-4x/issues/150)** scaling house-rules per tree · **[R-C4](https://github.com/dwindlehop-pixel/hyades-4x/issues/151)** lock the engine-efficiency example (magnitude/class/singleton) once hulls exist · **[R-C5](https://github.com/dwindlehop-pixel/hyades-4x/issues/152)** order precedence algebra · **[R-C6](https://github.com/dwindlehop-pixel/hyades-4x/issues/153)** `V` state-vector + exact-vs-estimator · **[R-C7](https://github.com/dwindlehop-pixel/hyades-4x/issues/154)** balance metrics + thresholds · ~~**[R-C8](https://github.com/dwindlehop-pixel/hyades-4x/issues/372)** what counts as answering a timing attack~~ — **resolved (§11.3): the answer's effect in the simulation** · ~~**[R-C9](https://github.com/dwindlehop-pixel/hyades-4x/issues/373)** a timing attack's value per unanswered round, and when it is measured~~ — **resolved (§11.4): rising per round, total ∝ n²; measured at the moment of play** · ~~**[R-C10](https://github.com/dwindlehop-pixel/hyades-4x/issues/374)** when the answer moves from tier 0 to tier 1~~ — **resolved (§11.5): answer tier equals attack tier** · ~~**[R-C11](https://github.com/dwindlehop-pixel/hyades-4x/issues/375)** the allocation of timing attacks across Proactive and Reactive trees~~ — **resolved (§11.6): the tree design of cmd §4 places them**
 
 To-do: [#376](https://github.com/dwindlehop-pixel/hyades-4x/issues/376), the timing-attack measurement bed (§11.7).
 
@@ -264,8 +264,8 @@ two barriers, netcode §1):
    (R-C9, ratified, §11.4).
 4. **Both Identities carry them.** Timing attacks and their answers are
    distributed across the Proactive trees (Warfare, Production, Growth) and the
-   Reactive trees (Expansion, Technology, Politics), cmd §4. The allocation is
-   R-C11 (§11.6).
+   Reactive trees (Expansion, Technology, Politics), by the tree design of
+   cmd §4 (R-C11, ratified, §11.6).
 
 | symbol | name | unit | where it is set |
 |---|---|---|---|
@@ -330,7 +330,7 @@ list and stops the attack's writes at that barrier with no light-lag —
 rejected, it needs a per-attack record in replicated state (netcode B3) and a
 rule outside the simulation.
 
-### 11.4 R-C9 — how value grows per round (`RATIFIED`), and at which `n` it is balanced (`OPEN`)
+### 11.4 `RATIFIED` · R-C9 — how value grows per round, and when it is measured (the author's rulings)
 
 **`RATIFIED` (the author's ruling): the per-round value rises with each
 unanswered round.** `v_r = r · v`, where `v` is the attack's first-round value,
@@ -359,16 +359,23 @@ game. Making it a timing attack in the ratified sense needs an escalating write
 (for example the blockade reserve `ARMED_FRONTIER_BLOCKADERS` scaled by `r`,
 which is an inference about a candidate write, not a design).
 
-**`OPEN` — at which `n` the percentile contract is read.** Trees §4.4 balances
-the *correct* play and says timing swing is not a balance problem. The target's
-correct play is to answer at the first barrier after it can observe the
-attack, so **recommended:** read trees §4.2's band (1.5x–2.0x the attacker's
-tree metric at P92, the 92nd percentile over seats) at `n = 1`, and treat
-`V(n) − V(1)` for `n > 1` as the price of the target's late answer, which §4.4
-leaves unbounded on purpose. Under the ratified shape that places `V(2)` at
-about three times the band and `V(3)` at about six times (inferences from the
-placeholder `v_r = r · v`, not measurements). **What settles it:** the author's
-ruling.
+**`RATIFIED` (the author's ruling): the value target is measured at the moment
+the card is played, not after the answer is refused.** *"When to measure is
+after the card is played, not after answer is refused. The yomi engine requires
+anticipating your opponent's moves before they are committed."* A timing
+attack is costed like every other card, by trees §4: at earliest legal play
+(§4.4), against the same seat passing, 1.5x–2.0x its own tree's metric at P92
+(the 92nd percentile over seats, §4.2). The target's response is whatever its
+policy commits *without* having seen the attack, so whether the answer is
+already in play, lands one round later or never is part of the distribution
+the percentile is read over, not a condition the measurement fixes. `V(n)` for
+a fixed `n` is a diagnostic of the card's shape (§11.7), not its balance point.
+
+*Superseded recommendation, recorded so it is not re-proposed:* reading the
+band at `n = 1` (the target answering at the first barrier after the attack)
+— rejected, it conditions the value on the target's response after the attack
+is committed, where the yomi engine prices the attack against the opponent's
+moves before either side commits.
 
 ### 11.5 `RATIFIED` · R-C10 — the answer's tier equals the attack's tier (the author's ruling)
 
@@ -385,30 +392,28 @@ adds a round constant to tune; (b) a tier-0 answer of fixed magnitude stops
 sufficing once the attacker's economy grows — rejected, whether it holds
 depends on the run and cannot be enumerated from card data.
 
-### 11.6 `OPEN` · R-C11 — the allocation across Proactive and Reactive trees
+### 11.6 `RATIFIED` · R-C11 — the allocation follows the tree design (the author's ruling)
 
-**Recommended rules:**
+**No allocation rule is added for timing attacks.** The tree design already
+places them: a timing attack is a card on a node, and cmd §4 decides what a
+node carries. Read against cmd §4:
 
-1. **Every tree carries at least one timing attack at tier 0 or tier 1,** so
-   each Identity carries three.
-2. **An attack's answers are in other trees, and at least one is in a tree of
-   the opposite Identity.** Counters live in other trees (politics §4.5), which
-   is design law #7's combo requirement. A Proactive tree's attack builds board
-   state the target must meet; a Reactive tree's attack exploits a position the
-   target left open (cmd §0 rev 9). Pairing across Identity gives each
-   Identity both sides of the exchange.
-3. **Every homeworld archetype can afford at least one answer** in the round
-   after the attack. The round-1 color filter leaves 4 of 6 trees affordable to
-   an archetype (std §1), so an attack whose answers sit in two trees can be
-   unanswerable for an archetype poor in both colors. This is design law #13's
-   no-lockout rule applied to answers, and it is checkable from the cost table.
-4. **An answer card has value of its own when no attack is in play,** below
-   its tier mates. An answer worth nothing without an attack is a tax that only
-   the attacker's choice can refund, and the pre-emptive play of §11.2 would be
-   a pure loss.
+- **A Proactive tree "generates its own threats and wins by acting"** (cmd §0
+  rev 9); its deep nodes, pure Proactive at the win-object, carry attacks.
+- **A Reactive tree "wins by outlasting, punishing, or redirecting what the
+  board state already contains"**; its deep nodes carry answers, and attacks
+  that punish a position the target left open.
+- **Identity trends with depth.** Near any tree's mouth, cheap nodes may carry
+  a proactive-flavored pull regardless of the tree's Identity, so tier-0
+  attacks can sit in any tree; a deep proactive-flavored node in a Reactive
+  tree buys its tempo with less total value (cmd §4).
+- **Counters live in other trees** (politics §4.5, design law #7's combo
+  requirement), so an attack's answers are placed by the cross-tree workflow,
+  not inside the attack's own tree.
 
-**Candidate pairs.** One is built; the rest are drawn from mechanisms other
-specs already name, and every row except the first is a placeholder.
+**Candidate pairs** — a register of candidates, not a rule. One is built; the
+rest are drawn from mechanisms other specs already name, and every row except
+the first is a placeholder.
 
 | attack tree (Identity) | attack mechanism | answer tree (Identity) | answer mechanism | status |
 |---|---|---|---|---|
@@ -419,14 +424,14 @@ specs already name, and every row except the first is a placeholder.
 | Production (Proactive) | `OPEN` — cmd §5 routes "seize value" to Production; one reading is taking a rival's ore at a rock both mine (mining is non-exclusive) | `OPEN` | — | not designed |
 | Growth (Proactive) | `OPEN` — §10 forbids a Growth write that lowers population, so the attack accrues on Growth's own work-years from the target's unanswered position | `OPEN` | — | not designed |
 
-**What settles it:** the author's ruling on rules 1–4, then the cross-tree
-workflow for each pair (the card workflow places no counter-graph edge, and
-these pairs are edges).
+Each pair is a counter-graph edge, placed through the cross-tree workflow (the
+card workflow places no edge).
 
 ### 11.7 `OPEN` · Measurement — the bed is not built
 
-A timing attack's value is a function of `n`, so trees §4.2's single
-card-against-pass ratio does not describe it. The bed needs, on the standard
+A timing attack is balanced by trees §4.2's card-against-pass ratio at the
+moment of play (§11.4). Its shape is a function of `n`, which that ratio does
+not show, so the bed also reads `V(n)` as a diagnostic. The bed needs, on the standard
 twelve-seat bed with common random numbers (the same galaxies in every arm):
 
 - the attack played at the first barrier (200 yr) and the answer at barrier
@@ -438,7 +443,8 @@ twelve-seat bed with common random numbers (the same galaxies in every arm):
   attack);
 - a fit of `V(n)` to `n(n + 1)/2` with residuals, which tests R-C9's shape on the
   card that exists;
-- the answer's own value with no attack in play (§11.6 rule 4);
+- the card-against-pass ratio at earliest legal play with the target's own
+  policy deciding whether to answer, which is the balance measurement (§11.4);
 - **a reach audit for the answer** (card workflow Stage 4): count the attack's
   per-year effect in the round after the answer lands, against the same round
   with no answer. For the built pair this has not been read. What is recorded
@@ -453,8 +459,7 @@ played through `apply_orders` at their barriers.
 
 ### 11.8 Register
 
-~~[R-C8](https://github.com/dwindlehop-pixel/hyades-4x/issues/372)~~ (resolved: the answer's effect
-in the simulation), [R-C9](https://github.com/dwindlehop-pixel/hyades-4x/issues/373) (value per round
-and the `n` the band is read at), ~~[R-C10](https://github.com/dwindlehop-pixel/hyades-4x/issues/374)~~ (resolved: answer tier
-equals attack tier), [R-C11](https://github.com/dwindlehop-pixel/hyades-4x/issues/375) (the allocation), and the measurement bed
-[#376](https://github.com/dwindlehop-pixel/hyades-4x/issues/376) (§11.7). They are also listed in §9.
+R-C8 ([#372](https://github.com/dwindlehop-pixel/hyades-4x/issues/372)), R-C9 ([#373](https://github.com/dwindlehop-pixel/hyades-4x/issues/373)), R-C10 ([#374](https://github.com/dwindlehop-pixel/hyades-4x/issues/374)) and
+R-C11 ([#375](https://github.com/dwindlehop-pixel/hyades-4x/issues/375)) are ratified (§11.3–§11.6). Open: the measurement bed
+[#376](https://github.com/dwindlehop-pixel/hyades-4x/issues/376) (§11.7), and the escalating write the first card built to
+R-C9's ruling needs (§11.4). They are also listed in §9.
