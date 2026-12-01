@@ -65,6 +65,7 @@ an identifier to its file.
 - **§D.6** — T-127 — the host libm made native and wasm32 runs diverge; the engine's own transcendentals
 - **§D.7** — T-129 — Band readings off the run path: static kilotons, and a reading without a logarithm
 - **§D.8** — T-130 — `exp` and `ln` on the run path as four-multiply minimax polynomials
+- **§D.71** — T-93 — the freight planner's pile walk, pruned by a grid of cells
 
 ### [`D-mechanisms/combat.md`](D-mechanisms/combat.md)
 

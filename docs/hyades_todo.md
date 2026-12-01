@@ -90,7 +90,7 @@ issue covering a staged plan whose stages are tracked inside it.
 | T-95 | [#51](https://github.com/dwindlehop-pixel/hyades-4x/issues/51) | `cycle_years` is doing two jobs, and only one of them is integration — advanced: band crossings are events; a 10-yr tick costs 8.6% composite (§D.68) |
 | T-97 | [#52](https://github.com/dwindlehop-pixel/hyades-4x/issues/52) | `drive_volume_fraction` is a Design quantity in a config field |
 | T-92 | [#53](https://github.com/dwindlehop-pixel/hyades-4x/issues/53) | A center's bank is 98.3% its own single-colored planet |
-| T-93 | [#54](https://github.com/dwindlehop-pixel/hyades-4x/issues/54) | `next_pickup` scans every pile the player works |
+| ~~T-93~~ | [#54](https://github.com/dwindlehop-pixel/hyades-4x/issues/54) | ~~`next_pickup` scans every pile the player works~~ — done: `plan_next` (its successor at T-147) walks a grid of 24-ly cells best-first and skips a cell whose bound cannot enter the shortlist; bit-identical, `ns/event` −10% to −18% (§D.71) |
 | T-102 | [#55](https://github.com/dwindlehop-pixel/hyades-4x/issues/55) | The surviving 45.4 M `view_of` + `rank` calls |
 | ~~T-99~~ | [#56](https://github.com/dwindlehop-pixel/hyades-4x/issues/56) | ~~The demand term is a ceiling, not this hauler's share~~ — done: demand is `fabrication_rate / (n + 1)` (§D.69) |
 | T-66 | [#57](https://github.com/dwindlehop-pixel/hyades-4x/issues/57) | Hauling is the engine's largest cost, and the scale is ratified (R-O82 closed) |
