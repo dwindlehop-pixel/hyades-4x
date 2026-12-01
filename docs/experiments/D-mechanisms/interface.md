@@ -725,6 +725,36 @@ below holds only for these shapes. Each volume is a 176³ voxel grid.
 - Whether the remaining 15% pairs matter depends on the zoom 1 camera (R-UI7)
   and on the author's review of the Lineup.
 
+**Round 2: the rulesets redone (2026-12-01).** The author rejected round 1's
+Designs as uninspired: no Offensive silhouette read as a predator, and
+Wanderlust's lance and dish read as a sex toy. The author asked for the
+relative roundness of §5.2 to be applied.
+
+- The rulesets were rewritten with a lineage and a gesture per family, and
+  with §5.2's roundness order. The Offensive hulls carry five predator marks.
+- 10 Designs and 5 `Unnamed` forms were redrawn in `volumes.py`. Outrider is
+  unchanged.
+- `clay.py` adds shaded renders from four angles, so a form can be judged, not
+  only its outline.
+
+Same bed and method as round 1:
+
+| volumes | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|
+| round 2 | 8% | **1** (Taproot, `Unnamed` LSV) | 4% |
+| round 2 | 15% | 8 | 30% (Taproot, `Unnamed` LSV) |
+
+- **Taproot against the `Unnamed` LSV.** The confusable views look from
+  above and behind, where the carapace hides the jaws.
+- **Three attempts on the jaws:** thicker jaws, a tick-shaped body, then jaws
+  spread wider than the carapace. The 15% share went 39%, 51%, 30%; the third
+  is kept.
+- **Inference.** A Limited Design whose distinguishing mass hangs under its
+  hull is the hardest case for this check. At 12 px a Limited hull covers about
+  70 pixels. The inference rests on this one pair.
+
+The data files below are round 2.
+
 Data: [`data/D.68.4-silhouettes-08.tsv`](../../../data/D.68.4-silhouettes-08.tsv)
 and [`data/D.68.4-silhouettes-15.tsv`](../../../data/D.68.4-silhouettes-15.tsv) (repository root `data/`, documented in `data/README.md`) are
 the final volumes at 8% and 15%. Columns: the pair, the smallest difference

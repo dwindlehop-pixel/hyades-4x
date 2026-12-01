@@ -560,15 +560,27 @@ ratified):
 Each hull type is designed the way *EVE Online* designs a faction: a
 ruleset that every Design on the hull keeps. Two layers, both *proposed*.
 
-**The family's character** is shared by the sizes of one family. The engine's
-reference shapes (§5.2) set its relative roundness as a rule of thumb.
+**The family's character** is shared by the sizes of one family. Each
+family draws on one **lineage** of living things and objects, so that every
+Design in it reads as kin, and has one **gesture**. Roundness follows §5.2's
+rule of thumb: the GSV the roundest; Systems rounder than Contact, Contact
+rounder than Offensive; within a family the General hull roundest; the LOU
+the least round of all (`η`, §5.1).
 
-| family | character | massing habit | orientation | at zoom 1 |
-|---|---|---|---|---|
-| **SV** (Systems) | a home that travels: generous, rounded, lived-in | a big rounded reservoir as the primary mass; secondary masses **wrap** it (shells, collars, bands) or **hang** from it (slung tanks, pods, habitats) | along the drive axis | a cluster of rounded masses around one large one |
-| **CV** (Contact) | a working platform that goes out and looks: low, broad, busy on top | a broad deck body as the primary mass; secondary masses **rise** from it (domes, islands, masts) and **spread** from it (wings, outrigger decks) | horizontal: width ≥ 2 × height | a low wide shape with a broken skyline |
-| **CU** (Contact) | a lighthouse: tall, still, listening | an upright spire or sail as the primary mass; secondary masses **crown** it (dishes, rings, lanterns) and **anchor** it (a heavy foot, vanes) | vertical: height ≥ length | a tower, taller than long from the side |
-| **OU** (Offensive) | a predator: built to be feared, nothing wasted | a long armored body as the primary mass; secondary masses **cut** it (hoods, keels, blades, split prows) and **sheathe** it (layered armor) | along the drive axis, front forward | a shape with a clear front and a menacing profile |
+| family | character | lineage | gesture | massing habit | at zoom 1 |
+|---|---|---|---|---|---|
+| **SV** (Systems) | a home that travels: generous, rounded, lived-in | shells, carapaces, gourds, whales, worlds: living things that carry others inside them | **buoyant**, heavy and calm | a swollen primary mass; secondary masses **wrap** it (ribs, rings, coils) or **hang** from it (jaws, fins, pods) | a cluster of rounded masses around one large one |
+| **CV** (Contact) | a working platform that goes out and looks | rays, moths, owls: wide-winged things that search | **spread**, gliding and alert | a broad wing or deck; a crew perch **rises** on top; an open sensor element (a lantern, eyes, antennae) **reaches** ahead | a low wide shape with a broken skyline |
+| **CU** (Contact) | a lighthouse: tall, still, listening | lighthouses, herons, standing stones | **upright**, poised | an upright spire or sail; secondary masses **crown** it (dishes, rings, a beacon) and **anchor** it (a heavy foot) | a tower, taller than long from the side |
+| **OU** (Offensive) | a predator: an animal that kills for a living | wasps, scorpions, spiders, sharks, leviathans | **stalking**: the head lower than the shoulders, every line raked forward toward the target | an armored body narrowed behind its mass (a waist, a tail), so the front reads as the business end; a weapon that **reaches past the nose** (mandibles, claws, a sting, a jaw) | a shape with a clear front, leaning at you |
+
+**Every Offensive Design carries the predator's five marks**:
+
+1. a weapon that reaches past the nose;
+2. a cluster of small eyes in the threat color, never windows;
+3. overlapping armor with spines or ridges down the back;
+4. no round surface larger than an eye, except on the GOU, whose bulk is rounded the way a whale's skull is;
+5. a narrowing behind the mass.
 
 CV and CU share the engine's geometry (§5.1), so they are told apart by
 orientation first: from the front, a CV is wide and a CU is tall.
@@ -576,52 +588,55 @@ orientation first: from the front, a CV is wide and a CU is tall.
 **The hull's ruleset** is particular to each of the ten hulls. Rows are the
 elements the author named; plate *size* follows plating tier (§5.6), so the
 texture row gives only plate layout. Greeble counts are at zoom 1 and rise
-with stage (principle 9).
+with stage (principle 9). Every row is *proposed* (R-VD16).
 
 | element | LSV | MSV | GSV |
 |---|---|---|---|
-| roundedness | one squat ellipsoid, soft all over | an egg; soft, with banded waists | a sphere, broken only by collars and terraces |
-| curved surface | compound curves everywhere; no flat larger than the cab glass | compound curves, flat only on the bands | compound curves at every scale, terraces stepped round the sphere |
-| chamfer and angle | none: every edge filleted | small fillets on the bands' edges | rounded steps; no sharp edge anywhere |
-| openness | closed shell | closed, with bays that open | closed, with large glazed openings (the iris, domes) |
-| asymmetry | bilateral | bilateral | radial about the drive axis; spirals allowed |
-| crew sections | a cab glazed at the front, one window row | a bridge set into the front with a wraparound window band | whole decks and terraces of windows; garden domes |
-| greebles | sparse, 2–4, on the belly only | moderate, along bands and bay rims | dense, gathered in the collars and the iris ring |
-| lights | warm windows; one white running light | warm window bands; amber cargo markers | city-light speckle; green-gold garden light |
-| nacelles | none: one drive block flush under the stern | a faired cluster of bells aft | a drive collar ring aft |
-| hardware and mounts | flush belly hardpoints; tools stowed against the skin | saddles and slung mounts on the bands | mounts set into collars; docking cranes |
+| lineage | a beetle or a tick: a carapace over working parts | a gourd, a whale, a nautilus: a ribbed shell that holds many | a world, a moon, a horn of plenty: the biggest thing that carries life |
+| roundedness | rounded (`η` 0.86): a domed carapace, a flat belly | very round (0.98): swollen, ribbed | the roundest (1.00): a sphere or a great curving horn |
+| curved surface | compound over the back; the belly flat | compound, broken by ribs | compound at every scale |
+| chamfer and angle | none: every edge filleted | small fillets on the ribs | rounded steps; no sharp edge |
+| openness | closed carapace; the tools and jaws underneath | closed, with bays and chambers that open | closed, with large glazed openings (the iris, domes, a horn's mouth) |
+| asymmetry | bilateral | bilateral, or a spiral (a coil) | radial; rings, spirals and curls allowed |
+| crew sections | a cab glazed under the carapace's lip | a bridge with a wraparound window band; lit chambers | whole decks and terraces of windows; garden domes |
+| greebles | sparse, 2–4, underneath | moderate, along the ribs | dense, in the rings, terraces and mouths |
+| lights | warm cab windows; one white running light | warm window bands; amber cargo markers | city-light speckle; garden light |
+| nacelles | none: one drive block under the stern | a faired cluster aft, or a fluke | a drive collar ring aft |
+| hardware and mounts | under the belly: jaws, tools | on the ribs and fins | on rings, piers and the mouth's rim |
 | shader | satin painted metal | satin metal, glossy glazing | satin metal, glazing lit from inside |
-| texture | plates in rows round the body | plate rows following the bands | plates in rings of latitude |
+| texture | plates in rows across the carapace, split down the spine like wing cases | plate rows following the ribs | plates in rings of latitude |
 
 | element | LCV | GCV | LCU | GCU |
 |---|---|---|---|---|
-| roundedness | low and flat-bellied, its top gently domed | a round core under flat spreading decks | a lean sail on a heavy foot | a round core under a tapering tower |
-| curved surface | single-curvature sweeps: wings, decks, a crowned spine | decks curved gently in plan, the core round | one large swept surface | nested curved fins up the tower |
-| chamfer and angle | soft rounded leading edge, sharp trailing edge | stepped deck edges with lit lips | blade edges, sharp | flared lips at each tier |
-| openness | closed, with one open element in exposed structure (a lantern, a mast; principle 7) | semi-open: deck undersides show their ribs in place of plating | closed sail, open dish frame at the tip | lattice tower segments in place of plating |
-| asymmetry | bilateral hull; a single mount may sit on one wing | bilateral; a lopsided deck allowed | bilateral; the sail may lean | radial |
-| crew sections | a visible crew space on top (a bridge, an observatory), lit warm | superstructure towers with window walls | one small cupola at the foot | a lit gallery ring at the tower's waist |
-| greebles | sparse, 2–4, on top | dense on the deck tops: masts, hangars, turrets | sparse, at the foot only | moderate: rings and vanes up the tower |
-| lights | deck-edge lights in the Contact color; warm crew windows | deck-edge strips, window walls, landing lights | one beacon at the sail's tip | a beacon crown and the gallery ring |
+| lineage | a ray, a moth, an owl | a flight of birds, a flying city | a heron, a standing stone | a lighthouse, a minaret |
+| roundedness | angular (`η` 0.75): a flat wing, its top gently domed | round (0.96): a round core under spreading decks and walls | angular (0.75): a lean sail on a heavy foot | round (0.96): a round core under a tapering tower |
+| curved surface | single-curvature sweeps: wings, a crowned spine | decks and walls curved in plan, the core domed | one large swept surface | nested curved fins up the tower |
+| chamfer and angle | soft leading edge, sharp trailing edge | lit lips on every deck edge | blade edges | flared lips at each tier |
+| openness | closed, with one open sensor element in exposed structure (principle 7) | semi-open: deck undersides show their ribs | closed sail, open dish frame at the tip | lattice tower segments |
+| asymmetry | bilateral hull; a single mount may sit on one wing | bilateral; one side may rise into walls or towers | bilateral; the sail may lean | radial |
+| crew sections | a crew perch on top, lit warm (a bridge, an observatory, a brow) | towers and domes with window walls | one cupola at the foot | a lit gallery ring at the tower's waist |
+| greebles | sparse, 2–4, on top | dense on the deck tops | sparse, at the foot | moderate, rings and vanes |
+| lights | deck-edge lights in the Contact color; warm crew windows; sensor eyes in the Contact light | deck-edge strips, window walls | one beacon at the sail's tip | a beacon crown and the gallery ring |
 | nacelles | two, faired into the trailing edge | several, under the deck edges | one bell in the foot | a ring of bells round the foot |
-| hardware and mounts | on the wings' leading edges or flush on the belly | turret rings on the decks | the dish at the tip; a weapon at the foot | a crowned array of dishes |
+| hardware and mounts | on the wings' leading edges or flush on the belly | turrets on the walls and decks | the dish at the tip; a weapon at the foot | a crowned array of dishes |
 | shader | satin metal, light clearcoat | satin metal, glossy window walls | smooth semi-gloss | smooth semi-gloss |
 | texture | plates in rows along the length | plates following each deck's curve | long vertical plates | vertical plates tapering with the tower |
 
 | element | LOU | ROU | GOU |
 |---|---|---|---|
-| roundedness | long, narrow and angular | hunched and heavy | broad and wider than tall |
-| curved surface | few: flat facets | armor plates curved in one direction, like scales | swept compound curves on the prow and blades; flat elsewhere |
-| chamfer and angle | hard chamfers at 30–45° | heavy bevels on every plate | many sharp facets |
-| openness | closed | closed | closed armor; the spinal exposed in a trench |
-| asymmetry | allowed, small: an offset hood | allowed: the weapon layout may be one-sided | allowed, large |
-| crew sections | none visible: one eye slit | an armored bridge behind a slit | none: the GOU is uncrewed |
-| greebles | sparse, recessed | moderate, in the recesses between armor plates | dense, in trenches |
-| lights | the eye slit only | few and low | the spinal's glow; a few running lights |
-| nacelles | one, integral to the tail | two, flanking the stern | a bank of bells across the stern |
-| hardware and mounts | recessed hatches and ports | blisters at the waist, a keel | the spinal; nose and waist blisters; turret rows |
-| shader | matte armor | matte armor, worn edges | matte armor, emissive trenches |
-| texture | overlapping plates like scales | layered plates, overlapping toward the rear | plates following the facets |
+| lineage | a wasp, a scorpion, a trapdoor spider: small and venomous | a shark, a wolf: the pack hunter | a leviathan: the thing beneath the ship |
+| roundedness | the least round (`η` 0.64): segments, spines, claws | angular (0.73): one swept line from snout over the shoulder to the tail | rounded (0.93): a massive rounded head and shoulders, the roundest predator |
+| curved surface | only the arch of a tail, the curve of a claw | one long sweep; flat beveled flanks | a whale's skull, a ribbed flank |
+| chamfer and angle | knife-edge chamfers at 30–45° | heavy bevels | rounded mass, cut sharp at the jaw and the spines |
+| openness | closed | closed; intakes like gills | closed, except the split jaw at the prow, open and glowing in its throat |
+| asymmetry | allowed: one claw may be larger | allowed in the weapon layout | allowed, large |
+| crew sections | none visible: a cluster of 3–6 eye slits | an armored bridge behind a slit in the shoulder | none: the GOU is uncrewed |
+| greebles | segment ridges and spines along the back | moderate, in the gill recesses | dense, in the trenches between ribs |
+| lights | the eye cluster, in the threat color | a thin eye line | eye clusters along the flanks; the throat's glow |
+| nacelles | one, in the tail segment | two, low at the flanks behind the fins | a bank of bells at the root of the tail |
+| hardware and mounts | at the tip of what reaches: a claw, a mandible, a sting | in the jaw, on the dorsal blade, in gill blisters | the spinal in the throat; mounts in rows along the ribs like teeth |
+| shader | matte black lacquer, a sheen on the edges | matte armor, worn edges | matte black, emissive trenches |
+| texture | overlapping segment plates | layered plates overlapping toward the rear | plates following the ribs |
 
 #### 5.3.2 Adding a named Design — OPEN (R-VD26)
 
@@ -689,30 +704,30 @@ Design.
 
 | hull | stage | `Unnamed` form |
 |---|---|---|
-| **LSV** | 0 | a short rounded reservoir with a cab nosed into its front and a drive block tucked under its stern |
+| **LSV** | 0 | a beetle: a domed carapace split down its spine, a flat belly, a cab glazed under the carapace's lip, a drive block under the stern |
 | **LCV** | 0 | a low wedge-shaped deck, wider than long, with a small island aft |
 | **LCU** | 1 | a short heavy foot under a swept sail as tall as the hull is long, a dish at the sail's tip |
-| **LOU** | 1 | a long narrow armored body with a hooded front and swept tail vanes |
-| **MSV** | 1 | an egg-shaped reservoir with a bridge set into its front, a hauling band round its waist and a drive cluster aft |
-| **ROU** | 1 | a hunched armored body with a keel below and three weapon blisters at the waist |
+| **LOU** | 1 | a wasp: a pointed head with mandibles reaching past it, a thorax, a pinched waist, a heavy segmented abdomen ending in a sting, two blade-like radiator wings swept back |
+| **MSV** | 1 | a ribbed gourd: a swollen reservoir with three ribs round it, a bridge set into its front and a drive cluster aft |
+| **ROU** | 1 | a shark: shoulders higher than its lowered head, a lower jaw jutting past the snout, a raked dorsal blade, swept pectoral fins, gill blisters, a tail with a tall fin |
 | **GSV** | 2 | a great sphere with an iris at the front (R-VD19) and a drive collar aft |
 | **GCV** | 2 | a spheroid core under layered flight decks: long chamfered slabs that spread sideways, wider than the core, never round (a round deck seen from above reads as the GSV's sphere) |
 | **GCU** | 2 | a spheroid core under a tall tapering tower, a dish crowning it |
-| **GOU** | 2 | a broad armored body, wider than tall, with a split prow, a spinal, and nose and waist blisters |
+| **GOU** | 2 | a leviathan: a rounded head lower than its massive shoulders, split by a toothed jaw open at the prow; a row of spines down its back, swept fins at its flanks, a tapering tail |
 
 | Design: proposed name (engine `Class`) | hull · role (engine) | stage | character | massing and gesture | mount points and hardware |
 |---|---|---|---|---|---|
-| **Taproot** (Meadow) | LSV · Miner | 0 | a tick that has found its host: it clamps on and drinks | primary: the reservoir, squat and heavy. Secondary: two great curved jaws hanging from its belly, longer than the reservoir and open wide. Small: tooth ridges, a cab hunched low at the front. Gesture: **hunched**, everything pulled down toward the rock. Contrast: smooth reservoir, toothed jaws | two jaw mounts on the belly, each ending in a cutting head; an ore intake between them; tool racks along the cab |
-| **Wanderlust** (Spur) | LSV · Scout | 1 | a dandelion seed: light, curious, always leaving | primary: the reservoir, slimmed. Secondary: a sensor lance as long as the hull again, ending in an open dish twice the reservoir's width. Small: a lit tip, two fine vanes. Gesture: **reaching**, a long line forward to a wide flower | a sensor lance on a nose mount with an open dish at its tip; no weapon mount |
+| **Taproot** (Meadow) | LSV · Miner | 0 | a tick that has found its host: it clamps on and drinks | primary: the carapace, squat and heavy. Secondary: two great curved jaws hanging from its belly and spreading wider than the carapace like a stag beetle's, reaching well past the nose. Small: tooth ridges, the cab hunched low at the front. Gesture: **hunched**, everything pulled down toward the rock. Contrast: smooth carapace, toothed jaws | two jaw mounts on the belly, each ending in a cutting head; an ore intake between them; tool racks along the cab |
+| **Wanderlust** (Spur) | LSV · Scout | 1 | a moth that flew toward a star and kept going | primary: a small domed body. Secondary: two pairs of broad rounded wings (radiators) spread wide and swept back, the forewings larger; two feathered antennae (sensor arrays) curving forward and outward, each as long as the body. Small: wing veins, the cab like an eye. Gesture: **yearning**, the antennae reaching ahead, the wings trailing. Contrast: solid body, fine feathered antennae | sensor arrays along the antennae; radiator panels in the wings; no weapon mount |
 | **Outrider** (Tor) | LCV · Scout, armed survey | 0 | the first light an empire sends ahead of itself: a broad, quiet hull with an observatory where its crew stand watch, and a lantern at its bow | primary: a crescent deck like a manta, its wingtips reaching aft of the stern, a raised spine. Secondary: a glass observatory dome lit warm from inside; the lantern, an open cage of curved ribs holding a sensor lens ahead of the bow; two drive nacelles in the trailing edge. Small: window rows behind the leading edge, whisker antennas, the beam on the starboard wing. Gesture: **gliding**, leaning toward what is ahead. Contrast: smooth plated shell, open glowing lantern | one beam mount on the starboard wing's leading edge (the author, 2026-12-01); the lantern on the bow; whisker antennas ahead of it |
-| **Watchfire** (Cairn) | LCV · Picket | 1 | a hilltop beacon that never sleeps | primary: the wedge deck. Secondary: a stepped stack of three terraces standing at the stern and stepping out past it, as tall as the hull is wide, so it breaks the outline from above as well as from the side. Small: a fire basket on the top terrace, window slits on each step. Gesture: **upright**, a pyramid on a plank. Contrast: wide base, narrow lit peak | one beam mount on the top terrace beside the beacon; sensor masts on the lower terraces |
-| **Seedfall** (Delta) | MSV · Colonizer | 1 | a seed pod, ready to split and sow | primary: the egg reservoir. Secondary: two curved shell halves cupped around its waist, standing off its skin on their own hinges, twice the reservoir's width with a clear gap between them, their lips reaching forward past the nose; a slung habitat beneath. Small: window rows on the habitat, hinge knuckles. Gesture: **cupped**, the shells holding the core like a pod. Contrast: smooth shells, lit busy habitat | hinge mounts for the two shells; a habitat sling under the belly; no weapon mount |
-| **Tradewind** (Ford) | MSV · Freighter | 1 | a patient pack animal, heavy-laden and unhurried | primary: the egg reservoir. Secondary: two long, low panniers of cargo pods hanging down both sides and running past the stern, a row of pods over its back, together doubling its width; a broad hauling band around the reservoir. Small: pod latches, a cab peering over the load. Gesture: **slung**, weight hanging low on both sides. Contrast: one smooth mass under many boxy ones | pod saddle mounts over the back and down both flanks; cargo latches on every pod |
-| **Hearthland** (Range) | GSV · Colonizer | 2 | a world in a bottle, carried to a new sky | primary: the great sphere. Secondary: a deep terraced habitat band spiraling once around it; two large garden domes riding on its upper half, each a third of the sphere's width; a transfer pod hung on a stalk well below. Small: terrace edges, dome ribs, window speckle. Gesture: **turning**, the spiral leading the eye around the sphere. Contrast: one perfect sphere, irregular terraces | mounts for the terrace band and the garden domes; a transfer-pod cradle beneath |
-| **Plenty** (Strait) | GSV · Freighter | 2 | a harbor that sails: everything comes to it and leaves from it | primary: the great sphere. Secondary: a docking spine aft as long as the sphere's diameter, lined with containers; four cargo blisters bulging from the sphere's flanks; a broad loading collar at the iris. Small: container rows, crane arms on the collar. Gesture: **trailing**, a sphere drawing a long tail. Contrast: round head, linear tail | a docking spine with container racks; crane arms on the loading collar |
-| **Manifest** (Scarp) | GCV · Colonizer, armed | 2 | a city that has decided where it is going, and who is in the way | primary: the core and its spread decks. Secondary: one side of the decks raised into a sheer cliff the full height of the hull, a wall of windows like a skyline; the other side's decks lowered and bristling with turrets; a prow of layered armor. Small: window rows, turret clusters, deck-edge lights. Gesture: **lopsided**, a city on one side, a fortress on the other. Contrast: lit civic cliff, dark armed deck | turret clusters along the lowered deck's edge and on the armored prow; none on the civic cliff |
-| **Vigil** (Butte) | LOU · Sentry (missile) | 1 | a heron standing in still water, one eye open | primary: the long armored body, held level. Secondary: a magazine tower rising from its back, taller than the body is wide, crowned by a hammer-shaped sensor head across the neck that reaches ahead of the nose, so the hull is a T from above. Small: the eye, launcher hatch, tail vanes. Gesture: **poised**, a tall neck over a long body. Contrast: slender tower, heavy base | a launcher hatch at the top of the magazine tower, firing upward; the sensor head above it |
-| **Tripwire** (Mesa) | LOU · Picket (missile) | 1 | a ray on the seabed: flat, wide, invisible until it strikes | primary: the armored body, flattened. Secondary: two broad magazine sponsons sweeping forward from its flanks, their tips drooping like a ray's, so it is a shallow arch edge-on; a low dorsal hood. Small: hatches along the trailing edges, a hooded eye slit. Gesture: **spread**, everything flat and wide. Contrast: wide wings, narrow eye slit | rows of launch hatches along the sponsons' trailing edges, firing aft and to the sides; a sensor slit in the hood |
+| **Watchfire** (Cairn) | LCV · Picket | 1 | a night bird on a branch: wings folded, a great head with two eyes turned toward the dark | primary: the wing deck, folded back. Secondary: a raised head at the front, wider than the deck is deep, with two large sensor eyes and two ear tufts (antennae) raking back above it. Small: crew windows in the brow between the eyes, talon-like landing gear. Gesture: **watchful**, the head high and still. Contrast: smooth folded wings, two great glowing eyes | one beam mount on the port wing's leading edge; the sensor eyes; antennae in the ear tufts |
+| **Seedfall** (Delta) | MSV · Colonizer | 1 | a nautilus carrying its young: a coiled, chambered shell with lit rooms in every chamber | primary: the coiled shell, its open mouth facing forward. Secondary: a crown of six curved docking arms reaching forward from the mouth. Small: chamber windows following the coil, the ribs between chambers. Gesture: **coiled**, curling forward. Contrast: smooth shell, busy arms | docking arms at the mouth; habitat chambers; no weapon mount |
+| **Tradewind** (Ford) | MSV · Freighter | 1 | a humpback on a long migration, heavy with what it carries | primary: a long body with a deep ribbed belly. Secondary: two long pectoral cargo racks sweeping out and back from the shoulders, each as long as the hull is wide, carrying pods; a broad fluke at the stern. Small: the bridge window at the head, pod markers. Gesture: **gliding**, heavy and unhurried. Contrast: smooth back, ribbed belly | pods racked along the pectoral racks; belly bay doors; no weapon mount |
+| **Hearthland** (Range) | GSV · Colonizer | 2 | a world carried to a new sky, and its sky carried with it | primary: the great sphere. Secondary: a broad ring of gardens tilted around it, wider than the sphere; terraced mountains climbing its upper half; a glass arch over its pole. Small: garden domes, terrace edges, city speckle. Gesture: **orbiting**. Contrast: a perfect sphere, a tilted ring | transfer pods docked along the ring; piers at the ring's rim; no weapon mount |
+| **Plenty** (Strait) | GSV · Freighter | 2 | a horn of plenty: everything comes out of it | primary: a great horn, swollen at its mouth and curling up to a point aft. Secondary: a collar round the mouth; containers spilling forward out of it. Small: cranes at the rim, container rows. Gesture: **pouring**. Contrast: the smooth curl, the busy spill at the mouth | cranes and docking clamps around the mouth's rim; container racks inside it |
+| **Manifest** (Scarp) | GCV · Colonizer, armed | 2 | a walled city on the march, and whoever is in the way | primary: the round core and its spread deck. Secondary: a ram for a prow; a curved curtain wall with four round towers along one flank; the domed city rising on the other. Small: window walls, turret clusters, deck-edge lights. Gesture: **advancing**, lopsided. Contrast: lit domes, dark wall | turrets on the four towers and along the wall; the ram; none in the city |
+| **Vigil** (Butte) | LOU · Sentry (missile) | 1 | a scorpion over its burrow: claws open toward whoever comes, its tail arched over its back with the sting poised | primary: a low segmented body pinched behind the carapace. Secondary: a segmented tail arching up and over the body, its sting pointing forward over the head; two claws open past the nose. Small: the eye cluster, legs, spines. Gesture: **poised to strike**. Contrast: a low body, a high tail | the launcher in the sting, firing forward over the head; sensors in the claws |
+| **Tripwire** (Mesa) | LOU · Picket (missile) | 1 | a trapdoor spider: flat and wide, legs drawn in under the rim of its lid, waiting for the ground to shake | primary: a flat faceted body under a lid raised at the front. Secondary: eight jointed legs splayed from under the rim, knees high, the front pairs reaching ahead. Small: the eye cluster under the lid's lip, hatches. Gesture: **crouched**, ready to spring. Contrast: a flat lid, spiky legs | launch cells under the raised lid; tripwire sensors at the leg tips |
 
 The GSV iris — its blades, opening and interior — is R-VD19. Whether the
 engine's two-role-per-hull classes (Vigil and Tripwire, engine Butte and
