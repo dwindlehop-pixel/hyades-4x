@@ -123,7 +123,7 @@ impl Simulation {
         let Some((source, rival)) = source else { return };
         let source_at = *self.world.position.get(source).unwrap();
         let Some(h) = self.take_nearest_reserve(seat as usize, false, source_at) else { return };
-        self.world.role.insert(h, Role::Freighter);
+        self.set_role(h, Role::Freighter);
         self.super_runs.insert(yard.0, h);
         self.side_runs.insert(h.0, SideRun::SuperPickup { source, yard });
         if rival {

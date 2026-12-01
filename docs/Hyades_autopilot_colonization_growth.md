@@ -403,6 +403,16 @@ The mechanism generalises: **a score of the form `value / cost` is a rate, true
 in steady state, and says nothing about the years spent saving for an indivisible
 purchase.**
 
+**5.9a `RATIFIED` — demand is this hauler's share of its center** (T-99, the
+author's ruling of 2026-12-01). The demand side of `min(supply, demand)` is
+`fabrication_rate / (n + 1)`, where `n` is the haulers in role `Freighter`
+whose destination is the center (`Simulation::haulers_bound`, a census kept on
+every role and destination write) and the `+ 1` is the hauler being built. It
+was the center's whole fabrication rate, which is an upper bound per hauler. No
+new constant. Of three readings of demand measured, this one scored highest:
+composite +3.44% ± 0.57, 8/8 seeds, with General hauler orders 757 → 124 and
+hauler spend −58% at unchanged freight delivered (appendix §D.69).
+
 **5.10 `OPEN` — R-AC9: "nearest production center" under light-lag** — true
 nearest or nearest-known. Today true nearest, which is a design law #15 concern
 of the same family as T-34.

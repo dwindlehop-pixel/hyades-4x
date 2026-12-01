@@ -376,7 +376,7 @@ impl Simulation {
         let hull = built.hull;
         let e = self.world.spawn();
         self.world.owner.insert(e, PlayerId(p as u32));
-        self.world.role.insert(e, Role::Sentry);
+        self.set_role(e, Role::Sentry);
         self.world.hull_type.insert(e, hull);
         self.stamp_composition(e, hull, &built.mix);
         self.stamp_loadout(e, built);
@@ -613,7 +613,7 @@ impl Simulation {
         let Some(source) = self.ammo_source(seat, post, want) else { return false };
         let source_at = *self.world.position.get(source).unwrap();
         let Some(h) = self.take_nearest_reserve(seat as usize, false, source_at) else { return false };
-        self.world.role.insert(h, Role::Freighter);
+        self.set_role(h, Role::Freighter);
         self.ammo_runs.insert((seat, post.0), h);
         self.side_runs.insert(h.0, SideRun::AmmoPickup { source, post });
         self.missile_stats.ammo_runs += 1;

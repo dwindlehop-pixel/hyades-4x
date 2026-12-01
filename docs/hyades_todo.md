@@ -91,7 +91,7 @@ issue covering a staged plan whose stages are tracked inside it.
 | T-92 | [#53](https://github.com/dwindlehop-pixel/hyades-4x/issues/53) | A center's bank is 98.3% its own single-colored planet |
 | T-93 | [#54](https://github.com/dwindlehop-pixel/hyades-4x/issues/54) | `next_pickup` scans every pile the player works |
 | T-102 | [#55](https://github.com/dwindlehop-pixel/hyades-4x/issues/55) | The surviving 45.4 M `view_of` + `rank` calls |
-| T-99 | [#56](https://github.com/dwindlehop-pixel/hyades-4x/issues/56) | The demand term is a ceiling, not this hauler's share |
+| ~~T-99~~ | [#56](https://github.com/dwindlehop-pixel/hyades-4x/issues/56) | ~~The demand term is a ceiling, not this hauler's share~~ — done: demand is `fabrication_rate / (n + 1)` (§D.69) |
 | T-66 | [#57](https://github.com/dwindlehop-pixel/hyades-4x/issues/57) | Hauling is the engine's largest cost, and the scale is ratified (R-O82 closed) |
 | T-82 … T-86 | [#58](https://github.com/dwindlehop-pixel/hyades-4x/issues/58) | The Exchange — `Hyades_politics_trade_and_intelligence.md` §10 |
 | T-78 … T-80 | [#59](https://github.com/dwindlehop-pixel/hyades-4x/issues/59) | The trees: tone, six objectives, card value — `Hyades_trees_and_card_value.md` |

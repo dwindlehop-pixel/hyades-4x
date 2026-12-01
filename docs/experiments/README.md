@@ -91,6 +91,7 @@ an identifier to its file.
 - **§D.54** — Freight routed by `$` at every stop: four arms, none landed
 - **§D.55** — Why per-stop routing fell behind after 500 years: it never loaded at a center
 - **§D.56** — A cheaper freight doctrine: a kept price table, netted as haulers commit
+- **§D.69** — A hauler's demand as a share of its center: three arms (T-99)
 
 ### [`D-mechanisms/supers-and-forging.md`](D-mechanisms/supers-and-forging.md)
 
