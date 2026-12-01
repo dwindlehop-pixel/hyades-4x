@@ -2583,6 +2583,7 @@ changes how you *work*, not what is left to do:
   | T-147 (`trade_decay_lambda` 0.01 → 0.04, `max_pickup_stops` 2 → 6), twin bed, 3 seats, 800 yr, seed 1, sequential single runs: **589,595 → 712,729 events (+21%), 44,247 → 64,443 `ns/event` (+46%)**, 26.1 → 45.9 s — more work and dearer work; the dearer half is `next_pickup`'s scan, run up to five times per leg (appendix §D.53) | — | **−43% yr/s** | — |
   | T-147 freight planner, exact (every stop priced over piles and centers, prices read fresh), twin bed, 3 seats, 800 yr, seed 1, two interleaved rounds: **715,302 → 1,293,915 events, ~66,700 → ~142,000 `ns/event`**, 47.8 → 183.8 / 187.7 s (appendix §D.55–§D.56) | — | **−74% yr/s** | — |
   | **T-147 cheaper doctrine** (kept price table netted as haulers commit, 25 yr; shortlist 1; stop cap 2), same bed: **962,362 events, ~81,700 `ns/event`**, 78.6 s — 2.4x the exact planner, 1.6x slower than before it, with work-years +35% over the exact planner (appendix §D.56) | — | **−39% yr/s against the engine before the planner** | — |
+  | **T-93 (the planner's pile walk pruned by 24-ly cells)**, 3 seats, 800 yr, seeds 1 and 7, two interleaved rounds against `main`: `ns/event` **66,479 / 66,027 → 59,728 / 58,291** and **70,266 / 70,000 → 60,314 / 57,780**, runs bit-identical on six seeds (appendix §D.71) | — | **+11% to +21%** | — |
 
   **R-WAR9's row is a case where the workload changed and the columns must be
   read that way** (§2's T-111 caveat). Flying colony ships at the rate their

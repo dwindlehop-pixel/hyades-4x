@@ -220,6 +220,50 @@ struct Holdings {
     owned: ComponentStore<Minerals>,
     /// At a planet the empire does not own, keyed `(empire, planet)`.
     elsewhere: BTreeMap<(u32, u64), Minerals>,
+    /// **`elsewhere`'s piles in a grid**, keyed `(empire, cell)` (T-93), so
+    /// the freight planner can pass over a cell whose best pile could not
+    /// enter its shortlist without reading the piles in it. Planets do not
+    /// move, so a pile's cell is fixed. See [`PileCell`].
+    grid: BTreeMap<(u32, [i32; 3]), PileCell>,
+}
+
+/// **Edge of a [`Holdings::grid`] cell, ly** (T-93). A cost setting, not a
+/// design quantity: it changes how many piles the freight planner reads and
+/// never what it chooses. Measured, appendix §D.71.
+const PILE_CELL_LY: f64 = 24.0;
+
+/// One cell of [`Holdings::grid`]: the planets in it where the empire holds a
+/// pile, ascending, and an **upper bound** on the basic total of any pile
+/// among them. The bound is raised to infinity whenever a pile in the cell is
+/// written ([`Simulation::holding_mut`]) and set to the exact maximum when the
+/// planner reads the cell, so it is never below the truth.
+#[derive(Clone, Debug, Default)]
+struct PileCell {
+    rocks: Vec<u64>,
+    max_total: core::cell::Cell<f64>,
+}
+
+impl PileCell {
+    fn cell_of(at: Vec3) -> [i32; 3] {
+        [at.x, at.y, at.z].map(|c| (c / PILE_CELL_LY).floor() as i32)
+    }
+
+    /// The least distance from `from` to any point of `cell`, ly.
+    fn min_distance(cell: [i32; 3], from: Vec3) -> f64 {
+        let gap = |c: i32, x: f64| {
+            let lo = f64::from(c) * PILE_CELL_LY;
+            let hi = lo + PILE_CELL_LY;
+            if x < lo {
+                lo - x
+            } else if x > hi {
+                x - hi
+            } else {
+                0.0
+            }
+        };
+        let (dx, dy, dz) = (gap(cell[0], from.x), gap(cell[1], from.y), gap(cell[2], from.z));
+        (dx * dx + dy * dy + dz * dz).sqrt()
+    }
 }
 
 /// **A center's side of an R-MX8 offer** (matching §8.5): the center a hauler
@@ -4196,7 +4240,7 @@ impl Simulation {
             responded: BTreeSet::new(),
             threatened: vec![BTreeSet::new(); n],
             sentried: vec![BTreeSet::new(); n],
-            holdings: Holdings { owned: ComponentStore::new(), elsewhere: BTreeMap::new() },
+            holdings: Holdings { owned: ComponentStore::new(), elsewhere: BTreeMap::new(), grid: BTreeMap::new() },
             side_runs: BTreeMap::new(),
             side_run_count: 0,
             embark_run_count: 0,
@@ -9929,6 +9973,13 @@ impl Simulation {
         if self.world.owner.get(at).is_some_and(|o| o.0 == p) && self.world.planet_id.contains(at) {
             self.holdings.owned.entry_or_insert_with(at, Minerals::default)
         } else {
+            let at_pos = self.world.position.get(at).copied().unwrap_or(Vec3::ZERO);
+            let cell = self.holdings.grid.entry((p, PileCell::cell_of(at_pos))).or_default();
+            if let Err(i) = cell.rocks.binary_search(&at.0) {
+                cell.rocks.insert(i, at.0);
+            }
+            // Written: whatever the caller does to the pile, the bound holds.
+            cell.max_total.set(f64::INFINITY);
             self.holdings.elsewhere.entry((p, at.0)).or_default()
         }
     }
@@ -9953,6 +10004,11 @@ impl Simulation {
         // What the claimant already held here is now its holding at a planet it
         // owns: the same minerals, moved to the owned index (see `Holdings`).
         let there = self.holdings.elsewhere.remove(&(owner.0, planet.0)).unwrap_or_default();
+        if let Some(&at) = self.world.position.get(planet) {
+            if let Some(cell) = self.holdings.grid.get_mut(&(owner.0, PileCell::cell_of(at))) {
+                cell.rocks.retain(|&r| r != planet.0);
+            }
+        }
         let h = self.holdings.owned.entry_or_insert_with(planet, Minerals::default);
         h.add_all(&there);
         if let Some(prev) = prev {
@@ -11119,24 +11175,61 @@ impl Simulation {
             value > 0.0 && (short.len() < shortlist || value * (1.0 + 1e-9) > short[short.len() - 1].0)
         };
         let mut short: Vec<(f64, u64, [f64; 3], f64, bool)> = Vec::with_capacity(2 * shortlist + 1);
-        for (&(_, rock), pile) in self.holdings.elsewhere.range((seat, 0)..=(seat, u64::MAX)) {
-            let offer = Basic::ALL.map(|c| pile.get_basic(c));
-            if !may_enter(&short, fill(offer).1) {
-                continue;
+        // **Cells best-first, and a cell whose bound cannot enter is not
+        // read** (T-93). A pile's value is at most the dearest price times
+        // the lesser of its total and the room, and its leg is at least the
+        // cell's nearest point, so `cell_bound` is at least the bound of any
+        // pile in the cell. The margin covers `exp_fast` and the rounding of
+        // the fill's sum. The shortlist is the top-`k` under (bound, then
+        // lower planet id), which does not depend on the order the piles
+        // arrive in, so the choice is the one the walk in planet-id order made.
+        let max_price = price.iter().fold(0.0f64, |a, &b| a.max(b));
+        let mut cells: Vec<(f64, &PileCell)> = self
+            .holdings
+            .grid
+            .range((seat, [i32::MIN; 3])..=(seat, [i32::MAX; 3]))
+            .filter(|(_, c)| !c.rocks.is_empty())
+            .map(|(&(_, key), c)| {
+                let t = math::ship_travel_years(PileCell::min_distance(key, from), leg);
+                let total = c.max_total.get().min(room);
+                (max_price * total * transcendental::exp_fast(-lambda * t), c)
+            })
+            .collect();
+        cells.sort_by(|a, b| b.0.total_cmp(&a.0));
+        for (cell_bound, cell) in cells {
+            if short.len() == shortlist && cell_bound * (1.0 + 1e-3) <= short[short.len() - 1].0 {
+                break;
             }
-            let held = self.route_reserved.get(&(seat, rock)).copied().unwrap_or([0.0; 3]);
-            let (take, value) = fill(core::array::from_fn(|i| offer[i] - held[i]));
-            if value <= 0.0 || (short.len() == shortlist && value <= short[short.len() - 1].0) {
-                continue;
+            let mut max_total = 0.0f64;
+            for &rock in &cell.rocks {
+                let Some(pile) = self.holdings.elsewhere.get(&(seat, rock)) else { continue };
+                max_total = max_total.max(pile.basic_total().kilotons());
+                let offer = Basic::ALL.map(|c| pile.get_basic(c));
+                if !may_enter(&short, fill(offer).1) {
+                    continue;
+                }
+                let held = self.route_reserved.get(&(seat, rock)).copied().unwrap_or([0.0; 3]);
+                let (take, value) = fill(core::array::from_fn(|i| offer[i] - held[i]));
+                // Ties go to the lower planet id, as the walk in id order gave
+                // them, so the arrival order of piles cannot change the list.
+                let beats = |b: f64, short: &[(f64, u64, [f64; 3], f64, bool)]| {
+                    let last = &short[short.len() - 1];
+                    b > last.0 || (b == last.0 && rock < last.1)
+                };
+                if value <= 0.0 || (short.len() == shortlist && !beats(value, &short)) {
+                    continue;
+                }
+                let Some(&at) = self.world.position.get(Entity(rock)) else { continue };
+                let t1 = math::ship_travel_years(from.distance(at), leg);
+                let bound = value * transcendental::exp_fast(-lambda * t1);
+                if short.len() < shortlist || beats(bound, &short) {
+                    let k =
+                        short.iter().position(|x| bound > x.0 || (bound == x.0 && rock < x.1)).unwrap_or(short.len());
+                    short.insert(k, (bound, rock, take, t1, false));
+                    short.truncate(shortlist);
+                }
             }
-            let Some(&at) = self.world.position.get(Entity(rock)) else { continue };
-            let t1 = math::ship_travel_years(from.distance(at), leg);
-            let bound = value * transcendental::exp_fast(-lambda * t1);
-            if short.len() < shortlist || bound > short[short.len() - 1].0 {
-                let k = short.iter().position(|x| bound > x.0 || (bound == x.0 && rock < x.1)).unwrap_or(short.len());
-                short.insert(k, (bound, rock, take, t1, false));
-                short.truncate(shortlist);
-            }
+            cell.max_total.set(max_total);
         }
         // **And a center's abundance** (R-MX8): what it holds above its own
         // next works bill, net of what haulers have already claimed there.
@@ -15726,7 +15819,7 @@ mod tests {
         let mut sim = Simulation::with_baseline(test_galaxy(2, 73), test_cfg(73));
         let home = sim.world.player_info.get(sim.player_entity[0]).unwrap().home;
         let rock = sim.planet_entity[30];
-        sim.holdings.elsewhere.insert((0, rock.0), Minerals { cyan: 90.0, yellow: 30.0, ..Default::default() });
+        *sim.holding_mut(0, rock) = Minerals { cyan: 90.0, yellow: 30.0, ..Default::default() };
         sim.post_exchange_offers();
         let asked = |sim: &Simulation, i: usize| -> f64 {
             sim.exchange.markets[i].asks.iter().filter(|a| a.entity == rock.0).map(|a| a.qty).sum()
@@ -17590,8 +17683,8 @@ mod tests {
             // what `color_deficit` reads. The piles are each one color, which
             // is the galaxy's own condition made exact.
             *sim.held_at_mut(center).unwrap() = Minerals::default();
-            sim.holdings.elsewhere.insert((0, a.0), Minerals { cyan: cyan_at_a, ..Default::default() });
-            sim.holdings.elsewhere.insert((0, b.0), Minerals { magenta: 50.0, ..Default::default() });
+            *sim.holding_mut(0, a) = Minerals { cyan: cyan_at_a, ..Default::default() };
+            *sim.holding_mut(0, b) = Minerals { magenta: 50.0, ..Default::default() };
 
             let f = sim.world.spawn();
             sim.world.owner.insert(f, PlayerId(0));

@@ -3087,6 +3087,9 @@ fetch the same color twice and land short in the third.
 `AGENTS.md` §4 would otherwise forbid. It runs only when a leg has a stop left,
 so it is one scan per outbound leg rather than per arrival, and it is measured at
 the ~5% of `ns/event` above. Carried as **T-93**.
+**Resolved at T-93** for `plan_next`, its successor: the piles are kept in a
+grid of 24-ly cells, and a cell whose upper bound cannot enter the shortlist is
+not read. The choice is unchanged to the bit (appendix §D.71).
 
 #### The mechanism check moved — for the first time in four interventions
 

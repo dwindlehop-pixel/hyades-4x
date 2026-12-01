@@ -425,3 +425,72 @@ both exact. The `veins` power (`10^y`) goes through `log2_fast` and
 - `veins_are_a_decade_per_band_and_crowding_pays_at_scale` asserted 1,000 veins
   at `Band IV` to 1e-6; it now asserts `pow_fast`'s bound, 2.6e-4. Measured:
   999.908.
+
+## D.71 T-93 — the freight planner's pile walk, pruned by a grid of cells
+
+**Supports:** the T-93 entry in `hyades_todo.md` ([#54](https://github.com/dwindlehop-pixel/hyades-4x/issues/54)),
+`Hyades_industry.md`'s cost note under the milk run, and `Holdings::grid` /
+`PileCell` in `src/sim.rs`. T-93 was opened against `next_pickup`; T-147
+replaced that function with `plan_next`, which inherited the same walk over
+every pile the seat holds.
+
+### The profile
+
+Callgrind, standard bed, 3 seats, seed 1, 500 yr, release with debug info:
+`plan_next` is **60.2%** of instructions, of which `best_row` is 20.1% and
+`DemandRow::value` 11.3% of the total, and B-tree lookups inside `plan_next`
+7.5%. The pile walk is the part of `plan_next` that is `O(piles the seat
+holds)`; `best_row` and `DemandRow::value` price centers and are not touched
+here.
+
+### The change
+
+Each seat's piles away from its own planets are also kept in a grid of cubic
+cells, edge `PILE_CELL_LY = 24` ly, each cell holding its planet ids in
+ascending order and an upper bound on the basic total of any pile in it. A
+write through `holding_mut` raises the bound to infinity; the planner sets it
+to the exact maximum when it reads the cell. The planner computes, per cell,
+
+`bound = max_price × min(max_total, room) × exp_fast(−λ · t_min)`
+
+with `t_min` the flight time to the cell's nearest point, walks cells in
+descending bound, and stops when the shortlist is full and a cell's bound times
+`1 + 10⁻³` is at or below the shortlist's last entry. The margin covers
+`exp_fast`'s error (7.5e-5) and the rounding of the fill's sum. Inside a cell
+the per-pile code is the old walk's, with ties broken toward the lower planet
+id, so the shortlist is the top-`k` under (value, then planet id) and does not
+depend on the order piles arrive in.
+
+### Cell edge
+
+Two interleaved rounds per edge at 800 yr, `ns/event` on seeds 1 / 7 (single
+runs; estimates):
+
+| edge | seed 1 | seed 7 |
+|---|---|---|
+| `main` | 66,479 · 66,027 | 70,266 · 70,000 |
+| 24 ly | **59,728 · 58,291** | **60,314 · 57,780** |
+| 32 ly | 62,572 · 61,337 | 61,780 · 60,583 |
+| 48 ly | 65,603 · 66,227 | 64,425 · 66,049 |
+
+An 8-ly edge gave no measurable speedup in a first pass: it produced about as
+many occupied cells as piles, so the per-cell bound replaced the per-pile one.
+24 ly is the fastest edge measured.
+
+### Cost and effect
+
+- **`ns/event`**, 24 ly against `main`, the four paired runs above: ratios
+  0.898, 0.883, 0.858, 0.825 (−10% to −18%; four runs on two seeds, so a range
+  rather than a standard error).
+- **Bit-identity:** events, colonies and population match `main` to every
+  printed digit at 800 yr on seeds 1, 7, 42, 31337, 2 and 3.
+- **Tests:** `a_milk_run_lands_a_hold_no_single_rock_could_have_filled` and one
+  Exchange test wrote piles straight into `Holdings::elsewhere`, which skips
+  the grid; the first then failed because the planner could not see the pile.
+  Both now write through `holding_mut`, the engine's own entry point.
+
+### What remains
+
+`best_row` and `DemandRow::value` (about 31% of instructions at 500 yr) price
+the centers a hauler could sell to, once per stop. They are not `O(piles)` and
+are outside T-93.
