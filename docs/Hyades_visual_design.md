@@ -430,7 +430,9 @@ thumb: the **relative** roundness of the engine's reference shapes is
 approximately held across the ten types and their named Designs — the GSV
 the roundest, the Systems hulls rounder than the Contact hulls, the Contact
 hulls rounder than the Offensive ones, and the LOU the least round (§5.1's
-`η`). The purpose is to give a designer cues, not to bound the design space
+`η`). The family order compares hulls of one size; across sizes the larger
+hull is the rounder, so a General hull of any family is rounder than any
+Limited hull (the GOU, 0.93, against the LCV, 0.75). The purpose is to give a designer cues, not to bound the design space
 or set a measurable goal; no test checks it (§8).
 
 The reference shapes the cue is read from: a cylinder for the Limited hulls
