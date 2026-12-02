@@ -20,13 +20,12 @@ def render(k, view, px=220):
     pu, pv = P@u, P@v; e = max(np.ptp(pu), np.ptp(pv)); sc = (px*.88)/e
     x = (pu - (pu.min() + pu.max())/2)*sc + px/2; y = -(pv - (pv.min() + pv.max())/2)*sc + px/2; z = P@d
     xi = np.clip(x.astype(int), 0, px-1); yi = np.clip(y.astype(int), 0, px-1)
-    depth = np.full(px*px, -np.inf); np.maximum.at(depth, yi*px + xi, z); depth = depth.reshape(px, px)
-    # fill pinholes left by the voxel spacing with the nearest neighbor's depth
-    for _ in range(int(np.ceil(s*sc))):
-        nb = np.max([np.roll(np.roll(depth, a, 0), b, 1) for a in (-1, 0, 1) for b in (-1, 0, 1)], 0)
-        hole = ~np.isfinite(depth) & np.isfinite(nb)
-        cnt = sum(np.isfinite(np.roll(np.roll(depth, a, 0), b, 1)) for a in (-1, 0, 1) for b in (-1, 0, 1))
-        depth = np.where(hole & (cnt >= 3), nb, depth)
+    # splat each voxel over the pixels its cell covers, so a view along a grid axis leaves no gaps
+    w = int(np.ceil(s*sc)); depth = np.full(px*px, -np.inf)
+    for a in range(-(w//2), w - w//2):
+        for b in range(-(w//2), w - w//2):
+            np.maximum.at(depth, np.clip(yi + a, 0, px-1)*px + np.clip(xi + b, 0, px-1), z)
+    depth = depth.reshape(px, px)
     ok = np.isfinite(depth); dz = np.where(ok, depth, np.nan)*sc
     base = np.where(ok, dz, np.nanmin(dz[ok]) - 5)
     for _ in range(2):  # smooth the voxel steps before taking normals

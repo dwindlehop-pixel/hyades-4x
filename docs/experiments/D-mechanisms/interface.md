@@ -808,10 +808,46 @@ inference that a Limited Design hung under its hull is the hardest case does
 not hold for these volumes: struts and booms change the outline from more
 angles than a carapace's jaws did.
 
-The data files below are round 4.
+**Round 5: outlines with size removed; no masts; a stately GSV
+(2026-12-02).** The author saw the GCU from above as the MSV from the
+front, called the GSV ungainly, and ruled out masts, citing *EVE Online*'s
+Tempest as a well-designed vertical ship.
 
-Data: [`data/D.68.4-silhouettes-08.tsv`](../../../data/D.68.4-silhouettes-08.tsv)
-and [`data/D.68.4-silhouettes-15.tsv`](../../../data/D.68.4-silhouettes-15.tsv) (repository root `data/`, documented in `data/README.md`) are
+- **A second check, with size removed.** Rounds 1–4 compared every view at
+  zoom 1 length, so two outlines of one shape passed whenever their hulls'
+  sizes differed. `compare.py <threshold> shape` scales every view to fill
+  a 24 px frame first, as a thumbnail does. On the round 4 volumes it put
+  the GCU-from-above against the MSV's closest view at **9.7%**, inside 15%
+  and outside 8%, and flagged two pairs at 8% (the `Unnamed` GCU and GSV,
+  7%; the `Unnamed` GCV and LSV, 8%). Inference: at 8% the size-free check
+  did not catch the pair the author saw, so 8% is lax for it; 15% did.
+- **Changes.** The GCU gained three plated vanes, so its top view is a
+  three-pointed star (closest view to the MSV now 16.0%). Every mast was
+  replaced (LSV, GSV, ROU, GOU, Plenty, Manifest, LCU, GCU, Watchfire,
+  Vigil, Wanderlust's side booms) by a plated sail (`sail` in
+  `volumes.py`) or removed. The GSV became a sphere in a broad skirt
+  trailing aft with a sail above and below. Its first skirt, a full
+  disk, made the GSV's top view confusable with the MSV and GCV at 8% in
+  the size-free check (2.5% of angles each); widening the skirt sideways and
+  cutting it square aft cleared both.
+- `clay.py` now splats each voxel over the pixels its cell covers. The
+  round 2–4 renders showed views along a grid axis as dot grids, which made
+  unlike outlines look alike on the page.
+
+| volumes | check | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|---|
+| round 5 | zoom 1 length | 8% | **0** | — |
+| round 5 | zoom 1 length | 15% | 11 | 28.75% (`Unnamed` GCV, Hearthland) |
+| round 5 | size removed | 8% | **0** | — |
+| round 5 | size removed | 15% | 12 | 38.75% (`Unnamed` GCV, Hearthland) |
+
+The data files below are round 5. The `shape` files are the size-free
+check.
+
+Data: [`data/D.68.4-silhouettes-08.tsv`](../../../data/D.68.4-silhouettes-08.tsv),
+[`data/D.68.4-silhouettes-15.tsv`](../../../data/D.68.4-silhouettes-15.tsv),
+[`data/D.68.4-silhouettes-shape-08.tsv`](../../../data/D.68.4-silhouettes-shape-08.tsv)
+and [`data/D.68.4-silhouettes-shape-15.tsv`](../../../data/D.68.4-silhouettes-shape-15.tsv) (repository root `data/`, documented in `data/README.md`) are
 the final volumes at 8% and 15%. Columns: the pair, the smallest difference
 over all view pairs, the confusable share, and the largest difference among
 the three axis views.

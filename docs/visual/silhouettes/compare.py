@@ -1,11 +1,13 @@
-# Orientation-free silhouette comparison (experiments §D.68.4). Usage: python3 compare.py THRESHOLD [PX|true]
+# Orientation-free silhouette comparison (experiments §D.68.4). Usage: python3 compare.py THRESHOLD [PX|true|shape] [out.tsv]
 # Projects each model along 40 view directions, aligns each silhouette on its principal axis and
-# compares under 4 reflections. 'true' draws each hull at its zoom 1 length (12 / 19.2 / 30.7 px).
+# compares under 4 reflections. 'true' draws each hull at its zoom 1 length (12 / 19.2 / 30.7 px). 'shape' scales
+# every view to fill 24 px on its own, so it compares outlines with size removed, the way a thumbnail shows them.
 # difference = pixels in one silhouette and not the other / the larger silhouette's pixels.
 import numpy as np, itertools, sys, importlib.util
 import os
 spec = importlib.util.spec_from_file_location('sil', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'volumes.py')); sil = importlib.util.module_from_spec(spec); spec.loader.exec_module(sil)
-THR = float(sys.argv[1]) if len(sys.argv) > 1 else 0.08; PX = float(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2] != 'true' else 24; TRUE = len(sys.argv) > 2 and sys.argv[2] == 'true'
+MODE = sys.argv[2] if len(sys.argv) > 2 else '24'
+THR = float(sys.argv[1]) if len(sys.argv) > 1 else 0.08; TRUE = MODE == 'true'; SHAPE = MODE == 'shape'; PX = 24 if TRUE or SHAPE else float(MODE)
 # view directions: a Fibonacci lattice on the half sphere (d and -d give mirror images; reflections are tested)
 K = 40
 i = np.arange(K) + 0.5; phi = np.arccos(1 - i / K); th = np.pi * (1 + 5**0.5) * i
@@ -21,6 +23,7 @@ def proj(pts, d, scale):
     d = np.asarray(d, float); d /= np.linalg.norm(d)
     u = np.cross(d, [0, 1, 0] if abs(d[1]) < .9 else [1, 0, 0]); u /= np.linalg.norm(u); v = np.cross(d, u)
     Q = np.stack([pts @ u, pts @ v], 1) * scale
+    if SHAPE: Q *= (PX - 1) / max(np.ptp(Q, 0).max(), 1e-9)
     return raster(Q)
 def diff(a, b):
     best = 1.0
@@ -53,7 +56,7 @@ if out:
     with open(out, 'w') as f:
         f.write('a\tb\tworst_difference\tconfusable_share\tbest_axis_view_difference\n')
         for r in rows: f.write('%s\t%s\t%.4f\t%.4f\t%.4f\n' % (r['a'], r['b'], r['worst'], r['frac'], r['same']))
-print(f'{len(names)} models, {K} view directions, ' + ('each hull at its zoom 1 length' if TRUE else f'{PX:g} px') + f', threshold {THR:.0%}')
+print(f'{len(names)} models, {K} view directions, ' + ('each hull at its zoom 1 length' if TRUE else 'each view scaled to fill 24 px' if SHAPE else f'{PX:g} px') + f', threshold {THR:.0%}')
 print('%-11s %-11s %7s %10s %9s' % ('A', 'B', 'worst', 'confusable', 'best axis view'))
 for r in rows:
     if r['frac'] > 0 or r['same'] < THR:

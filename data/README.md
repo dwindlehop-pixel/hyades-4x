@@ -93,13 +93,18 @@ pair was separated completely, and the ratio is the virtual draw's. The comment
 lines at the end carry each bed's intransitivity report (R-TECH7), which a
 regeneration is not complete without reading.
 
-## `D.68.4-silhouettes-08.tsv` and `D.68.4-silhouettes-15.tsv`
+## `D.68.4-silhouettes-08.tsv`, `D.68.4-silhouettes-15.tsv`, `D.68.4-silhouettes-shape-08.tsv` and `D.68.4-silhouettes-shape-15.tsv`
 
 Written by `docs/visual/silhouettes/compare.py <threshold> true <file>` at
 thresholds 0.08 and 0.15, for the volumes in
 `docs/visual/silhouettes/volumes.py` (experiments §D.68.4). **One row per pair
 of hulls**: 21 hulls, so 210 rows. The run is deterministic, so rerunning it on
 unchanged volumes reproduces the file.
+
+The two `shape` files are written by `compare.py <threshold> shape <file>`:
+every view is scaled to fill a 24 px frame before comparison, so they compare
+outlines with size removed. Their columns have the same meanings, with that
+scaling in place of the zoom 1 length.
 
 | column | meaning |
 |---|---|
