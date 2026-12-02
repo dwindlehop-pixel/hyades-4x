@@ -425,15 +425,21 @@ Design on it is armed is the Design's.
 
 ### 5.2 Roundness is a design cue, not a constraint — RATIFIED (the author, 2026-12-01)
 
-**No hull's roundness is constrained, and nothing measures it.** The rule of
+**No hull's roundness is constrained.** The rule of
 thumb: the **relative** roundness of the engine's reference shapes is
 approximately held across the ten types and their named Designs — the GSV
 the roundest, the Systems hulls rounder than the Contact hulls, the Contact
 hulls rounder than the Offensive ones, and the LOU the least round (§5.1's
 `η`). The family order compares hulls of one size; across sizes the larger
 hull is the rounder, so a General hull of any family is rounder than any
-Limited hull (the GOU, 0.93, against the LCV, 0.75). The purpose is to give a designer cues, not to bound the design space
-or set a measurable goal; no test checks it (§8).
+Limited hull (the GOU, 0.93, against the LCV, 0.75). The purpose is to
+give a designer cues, not to bound the design space. The study's ten
+`Unnamed` clay forms follow the engine's order when measured
+(`docs/visual/silhouettes/roundness.py`, §8, §D.68.4; the author,
+2026-12-02, after the clay GCU read as the least round hull). The clay's
+values sit below the engine's, because plates, bells and struts add surface;
+the order is held, not the values. The named Designs are not measured
+against it.
 
 The reference shapes the cue is read from: a cylinder for the Limited hulls
 and the ROU (the ROU's `η` = 0.73 is the Gangster anchor's cylinder at
@@ -730,16 +736,16 @@ Design.
 
 | hull | stage | `Unnamed` form |
 |---|---|---|
-| **LSV** | 0 | a short cylindrical pressure hull under a curved armor cowl split down its spine, a cab sphere at the bow, two tanks raised in a V on angled yokes from the waist (so the view from the front is a V, not a cross), a center drive bell and a smaller bell outboard on each side |
-| **LCV** | 0 | a low wedge-shaped deck, wider than long, with a small island aft |
-| **LCU** | 1 | a sail ship: a drive block with two bells and a small cab at its foot, a swept plated sail as tall as the hull is long, a dish at its tip |
-| **LOU** | 1 | a cylindrical core with a chined armored prow and a low armored brow, twin rails past the prow, two flank turrets, a heavier drive section with one bell, radiator panels on struts, a ventral keel |
+| **LSV** | 0 | a short cylindrical pressure hull under a curved armor cowl split down its spine, a cab sphere at the bow, a low plated sail on its back, two tanks raised in a V on angled yokes from the waist (so the view from the front is a V, not a cross), a flat radiator panel aft on each flank, a center drive bell and a smaller bell outboard on each side |
+| **LCV** | 0 | a thin, low wedge-shaped deck, wider than long, with a small island aft |
+| **LCU** | 1 | a sail ship: a drive block with two bells and a small cab at its foot, a swept plated sail taller than the hull is long, a dish at its tip |
+| **LOU** | 1 | a faceted diamond-section core with a chined armored prow and a low armored brow, twin rails past the prow, two flank turrets, a short swept fin on each flank, a drive section with one bell, broad radiator panels on struts, a ventral keel |
 | **MSV** | 1 | a large spherical tank cradled by three armor bands, a long bridge module reaching forward from the bow, a drive block with three bells aft, one long side tank on struts below the starboard flank (asymmetric), a plated sail on the drive block's back and a shorter one under it |
-| **ROU** | 1 | a cylindrical hull (the engine's solid) with a chined prow lower than its shoulders, a spinal barrel jutting past the prow beneath it, a swept plated dorsal sail, three turrets, two drive nacelles on pylons with radiator fins |
+| **ROU** | 1 | a slim cylindrical hull (the engine's solid) with a chined prow lower than its shoulders, a spinal barrel jutting past the prow beneath it, a tall swept plated dorsal sail, three turrets, two drive nacelles on pylons with broad radiator fins |
 | **GSV** | 2 | stately: a great sphere at the bow with an iris (R-VD19), a broad plated skirt swept back from it and cut square aft, a long spine running aft with a ring at its middle, a swept sail above the spine and a shorter one below (the Tempest's proportion), a drive collar with four bells at the stern |
-| **GCV** | 2 | a catamaran carrier: a long spheroid core between two long flight-deck slabs set out on the flanks and chamfered at the bow, a short inner deck on each side and a lower deck beneath, an island on the starboard deck, two bells on the core and one at each deck's stern; never round (a round deck seen from above reads as the GSV's sphere) |
-| **GCU** | 2 | a spheroid core banded at its equator, a stepped tower of three drums with rings and a dish on the top drum, three plated vanes reaching out past the core and tapering up the tower (so the view from above is a three-pointed star, not a disk), three drive bells under the core |
-| **GOU** | 2 | a massive rounded hull whose armored prow splits around the spinal gun; a stepped superstructure with two turrets and a swept plated sail aft; broad sponsons carrying turret rows; a drive block with five bells |
+| **GCV** | 2 | a catamaran carrier: a large spheroid core between two long flight-deck slabs set out on the flanks on two pylons each and chamfered at the bow, an island on the starboard deck, two bells on the core and one at each deck's stern; the decks never round (a round deck seen from above reads as the GSV's sphere) |
+| **GCU** | 2 | a spheroid core banded at its equator, a tall stepped tower of three drums with rings and a dish on the top drum, three thick tapering vanes reaching out past the core and up the tower's lower half (so the view from above is a three-pointed star, not a disk), three drive bells under the core |
+| **GOU** | 2 | a massive rounded hull whose armored prow splits around the spinal gun; a stepped superstructure with two turrets and a tall swept plated sail aft, a shorter one below; broad sponsons carrying turret rows, each with a radiator fin aft; a drive block with five bells |
 
 | Design: proposed name (engine `Class`) | hull · role (engine) | stage | character | massing and gesture | mount points and hardware |
 |---|---|---|---|---|---|
@@ -931,6 +937,7 @@ Added by this revision, each against the engine:
 | every detail that distinguishes a Design meets §5.3 principle 4 at its hull's zoom 1 size | required |
 | no view of one hull matches any view of another at zoom 1 length, over 40 directions, each turned onto its long axis, under 4 reflections (§5.3 principle 1; `docs/visual/silhouettes/compare.py`) | ≥ 8% of the larger mask differs (*placeholder*) |
 | the same, with every view scaled to fill one 24 px frame (`compare.py <threshold> shape`) | ≥ 15% of the larger mask differs (the author's target, 2026-12-02; met by the round 6 volumes, §D.68.4) |
+| the ten `Unnamed` forms' measured roundness follows §5.1's `η` order (`docs/visual/silhouettes/roundness.py`) | required (the author, 2026-12-02): hulls of unequal `η` at least 0.01 apart, hulls of equal `η` within 0.02 (both *placeholders*) |
 | every model's triangle count at zoom 1 is within its stage's budget (§5.3 principle 9) | ≤ the stage's budget (*placeholder*) |
 | every color the models use is a `Palette` color (ruling 36) | required |
 

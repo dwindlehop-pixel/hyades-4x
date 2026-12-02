@@ -874,8 +874,71 @@ All seven pairs left at zoom 1 length and 15% are two Limited hulls,
 which zoom 1 draws 12 px long; the same pairs pass at 15% with size
 removed.
 
-The data files below are round 6. The `shape` files are the size-free
-check.
+**Round 7: roundness in the engine's order (2026-12-02).** The author asked
+whether the LCV should be that much less round than the GOU. By §5.1's `η`
+it should (0.75 against 0.93). A measurement of the clay forms
+(`roundness.py`) found the same order for that pair and departures
+elsewhere, and the author chose to match the order for all ten `Unnamed`
+forms.
+
+- **The measurement.** `η` = the surface area of the equal-volume sphere ÷
+  the surface area. The area is the coarea integral of the gradient of the
+  voxel mask, smoothed by a 5-tap binomial kernel. A sphere reads 0.998
+  (exact 1.000); a cylinder 4.2 diameters long reads 0.742 (exact 0.727), a
+  2% overestimate. Plates, bells and struts add surface, so every clay value
+  sits below the engine's.
+- **Before.** GSV 0.622, GOU 0.586, MSV 0.563, LSV 0.561, LOU 0.535, LCV
+  0.510, GCV 0.503, LCU 0.495, ROU 0.492, GCU 0.437. The LOU was not the
+  least round, and the GCU and GCV were among the least round where the
+  engine has them at 0.96.
+- **First attempt, refuted.** Raising the General and Medium forms toward
+  their engine values (GSV 0.71, MSV 0.66, GCV and GCU 0.61) made their
+  oblique and end-on views blobs: the size-free check at 15% found 1 to 5
+  other hulls confusable with each reshaped hull, among the GSV, MSV, GCV,
+  GCU, GOU, Plenty and Manifest. Inference: in this check, rounder outlines are more
+  alike. The order was then set at a lower level, by thickening the GCV's
+  decks and the GCU's vanes and adding plates to the Limited and Rapid hulls.
+- **Changes.** The GCV's core is larger and its decks thicker, set out on
+  pylons, with the inner and lower decks removed. The GCU's tower is taller
+  and its vanes thick and tapering. The GOU's hull is lower, with a taller
+  sail, a ventral sail and a fin on each sponson. The LSV gained a dorsal
+  sail and two radiator panels and a slimmer hull. The LCV's deck is
+  thinner. The LCU's sail is taller. The ROU is slimmer, with a taller sail
+  and broader fins. The LOU's core is a faceted diamond section, with
+  broader radiator panels and a fin on each flank. The GSV and MSV are
+  unchanged.
+
+| hull | engine `η` | clay, round 6 | clay, round 7 |
+|---|---|---|---|
+| GSV | 1.00 | 0.622 | 0.622 |
+| MSV | 0.98 | 0.563 | 0.563 |
+| GCV | 0.96 | 0.503 | 0.548 |
+| GCU | 0.96 | 0.437 | 0.544 |
+| GOU | 0.93 | 0.586 | 0.521 |
+| LSV | 0.86 | 0.561 | 0.510 |
+| LCV | 0.75 | 0.510 | 0.476 |
+| LCU | 0.75 | 0.495 | 0.490 |
+| ROU | 0.73 | 0.492 | 0.457 |
+| LOU | 0.64 | 0.535 | 0.428 |
+
+Neighbors of unequal `η` are 0.011 to 0.059 apart (LSV to GOU is the
+smallest); the two equal pairs are 0.004 (GCV, GCU) and 0.014 (LCV, LCU)
+apart. Those margins are smaller than the 2% calibration error on a
+cylinder, so the order is a property of this measurement, not an
+independent fact about the shapes. The named Designs were not reshaped and
+do not follow the order: Vigil reads 0.505, rounder than every Limited and
+Rapid `Unnamed` form, and Tradewind 0.396.
+
+| volumes | check | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|---|
+| round 7 | zoom 1 length | 8% | **0** | — |
+| round 7 | zoom 1 length | 15% | 7 | 12.5% (`Unnamed` LCV, `Unnamed` LOU) |
+| round 7 | size removed | 8% | **0** | — |
+| round 7 | size removed | 15% | **0** | — |
+
+The data files below are round 7. The `shape` files are the size-free
+check. The roundness values are printed by
+`docs/visual/silhouettes/roundness.py`; no data file is kept for them.
 
 Data: [`data/D.68.4-silhouettes-08.tsv`](../../../data/D.68.4-silhouettes-08.tsv),
 [`data/D.68.4-silhouettes-15.tsv`](../../../data/D.68.4-silhouettes-15.tsv),
