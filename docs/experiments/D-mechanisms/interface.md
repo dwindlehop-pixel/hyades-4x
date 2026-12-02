@@ -841,7 +841,40 @@ Tempest as a well-designed vertical ship.
 | round 5 | size removed | 8% | **0** | — |
 | round 5 | size removed | 15% | 12 | 38.75% (`Unnamed` GCV, Hearthland) |
 
-The data files below are round 5. The `shape` files are the size-free
+**Round 6: launcher banks; no pair under 15% with size removed
+(2026-12-02).** The author pointed to *EVE Online*'s Drake, whose flanks
+carry three sets of missile launchers on each side ("most contemporary
+missile systems have lots of launchers because reloading is extremely
+slow"), and set the target of no confusable pair at 15% with size removed.
+
+- **Launcher banks.** `bank` in `volumes.py` is a launcher block with a
+  grid of raised cell lids. Vigil carries three per flank; Tripwire's two
+  pods carry three each. The engine gives the LOU one tube, so the banks
+  draw that tube's cells as a group; the bank count on larger hulls is
+  R-VD25, OPEN.
+- **Reshaped to clear the size-free check at 15%.** The `Unnamed` GCV
+  became a catamaran carrier with long decks on its flanks; the GSV gained
+  a spine aft of its sphere with the skirt swept back from the sphere; the
+  MSV gained a longer bridge module, a longer side tank and two sails;
+  Hearthland's ring tilts 45°; the LSV's tanks rise in a V on angled yokes;
+  Tradewind's containers step to a peak amidships and its racks moved
+  forward; Watchfire's dishes grew and spread wider.
+- The first LSV in this round, with its tanks level on a cross yoke, was
+  confusable with Tripwire at 8% at zoom 1 length (7.55% from the closest
+  view pair). Raising the tanks in a V cleared it.
+
+| volumes | check | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|---|
+| round 6 | zoom 1 length | 8% | **0** | — |
+| round 6 | zoom 1 length | 15% | 7 | 13.75% (`Unnamed` LCV, `Unnamed` LOU) |
+| round 6 | size removed | 8% | **0** | — |
+| round 6 | size removed | 15% | **0** | — |
+
+All seven pairs left at zoom 1 length and 15% are two Limited hulls,
+which zoom 1 draws 12 px long; the same pairs pass at 15% with size
+removed.
+
+The data files below are round 6. The `shape` files are the size-free
 check.
 
 Data: [`data/D.68.4-silhouettes-08.tsv`](../../../data/D.68.4-silhouettes-08.tsv),

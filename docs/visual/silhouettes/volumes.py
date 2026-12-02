@@ -72,13 +72,21 @@ def sail(xa, xf, y0, h, sweep=.4, taper=.6, z0=0.0, down=False, th=.012, rib=.09
     inside = (yp >= 0) & (yp <= h) & (X <= front) & (X >= back)
     frame = (X > front - .03) | (X < back + .03) | (yp > h - .03) | (np.mod(yp, rib) < .016)
     return inside & ((abs(Z - z0) <= th) | (frame & (abs(Z - z0) <= 2*th)))
+def bank(c, k, w=.05, h=.04, d=.035, n=2):  # a missile launcher bank on the k flank: a boxy block whose top
+    # carries an n x n grid of raised cell lids (missiles are reloaded slowly, so a ship carries many cells)
+    x, y, z = c
+    cells = sum_parts([box((x + (i - (n - 1)/2)*w*.9, y + h + .008, z + (j - (n - 1)/2)*d*.9), (w*.35, .008, d*.33)) for i in range(n) for j in range(n)])
+    return box((x, y, z), (w, h, d)) | box((x - w*.2, y - h*.3, z + .4*d*k), (w*.8, h*.6, d*.7)) | cells
 def turret(c, r=.03, aim=.12):  # a short drum with one barrel forward
     return cyl((c[0], c[1] - r*.6, c[2]), (c[0], c[1] + r*.6, c[2]), r) | seg(c, (c[0] + aim, c[1], c[2]), r*.3)
 
 M = {}
 # Kept from earlier rounds: the LCV and GCV Unnamed forms, and Outrider (accepted by the author).
 M['LCV'] = deck(lambda a: .5-1.0*a, lambda a: -.5+0*a, .6, lambda a: .09*(1-.6*a)) | box((-.32,.1,0),(.08,.08,.06))
-M['GCV'] = ell((0,0,0),(.32,.26,.26)) | (box((0,.08,0),(.36,.03,.56)) & (abs(X)/.36 + abs(Z)/.56 <= 1.6)) | (box((-.08,.2,0),(.26,.025,.42)) & (abs(X+.08)/.26 + abs(Z)/.42 <= 1.6))
+M['GCV'] = rell((-.02,0,0),(1,0,0),(0,1,0),(.42,.2,.22)) \
+    | mirror(lambda k: box((.0,.06,.31*k),(.52,.025,.13)) & (X < .52 - .8*(Z*k - .2))) | mirror(lambda k: box((-.1,.03,.2*k),(.22,.02,.06))) \
+    | box((-.1,-.12,0),(.34,.02,.18)) | box((-.16,.17,.36),(.12,.09,.04)) | box((-.18,.28,.36),(.06,.03,.035)) \
+    | mirror(lambda k: bell((-.42,0,.1*k),(-.56,0,.11*k),.05,.07) | bell((-.5,.06,.31*k),(-.62,.06,.31*k),.035,.05))
 M['LCU'] = cyl((-.3,-.42,0),(.24,-.42,0),.1) | box((-.02,-.34,0),(.2,.05,.13)) | ell((.26,-.38,0),(.08,.07,.08)) \
     | mirror(lambda k: bell((-.3,-.44,.06*k),(-.42,-.44,.07*k),.04,.06)) \
     | sail(-.24, .16, -.3, .8, .42, .5, th=.016) | rell((-.38,.5,0),(1,-.2,0),(0,1,0),(.13,.03,.13))
@@ -93,37 +101,38 @@ M['Outrider'] = deck(lambda a: .55 - 1.5*a**1.15, lambda a: -.5 - .47*a**2.2, .6
 
 # ---------- round 4: every form assembled from ship parts ----------
 # Systems: pressure hulls and tanks under curved armor cowls; the roundest family.
-M['LSV'] = cyl((-.34,0,0),(.24,0,0),.15) | (cowl(-.38, .22, 0, .21, .045, -.1) & (abs(Z) > .012)) | ell((.3,.0,0),(.1,.1,.11)) \
-    | mirror(lambda k: cyl((-.3,-.1,.26*k),(.12,-.1,.26*k),.065) | strut((-.1,-.05,.1*k),(-.1,-.1,.25*k),.02)) \
-    | bell((-.36,0,0),(-.5,0,0),.07,.11) | sail(-.36, -.08, .18, .16, .5, .55)
+M['LSV'] = cyl((-.32,0,0),(.3,0,0),.12) | (cowl(-.12, .3, 0, .17, .04, -.1) & (abs(Z) > .012)) | ell((.36,.0,0),(.09,.09,.1)) \
+    | mirror(lambda k: cyl((-.06,.0,.1*k),(-.06,.18,.4*k),.085) | ell((-.06,.18,.4*k),(.085,.085,.085))) \
+    | mirror(lambda k: bell((-.3,0,.3*k),(-.42,0,.3*k),.05,.07)) | bell((-.34,0,0),(-.46,0,0),.06,.09)
 M['Taproot'] = cyl((-.3,.02,0),(.2,.02,0),.14) | (cowl(-.34, .2, .02, .2, .045, -.1) & (abs(Z) > .012)) | ell((.26,.0,0),(.09,.09,.1)) \
     | box((.02,-.17,0),(.13,.06,.09)) | bell((-.32,.02,0),(-.46,.02,0),.06,.1) \
     | mirror(lambda k: strut((-.02,-.08,.1*k),(.14,-.24,.32*k),.025) | cyl((.12,-.26,.33*k),(.6,-.3,.33*k),.055) | disk((.62,-.3,.33*k),.11,.022,'x'))
 M['Wanderlust'] = cyl((-.24,0,0),(.12,0,0),.09) | ell((.18,.0,0),(.08,.08,.08)) | bell((-.26,0,0),(-.38,0,0),.05,.08) \
     | tcap((.22,0,0),(.66,0,0),.035,.022) | rell((.7,0,0),(1,0,0),(0,1,0),(.07,.04,.05)) \
     | mirror(lambda k: strut((-.08,.03,.07*k),(-.08,.08,.16*k)) | ((Z*k > .14) & (Z*k < .62) & (X > -.42 + .3*(Z*k - .14)) & (X < .02 - .25*(Z*k - .14)) & (abs(Y - .06 - .38*(Z*k - .14)) < .012)))
-M['MSV'] = ell((-.02,0,0),(.32,.3,.3)) | sum_parts([ntorus((x,0,0),(1,0,0),.3*np.sqrt(max(1 - (x/.34)**2, 0)) + .02,.035) for x in (-.18,0,.18)]) \
-    | cyl((.26,.02,0),(.48,.02,0),.11) | ell((.48,.06,0),(.06,.07,.08)) | cyl((-.3,0,0),(-.46,0,0),.14) \
-    | sum_parts([bell((-.46,.07*np.sin(a),.07*np.cos(a)),(-.6,.09*np.sin(a),.09*np.cos(a)),.04,.06) for a in np.radians([90,210,330])]) \
-    | cyl((-.22,-.22,.3),(.24,-.22,.3),.08) | strut((0,-.12,.15),(0,-.2,.26),.02) | strut((-.15,-.12,.15),(-.15,-.2,.26),.02)
+M['MSV'] = ell((0,0,0),(.3,.29,.29)) | sum_parts([ntorus((x,0,0),(1,0,0),.29*np.sqrt(max(1 - (x/.32)**2, 0)) + .02,.035) for x in (-.16,0,.16)]) \
+    | cyl((.24,.02,0),(.62,.02,0),.1) | ell((.62,.06,0),(.06,.07,.08)) | cyl((-.28,0,0),(-.56,0,0),.13) \
+    | sum_parts([bell((-.56,.07*np.sin(a),.07*np.cos(a)),(-.7,.09*np.sin(a),.09*np.cos(a)),.04,.06) for a in np.radians([90,210,330])]) \
+    | cyl((-.44,-.24,.36),(.4,-.24,.36),.09) | strut((0,-.12,.15),(0,-.22,.3),.025) | strut((-.25,-.12,.15),(-.25,-.22,.3),.025) | sail(-.58, -.22, .1, .3, .5, .55) | sail(-.56, -.3, -.1, .18, .5, .55, down=True)
 M['Seedfall'] = cyl((-.46,0,0),(.38,0,0),.08) | ntorus((-.06,0,0),(1,0,0),.34,.06) \
     | sum_parts([strut((-.06,0,0),(-.06,.34*np.sin(a),.34*np.cos(a)),.02) for a in np.radians([45,135,225,315])]) \
     | ell((.42,0,0),(.08,.12,.12)) | sum_parts([strut((.42,0,0),(.56,.18*np.sin(a),.18*np.cos(a)),.018) | ell((.58,.19*np.sin(a),.19*np.cos(a)),(.05,.035,.035)) for a in np.linspace(0, 2*np.pi, 7)[:-1]]) \
     | cyl((-.46,0,0),(-.6,0,0),.15) | mirror(lambda k: bell((-.6,0,.07*k),(-.72,0,.08*k),.05,.07))
 M['Tradewind'] = cyl((-.5,0,0),(.42,0,0),.05) | ell((.46,.03,0),(.1,.09,.09)) \
     | sum_parts([box((x,.0,.12*k),(.07,.07,.06)) | box((x,.13,0),(.07,.06,.07)) for x in (-.36,-.2,-.04,.12,.28) for k in (-1,1)]) \
+    | sum_parts([box((x,.25,0),(.07,.06,.07)) for x in (-.2,-.04,.12)]) | box((-.04,.37,0),(.07,.06,.07)) \
     | cyl((-.5,0,0),(-.62,0,0),.11) | mirror(lambda k: bell((-.62,0,.05*k),(-.74,0,.06*k),.04,.06)) \
-    | mirror(lambda k: strut((.2,0,.15*k),(-.05,-.04,.48*k),.02) | box((.06,-.02,.32*k),(.05,.04,.04)) | box((-.04,-.04,.44*k),(.05,.04,.04))) \
-    | ((X < -.5) & (X > -.66) & (abs(Y - .14) < .012) & (abs(Z) < .3*(-.5 - X)/.16 + .03))
+    | mirror(lambda k: strut((.3,0,.15*k),(.1,-.04,.4*k),.02) | box((.2,-.02,.28*k),(.05,.04,.04)) | box((.12,-.04,.38*k),(.05,.04,.04))) \
+    | ((X < -.46) & (X > -.7) & (abs(Y - .14) < .012) & (abs(Z) < .4*(-.46 - X)/.24 + .03))
 # GSV: stately. A great sphere riding level in a broad plated skirt that trails aft like a train, a tall sail above and a shorter
 # one below set over its after half (the Tempest's proportion), an iris forward and a drive collar flush aft
-M['GSV'] = ell((0,0,0),(.42,.42,.42)) | ntorus((.36,0,0),(1,0,0),.2,.04) \
-    | (((X/np.where(X > 0, .44, .74))**2 + (Z/.76)**2 < 1) & ~((abs(Z) < .5) & (X < -.52)) & (abs(Y) < .022 + .02*np.clip(1 - np.sqrt(X**2 + Z**2)/.6, 0, 1))) \
-    | cyl((-.36,0,0),(-.5,0,0),.24) | ntorus((-.5,0,0),(1,0,0),.22,.035) \
-    | sum_parts([bell((-.5,.12*np.sin(a),.12*np.cos(a)),(-.58,.13*np.sin(a),.13*np.cos(a)),.055,.07) for a in np.radians([45,135,225,315])]) \
-    | sail(-.46, .22, .33, .3, .5, .45) | sail(-.4, .08, -.33, .2, .5, .45, down=True)
-M['Hearthland'] = ell((0,0,0),(.34,.34,.34)) | ntorus((0,0,0),(.34,.94,0),.58,.055) \
-    | sum_parts([strut((0,0,0),(.58*np.cos(a)*.94, .58*np.cos(a)*(-.34), .58*np.sin(a)),.022) for a in np.radians([0,90,180,270])]) \
+M['GSV'] = ell((.14,0,0),(.4,.4,.4)) | ntorus((.48,0,0),(1,0,0),.2,.04) \
+    | ((((X - .14)/.7)**2 + (Z/.72)**2 < 1) & (X < .1 - .25*abs(Z)) & ~((abs(Z) < .48) & (X < -.36)) & (abs(Y) < .022 + .02*np.clip(1 - np.sqrt((X - .14)**2 + Z**2)/.6, 0, 1))) \
+    | cyl((-.2,0,0),(-.72,0,0),.15) | ntorus((-.46,0,0),(1,0,0),.16,.03) | cyl((-.72,0,0),(-.82,0,0),.22) | ntorus((-.82,0,0),(1,0,0),.2,.035) \
+    | sum_parts([bell((-.82,.12*np.sin(a),.12*np.cos(a)),(-.9,.13*np.sin(a),.13*np.cos(a)),.05,.065) for a in np.radians([45,135,225,315])]) \
+    | sail(-.78, -.1, .14, .36, .45, .5) | sail(-.74, -.2, -.14, .26, .45, .5, down=True)
+M['Hearthland'] = ell((0,0,0),(.34,.34,.34)) | ntorus((0,0,0),(.71,.71,0),.62,.05) \
+    | sum_parts([strut((0,0,0),(.62*np.cos(a)*.71, .62*np.cos(a)*(-.71), .62*np.sin(a)),.022) for a in np.radians([0,90,180,270])]) \
     | ell((.05,.3,.05),(.14,.1,.14)) | ell((-.12,.3,-.08),(.1,.08,.1)) | ell((.1,.26,-.16),(.08,.07,.08)) \
     | cyl((-.3,0,0),(-.48,0,0),.16) | sum_parts([bell((-.48,.08*np.sin(a),.08*np.cos(a)),(-.62,.1*np.sin(a),.1*np.cos(a)),.05,.07) for a in np.radians([90,210,330])])
 # Plenty: a stepped hull widening toward a cargo mouth at the prow, containers stacked in front of it
@@ -135,8 +144,8 @@ M['Plenty'] = cyl((-.5,.08,0),(-.24,.06,0),.15) | cyl((-.24,.04,0),(.06,.02,0),.
     | sum_parts([bell((-.5,.08 + .08*np.sin(a),.08*np.cos(a)),(-.64,.08 + .1*np.sin(a),.1*np.cos(a)),.045,.065) for a in np.radians([90,210,330])])
 # Contact: decks and wings with a crew superstructure and an open sensor element.
 M['Watchfire'] = deck(lambda a: .2 - .8*a**1.1, lambda a: -.55 - .2*a**2, .55, lambda a: (.03 + .07*np.exp(-(a*.55/.16)**2))*(1-.6*a)) \
-    | box((-.08,.08,0),(.2,.05,.1)) | strut((.08,.06,0),(.16,.18,0),.03) | cyl((.18,.2,-.3),(.18,.2,.3),.06) \
-    | mirror(lambda k: disk((.24,.2,.3*k),.12,.018,'x') | sail(-.3, -.06, .1, .2, .6, .5, z0=.1*k)) \
+    | box((-.08,.08,0),(.2,.05,.1)) | strut((.08,.06,0),(.16,.18,0),.03) | cyl((.18,.2,-.38),(.18,.2,.38),.06) \
+    | mirror(lambda k: disk((.24,.2,.38*k),.14,.02,'x') | sail(-.3, -.06, .1, .2, .6, .5, z0=.1*k)) \
     | turret((-.02,-.02,-.36)) | mirror(lambda k: bell((-.5,.0,.14*k),(-.62,0,.15*k),.035,.05))
 wall_ = box((-.05,.08,.44),(.36,.06,.03))
 M['Manifest'] = ell((0,0,0),(.34,.2,.28)) | (ell((-.02,-.04,0),(.48,.06,.5))) | facet(.3, .82, lambda s: .1*(1 - s) + .01, lambda s: .14*(1 - s) + .01, y0=-.02) | wall_ \
@@ -151,12 +160,12 @@ M['LOU'] = cyl((-.42,0,0),(.12,0,0),.065) | lou_fore(.05, .46) | facet(-.06, .3,
     | mirror(lambda k: strut((-.34,0,.08*k),(-.34,-.04,.15*k)) | box((-.36,-.06,.24*k),(.12,.01,.1))) \
     | (abs(Z) < .012) & (Y < 0) & (X > -.42) & (X < .05) & (Y > -.03 - .13*np.clip((X + .42)/.3, 0, 1)*np.clip((.05 - X)/.2, 0, 1))
 M['Vigil'] = cyl((-.38,0,0),(.1,0,0),.065) | lou_fore(.05, .4) | cyl((-.42,0,0),(-.24,0,0),.09) | bell((-.42,0,0),(-.54,0,0),.05,.075) \
-    | sail(-.36, -.06, .06, .3, -.3, .7) | box((.02,.38,0),(.2,.05,.06)) | sum_parts([disk((.22,.38 + .03*j,.03*i),.012,.004,'x') for i in (-1,1) for j in (-1,1)]) \
+    | sail(-.36, -.06, .06, .26, -.3, .7) | mirror(lambda k: sum_parts([bank((x, -.005, .11*k), k, .055, .05, .045) for x in (-.17, -.04, .09)])) \
     | mirror(lambda k: seg((.15,0,.055*k),(.5,-.01,.12*k),.014)) \
     | mirror(lambda k: strut((-.3,0,.08*k),(-.3,-.04,.15*k)) | box((-.32,-.06,.22*k),(.1,.01,.09)))
 M['Tripwire'] = ((abs(Z) < .3*np.clip((.44 - X)/.5, 0, 1)) & (X > -.42) & (abs(Y) < .045 - .05*abs(Z))) \
     | ((abs(Z) < .1*np.clip((.42 - X)/.25, 0, 1.3)) & (X > -.1) & (X < .4) & (Y > .03 + .25*(X + .1)) & (Y < .06 + .25*(X + .1))) \
-    | mirror(lambda k: cyl((-.32,.03,.33*k),(.2,.03,.33*k),.07) | strut((-.1,0,.2*k),(-.1,.02,.3*k),.02)) \
+    | mirror(lambda k: cyl((-.32,.0,.33*k),(.2,.0,.33*k),.05) | sum_parts([bank((x, .03, .33*k), k, .06, .045, .05) for x in (-.22, -.06, .1)]) | strut((-.1,0,.2*k),(-.1,.02,.3*k),.02)) \
     | mirror(lambda k: seg((.15,-.02,.37*k),(.32,-.09,.46*k),.012) | seg((-.25,-.02,.37*k),(-.4,-.09,.48*k),.012)) \
     | mirror(lambda k: bell((-.42,0,.1*k),(-.52,0,.11*k),.035,.05))
 M['ROU'] = cyl((-.44,.03,0),(.2,.02,0),.13) \
