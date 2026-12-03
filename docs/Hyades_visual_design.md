@@ -586,18 +586,19 @@ windows, its engines ("oversized") and where its weapons sit. Each
 faction's set is chosen to contrast with the others'. Hyades does the same
 for its three families. **The Contact vehicles and the Contact units are one
 family** (the author, 2026-12-03): one wing, lying flat on a vehicle and
-standing upright on a unit. Every row is *proposed* (R-VD16).
+standing upright on a unit. Every row is *proposed* (R-VD16), except where a
+ruling is named.
 
 | touch point | **Systems** (LSV, MSV, GSV) | **Contact** (LCV, GCV, LCU, GCU) | **Offensive** (LOU, ROU, GOU) |
 |---|---|---|---|
 | character | a home that travels: generous, rounded, lived-in | a working platform that goes out and looks | a warship built to hunt |
-| gesture | **level and buoyant**: one swollen body, carried flat | **a swept wing**, flat on a vehicle, upright on a unit | **a wedge**: the prow lower than the shoulders, every line raked toward the target |
-| construction | enclosed: a smooth sphere or capsule; pods, rings and booms hung outside it on struts | open: deck undersides show their ribs; sensor elements are open frames and dishes | enclosed angular armor, an inverted pyramid in section, with chines |
-| armor | raised bands round the body | deck plating with lit edges | faceted plates |
-| windows | a warm glazed gallery at the bow; window bands | a lit crew island or dome on the wing | none: sensor slits under an armored brow |
+| gesture | **level and buoyant**: one swollen body, carried flat | **a swept wing whose root is the hull**, flat on a vehicle, upright on a unit: the core is the wing's thickened root, and only the root carries mass; the tip ends free, as the Tempest's sails do (the author, 2026-12-03) | **a wedge**: the prow lower than the shoulders, every line raked toward the target |
+| construction | enclosed: one smooth sphere or capsule, its tanks and pods faired into it | open: deck undersides show their ribs; dishes face ahead on drums at the root | enclosed angular armor, an inverted pyramid in section, with chines |
+| armor | a smooth shell; plate seams are texture, not massing (the author, 2026-12-03: no bands or rings) | deck plating with lit edges | faceted plates |
+| windows | flush rows of warm windows, lights only (the author, 2026-12-03: no bow gallery) | a lit crew island or dome on the wing | none: sensor slits under an armored brow |
 | drives | a collar of bells on a neck behind the body | nacelles faired into the wing's trailing edge | bells in a row across a flat stern |
-| weapons and hardware | on the bands and struts | on the wing's leading edge and the island | a spinal weapon or rails past the prow, batteries in rows along the flanks |
-| height | plated sails over the collar | plated sails, dishes on the wing | a dorsal sail aft, a ventral keel |
+| weapons and hardware | in blisters on the shell | on the wing's leading edge near the root, and on the island | a spinal weapon or rails past the prow, batteries in rows along the flanks |
+| height | plated sails over the collar | plated sails rooted beside the core | a dorsal sail aft, a ventral keel |
 | lights, shader, texture | warm windows, satin metal, plates in rows of latitude | lights in the Contact color on the deck edges, satin metal, plates along the wing | the sensor slits in the threat color, matte armor, plates raked forward |
 
 **Every form reads as a spaceship first** (the author, 2026-12-01). It is
@@ -615,9 +616,11 @@ Tempest (the author's example of a well-designed vertical ship; proportion
 only, nothing copied). A dish sits on a drum, a boom or a wing, never on a
 pole. Forward reach comes from a heavy boom, a barrel or a rail.
 
-**A pod on a strut is a plated part held off the hull**, which principle 7
-forbids, and the Systems construction uses it, as the round 4–7 Systems
-forms did. Which rule gives way is part of R-VD16.
+**Every form is one body** (the author, 2026-12-03). Every part touches the
+hull or another part across a face, so the clay form is one connected piece;
+a part that floats free of the hull, however small, is a defect
+(`docs/visual/silhouettes/connected.py`, §8). With pods faired into the
+hull rather than hung on struts, the Systems construction keeps principle 7.
 
 **What the hull adds** is its size (§5.1), its roundness tier (§5.2) and its
 `Unnamed` form (§5.4). Within a family the General hull is the roundest,
@@ -627,7 +630,7 @@ because the touch points are the same and its primary mass is fuller:
 |---|---|---|---|
 | GSV | 1.00 | 1 | a great sphere |
 | MSV | 0.98 | 2 | a sphere |
-| GCV | 0.96 | 3 | a flattened spheroid core on a flat wing |
+| GCV | 0.96 | 3 | a long core grown from a flat wing's root |
 | GCU | 0.96 | 3 | a round core under an upright wing |
 | GOU | 0.93 | 4 | a massive rounded hull, the only rounded Offensive one |
 | LSV | 0.86 | 5 | a short capsule |
@@ -707,28 +710,28 @@ hull's roundness tier (§5.2) like any Design.
 
 | hull | stage | `Unnamed` form |
 |---|---|---|
-| **LSV** | 0 | a short capsule with two raised bands and a glazed gallery at the bow, a collar of three bells aft, two pods raised in a V on struts from the waist (so the view from the front is a V, not a cross), a flat radiator fin aft on each flank, a low plated sail |
-| **LCV** | 0 | a swept delta wing, wider than long, a crew island aft, two nacelles in the trailing edge |
-| **LCU** | 1 | the LCV's swept wing stood upright on a long foot, the crew island at its foot, two nacelles in the foot, a dish at the wing's tip |
+| **LSV** | 0 | a short smooth capsule, two pods faired high on its shoulders in a V (so the view from the front is a V, not a cross), a radiator fin aft on each flank, a collar of three bells, a low plated sail |
+| **LCV** | 0 | a delta wing, wider than long, whose root thickens into the hull; a crew island at the root with a plated sail above it and a shorter one below, two nacelles beside it in the trailing edge; the tips free |
+| **LCU** | 1 | the LCV's wing stood upright on a long foot, its tip free; the crew island, a forward-facing dish and two nacelles in the foot |
 | **LOU** | 1 | a narrow wedge with the prow lower than the shoulders, twin rails past the prow, two turrets on each flank, a swept fin on each flank, a small dorsal sail, two bells across a flat stern, a ventral keel |
-| **MSV** | 1 | a sphere with three raised bands, a bridge reaching forward from the bow, a collar of three bells, one pod on a strut below the starboard flank (asymmetric), plated sails above and below the collar |
+| **MSV** | 1 | a smooth sphere, a bridge reaching forward from the bow, a collar of three bells, one pod faired under the starboard flank (asymmetric), plated sails above and below the collar |
 | **ROU** | 1 | a wedge (the engine's solid) with the prow lower than its shoulders, a spinal barrel past the prow, three turrets on each flank and one dorsal, a tall swept plated dorsal sail, broad radiator fins aft, three bells across a flat stern, a ventral keel |
-| **GSV** | 2 | stately: a great banded sphere at the bow with an iris (R-VD19), a spine aft with a ring at its middle, a collar of four bells, a swept sail above and a shorter one below (the Tempest's proportion) |
-| **GCV** | 2 | a broad swept wing carrying a flattened spheroid core, a crew island on the starboard side, four nacelles in the trailing edge |
-| **GCU** | 2 | the GCV's swept wing stood upright on a round core, the crew island at its foot, a dish at its tip, a short flat wing under the core, two nacelles |
+| **GSV** | 2 | stately: a great smooth sphere at the bow with an iris (R-VD19), a spine aft, a collar of four bells, a swept sail above and a shorter one below (the Tempest's proportion) |
+| **GCV** | 2 | a broad clipped delta set aft, whose root swells into a long core that runs past the wing's apex as a blunt prow; the crew island on the core, four nacelles beside the root in the trailing edge; the tips free |
+| **GCU** | 2 | the GCV's wing stood upright on a round core, its tip free; the crew island at its foot, a forward-facing dish on the core's bow, a short flat wing under the core, two nacelles |
 | **GOU** | 2 | a massive rounded hull whose armored prow splits around the spinal gun; a stepped superstructure with two turrets and a tall swept plated sail aft, a shorter one below; sponsons carrying turret rows, each with a radiator fin aft; five bells in a row across a flat stern |
 
 | Design: proposed name (engine `Class`) | hull · role (engine) | stage | character | massing and gesture | mount points and hardware |
 |---|---|---|---|---|---|
-| **Taproot** (Meadow) | LSV · Miner | 0 | a mining tug that clamps onto a rock and works it | primary: the LSV's banded capsule, squat, with its gallery. Secondary: two cutter booms on struts under the belly, spread wider than the hull and reaching well past the bow, each ending in a cutter disk; an ore hopper between them; the collar of three bells. Gesture: **hunched** toward the rock. Contrast: a smooth body, working booms | a cutter head at the tip of each boom; the ore intake in the hopper; tool racks along the cab |
-| **Wanderlust** (Spur) | LSV · Scout | 1 | a small, light scout that goes farther than anything else | primary: a slim banded capsule with its gallery and collar. Secondary: a heavy sensor boom ahead of the bow, tapering to a sensor head; two broad radiator panels on struts, raised in a dihedral. Small: the boom tip, strut joints. Gesture: **reaching**, the boom ahead of the hull. Contrast: a small hull, wide panels and a long boom | sensors in the boom head; radiators in the panels; no weapon mount |
-| **Outrider** (Tor) | LCV · Scout, armed survey | 0 | the first light an empire sends ahead of itself: a broad, quiet hull with an observatory where its crew stand watch, and a lantern at its bow | primary: a crescent wing, its tips reaching aft of the stern, a raised spine. Secondary: an observatory dome lit warm from inside; the lantern, a sensor head ahead of the bow; two nacelles in the trailing edge. Small: window rows behind the leading edge, the beam on the starboard wing. Gesture: **gliding**, leaning toward what is ahead. Contrast: smooth plated wing, open glowing lantern | one beam mount on the starboard wing's leading edge (the author, 2026-12-01); the lantern on the bow; whisker antennas ahead of it |
-| **Watchfire** (Cairn) | LCV · Picket | 1 | a picket that watches a lane with two great sensor dishes | primary: the swept wing with a crew island. Secondary: a transverse sensor boom on a pylon above the bow, wider than the wing is deep, with a large forward-facing dish at each end; two canted plated sails behind it. Small: the island's windows, a turret on the port wing, two nacelles. Gesture: **watchful**, the dishes high and wide. Contrast: a low wing, a high wide boom | one beam turret on the port wing; the two dishes |
-| **Seedfall** (Delta) | MSV · Colonizer | 1 | a habitat ring carrying a colony to its new world | primary: a banded capsule with its gallery. Secondary: a habitat ring around its middle, wider than the hull is long, on four spokes; a docking hub at the bow with six arms, each holding a landing pod; the collar of three bells. Small: ring windows, spoke joints. Gesture: **coiled** around its body. Contrast: a smooth body, a broad ring | docking arms and pods at the bow; habitat in the ring; no weapon mount |
-| **Tradewind** (Ford) | MSV · Freighter | 1 | a long-haul freighter, heavy with what it carries | primary: a long banded capsule with its gallery, riding a flat deck of sixteen containers wider than the hull is long, on four struts. Secondary: the collar of three bells; a plated sail. Small: container seams, the strut feet. Gesture: **laden**, unhurried, low over its load. Contrast: a smooth body, a busy deck | containers on the deck; no weapon mount |
-| **Hearthland** (Range) | GSV · Colonizer | 2 | a world carried to a new sky | primary: the great banded sphere. Secondary: a habitat ring tilted 45° around it on four spokes, nearly twice the sphere's width; three glazed domes on its upper face; the collar of three bells. Small: dome glazing, ring windows, city speckle. Gesture: **orbiting**. Contrast: a smooth sphere, a tilted ring | transfer pods docked along the ring; no weapon mount |
-| **Plenty** (Strait) | GSV · Freighter | 2 | a bulk carrier whose cargo spills out of its open bow | primary: a fat banded capsule. Secondary: a cargo mouth ring at the bow holding a checkerboard of containers; two pods on struts; the collar of three bells; a plated sail. Small: container rows, pod joints. Gesture: **pouring** forward. Contrast: a smooth body, a busy mouth | docking clamps on the mouth's ring; containers inside it |
-| **Manifest** (Scarp) | GCV · Colonizer, armed | 2 | a walled city on the march, and whoever is in the way | primary: a round core on a swept wing. Secondary: a wedge ram for a prow; an armored bulwark along the starboard edge carrying four gun towers; three glazed domes rising on the port side. Small: window walls, gun barrels, deck-edge lights, two nacelles. Gesture: **advancing**, lopsided. Contrast: lit domes, dark bulwark | a turret on each of the four towers; the ram; none in the city |
+| **Taproot** (Meadow) | LSV · Miner | 0 | a mining tug that clamps onto a rock and works it | primary: the LSV's capsule, squat. Secondary: two cutter booms on pylons under the belly, spread wider than the hull and reaching well past the bow, each ending in a cutter disk; an ore hopper between them; the collar of three bells. Gesture: **hunched** toward the rock. Contrast: a smooth body, working booms | a cutter head at the tip of each boom; the ore intake in the hopper; tool racks along the cab |
+| **Wanderlust** (Spur) | LSV · Scout | 1 | a small, light scout that goes farther than anything else | primary: a slim capsule with its collar. Secondary: a heavy sensor boom ahead of the bow, tapering to a sensor head; two broad radiator panels on pylons, raised in a dihedral. Small: the boom tip. Gesture: **reaching**, the boom ahead of the hull. Contrast: a small hull, wide panels and a long boom | sensors in the boom head; radiators in the panels; no weapon mount |
+| **Outrider** (Tor) | LCV · Scout, armed survey | 0 | the first light an empire sends ahead of itself: a broad, quiet hull with an observatory where its crew stand watch, and a lantern at its bow | primary: a crescent wing, its tips reaching aft of the stern, a raised spine. Secondary: an observatory dome lit warm from inside; the lantern, a sensor head on a short neck ahead of the bow; two nacelles beside the root. Small: window rows behind the leading edge, the beam on the starboard wing. Gesture: **gliding**, leaning toward what is ahead. Contrast: smooth plated wing, open glowing lantern | one beam mount on the starboard wing's leading edge (the author, 2026-12-01); the lantern on the bow; whisker antennas ahead of it |
+| **Watchfire** (Cairn) | LCV · Picket | 1 | a picket that watches a lane with one great sensor dish | primary: a swept, clipped wing, its root thickened into the hull, with a crew island. Secondary: one great dish on a drum at the root, facing ahead; two canted plated sails rooted beside the island. Small: a turret on the port wing's leading edge near the root, two nacelles. Gesture: **watchful**, the dish high and forward. Contrast: a low flat wing, a tall round dish | one beam turret on the port wing; the dish |
+| **Seedfall** (Delta) | MSV · Colonizer | 1 | a habitat ring carrying a colony to its new world | primary: a smooth capsule. Secondary: five landing pods faired round its bow like a seed head; the collar of three bells; a plated sail. Small: pod hatches. Gesture: **seeding**, its pods held forward. Contrast: a smooth body, a cluster of pods | landing pods round the bow; no weapon mount |
+| **Tradewind** (Ford) | MSV · Freighter | 1 | a long-haul freighter, heavy with what it carries | primary: a long smooth capsule riding a flat deck of sixteen containers wider than the hull is long, on a keel. Secondary: the collar of three bells; a plated sail. Small: container seams. Gesture: **laden**, unhurried, low over its load. Contrast: a smooth body, a busy deck | containers on the deck; no weapon mount |
+| **Hearthland** (Range) | GSV · Colonizer | 2 | a world carried to a new sky | primary: the great sphere. Secondary: a crown of three glazed domes on its upper face; two garden pods faired low on its flanks; the collar of three bells. Small: dome glazing, city speckle. Gesture: **settled**, crowned. Contrast: a smooth sphere, a glazed crown | transfer bays in the garden pods; no weapon mount |
+| **Plenty** (Strait) | GSV · Freighter | 2 | a bulk carrier whose cargo spills out of its open bow | primary: a fat smooth capsule. Secondary: a block of containers standing out of its open bow; two pods faired on its flanks; the collar of three bells; a plated sail. Small: container rows. Gesture: **pouring** forward. Contrast: a smooth body, a busy bow | docking clamps at the bow's rim; containers in it |
+| **Manifest** (Scarp) | GCV · Colonizer, armed | 2 | a walled city on the march, and whoever is in the way | primary: a delta wing whose root swells into a round core. Secondary: a wedge ram for a prow; an armored bulwark on the core's starboard shoulder carrying three gun towers; the domed city rising on the port shoulder. Small: window walls, gun barrels, deck-edge lights, two nacelles. Gesture: **advancing**, lopsided. Contrast: lit domes, dark bulwark | a turret on each of the three towers; the ram; none in the city |
 | **Vigil** (Butte) | LOU · Sentry (missile) | 1 | a sentry that holds a lane with rows of launchers on both flanks | primary: the LOU's wedge, shortened. Secondary: three missile launcher banks in a row along each flank, each a boxy block topped with cell lids; a plated sail rising aft and leaning forward; two sensor rails spread in a V past the prow; a swept fin on each flank. Small: two bells across the stern, the keel. Gesture: **poised to strike**. Contrast: a lean wedge, heavy flank banks | six launcher banks, three per flank; sensors in the rails and the sail |
 | **Tripwire** (Mesa) | LOU · Picket (missile) | 1 | a picket lying low and wide with its hatch cracked open | primary: a flat arrowhead hull. Secondary: an armored hatch raised at the prow; a slim pod on a strut along each flank carrying three launcher banks in a row; four antenna spars angled down from the pods. Small: the sensor slits under the hatch's lip, two bells across the stern, a small sail. Gesture: **crouched**, ready to spring. Contrast: a flat hull, raised hatch and stepped banks | six launcher banks, three per pod; tripwire sensors at the spar tips |
 
@@ -909,6 +912,7 @@ Added by this revision, each against the engine:
 | no view of one hull matches any view of another at zoom 1 length, over 40 directions, each turned onto its long axis, under 4 reflections (§5.3 principle 1; `docs/visual/silhouettes/compare.py`) | ≥ 8% of the larger mask differs (*placeholder*) |
 | the same, with every view scaled to fill one 24 px frame (`compare.py <threshold> shape`) | ≥ 15% of the larger mask differs (the author's target, 2026-12-02; met by the round 6 volumes, §D.68.4) |
 | every form's measured roundness, the ten `Unnamed` forms and every named Design at its hull's `η`, follows §5.1's `η` order (`docs/visual/silhouettes/roundness.py`) | required (the author, 2026-12-02, and 2026-12-03 for the Designs): forms of unequal `η` at least 0.01 apart, forms of equal `η` within 0.02 (both *placeholders*) |
+| every form is one body: every voxel of its clay form joined to every other across faces (`docs/visual/silhouettes/connected.py`) | required (the author, 2026-12-03) |
 | every model's triangle count at zoom 1 is within its stage's budget (§5.3 principle 9) | ≤ the stage's budget (*placeholder*) |
 | every color the models use is a `Palette` color (ruling 36) | required |
 
@@ -999,7 +1003,7 @@ step is a GitHub issue (§11, last table).
 | [R-VD11](https://github.com/dwindlehop-pixel/hyades-4x/issues/386) | Material effect strengths at play distance (§3.3); the super names (T-142) | §3.3 | the author's review at zoom 0 |
 | [R-VD13](https://github.com/dwindlehop-pixel/hyades-4x/issues/387) | Default weapon material | Magenta (Rosepeter) | the author's choice |
 | [R-VD15](https://github.com/dwindlehop-pixel/hyades-4x/issues/388) | Engine solid for the MSV and ROU | spheroid (MSV), cylinder (ROU) | R-MC3a |
-| [R-VD16](https://github.com/dwindlehop-pixel/hyades-4x/issues/389) | The three families' touch points (§5.3.1); that each family keeps one set at every size, after *EVE Online*'s factions, with the Contact vehicles and units as one family, is the author's (2026-12-03), the touch points' contents are proposed; whether a Systems pod on a strut breaks principle 7. The surface rule is removed: roundness is a cue (§5.2) | §5.3.1 | the author's review of the Lineup |
+| [R-VD16](https://github.com/dwindlehop-pixel/hyades-4x/issues/389) | The three families' touch points (§5.3.1); that each family keeps one set at every size, after *EVE Online*'s factions, with the Contact vehicles and units as one family, is the author's (2026-12-03), the touch points' contents are proposed; every form one connected body, and a Contact wing's mass at its root only (the author, 2026-12-03). The surface rule is removed: roundness is a cue (§5.2) | §5.3.1 | the author's review of the Lineup |
 | [R-VD17](https://github.com/dwindlehop-pixel/hyades-4x/issues/390) | Human scale | 56 m per hull unit | the author's choice |
 | [R-VD18](https://github.com/dwindlehop-pixel/hyades-4x/issues/391) | The livery's color blocks per type (§4.3) | §4.3 | the author's review at zooms 0 and 1 |
 | [R-VD19](https://github.com/dwindlehop-pixel/hyades-4x/issues/392) | The GSV iris: blades, opening, interior | not specified in the draft | the author's text |

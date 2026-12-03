@@ -1144,3 +1144,85 @@ construction, armor, drive or weapon layout and did not read as families
 > | hardware and mounts | at the tip of what reaches: twin rails past the prow; two flank turrets | a spinal barrel under the prow; turret blisters on the dorsal and the flanks | the spinal between the prow horns; turret rows along the sponsons; dorsal turrets |
 > | shader | matte black lacquer, a sheen on the edges | matte armor, worn edges | matte black, emissive trenches |
 > | texture | overlapping plates raked forward | layered plates overlapping toward the rear | plates following the hull's curve |
+
+**Round 9: one body, wings with free tips, plain Systems hulls
+(2026-12-03).** The author found Watchfire ungainly and the Contact gesture
+awkward and not integrated, ruled that only one end of a wing may end in
+mass (the Tempest's sails as the example), disliked the Systems bands, rings
+and bow gallery, and found parts of the clay disconnected.
+
+- **The connectivity census.** `connected.py` labels each form's voxels
+  into pieces joined across faces (so parts that touch only at an edge or a
+  corner count as apart). On the round 8 volumes, 12 of 21 forms were in
+  pieces: the LSV and Outrider in 6, Plenty and the LOU in 5, the GCV in 4,
+  the GCU and the ROU in 3, the MSV, Watchfire and the GOU in 2. The detached
+  pieces were fins, rails and sails set past the hull they were drawn
+  against, pods on struts too thin for the grid, nacelles off the wing, the
+  GCU's dish at the wing tip, and single-voxel crumbs at Outrider's wing
+  tips. All 21 are now one piece.
+- **Contact.** The `wing` primitive gained a root bulge, so the core grows
+  out of the wing instead of sitting on it. No mass sits at a wing's tip: the
+  GCU and LCU dishes moved from the tip to the bow of the core or foot,
+  Watchfire's transverse boom with a dish at each end became one dish on a
+  drum at the root, Manifest's towers moved from the starboard wing edge to
+  the core's shoulder, and the GCV's outboard nacelles moved inboard.
+- **Systems.** The raised bands, every torus (the collar's ring, the GSV's
+  iris and spine rings, Seedfall's habitat ring, Hearthland's ring, Plenty's
+  mouth ring) and the bow gallery are deleted. Pods are faired into the hull
+  by a fairing as broad as the pod, so no Systems pod is held off the hull on
+  a strut and principle 7 holds. Seedfall carries five pods round its bow and
+  Hearthland two garden pods and taller sails in place of its rings.
+- **What the unified wing cost.** With one wing on every Contact form, the
+  forms collided with each other: on the first pass the LCV was confusable
+  with Watchfire at zoom 1 length at 8% (worst difference 0.034, 8.75% of
+  views), with Outrider (0.065) and, with size removed, with the GCV (16.25%
+  of views), Watchfire, Manifest and the GSV. Each was cleared by a change of
+  planform or massing, measured against every other form before landing:
+  Watchfire a clipped swept wing, the GCV a clipped delta set aft with its
+  core running past the apex as a prow, the LCV a plated sail above its
+  island and a shorter one below, Seedfall five shorter pods (four and six
+  collided with the GCV, LCU or GSV), and the GCU a longer flat wing under its
+  core (a taller upright wing cleared the GOU and then collided with the
+  GCV, 0.14).
+- **Tiers.** `b` was re-solved for every form. Hearthland, the LOU and Vigil
+  could not reach their tiers by `b` alone (Hearthland read 0.743 at the
+  smallest `b`; the LOU 0.472 and Vigil 0.495) and were given larger sails,
+  fins and keels.
+
+| form | pieces, round 8 | `b` | clay `η`, round 9 |
+|---|---|---|---|
+| `Unnamed` GSV | 1 | 0.559 | 0.575 |
+| Hearthland | 1 | 0.762 | 0.575 |
+| Plenty | 5 | 0.729 | 0.576 |
+| `Unnamed` MSV | 2 | 0.707 | 0.554 |
+| Seedfall | 1 | 0.724 | 0.558 |
+| Tradewind | 1 | 1.336 | 0.555 |
+| `Unnamed` GCV | 4 | 1.360 | 0.537 |
+| `Unnamed` GCU | 3 | 0.724 | 0.537 |
+| Manifest | 1 | 0.858 | 0.537 |
+| `Unnamed` GOU | 2 | 0.951 | 0.520 |
+| `Unnamed` LSV | 6 | 0.416 | 0.505 |
+| Taproot | 1 | 0.596 | 0.504 |
+| Wanderlust | 1 | 1.374 | 0.503 |
+| `Unnamed` LCV | 1 | 1.027 | 0.487 |
+| `Unnamed` LCU | 1 | 0.451 | 0.487 |
+| Outrider | 6 | 1.676 | 0.487 |
+| Watchfire | 2 | 1.239 | 0.487 |
+| `Unnamed` ROU | 3 | 0.666 | 0.470 |
+| `Unnamed` LOU | 5 | 0.769 | 0.453 |
+| Vigil | 1 | 0.783 | 0.453 |
+| Tripwire | 1 | 0.887 | 0.450 |
+
+Forms of unequal `η` are at least 0.015 apart (the GOU at 0.520 against the
+LSV at 0.505); forms of equal `η` are within 0.004 (the MSV's tier, 0.554 to
+0.558).
+The round 7 caveat about the 2% calibration error still applies.
+
+| volumes | check | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|---|
+| round 9 | zoom 1 length | 8% | **0** | — |
+| round 9 | zoom 1 length | 15% | 5: the `Unnamed` LCV with Watchfire, Tripwire, the LCU and Outrider; the LSV with the LOU | 5% (LCV with Watchfire, and with Tripwire) |
+| round 9 | size removed | 8% | **0** | — |
+| round 9 | size removed | 15% | **0** | — |
+
+The four data files are now round 9.
