@@ -148,6 +148,7 @@ an identifier to its file.
 - **§D.63** (with subsections §D.63.1–§D.63.3) — The demo games as recipes, their coverage, and the viewer's memory (T-180 – T-182)
 - **§D.64** — A demo run live (T-183)
 - **§D.65** — Juicy displacement between drawn frames (T-184)
+- **§D.68** (with subsections §D.68.1–§D.68.4) — The visual design draft: the author's lab and the engine
 
 ### [`D-mechanisms/sessions.md`](D-mechanisms/sessions.md)
 

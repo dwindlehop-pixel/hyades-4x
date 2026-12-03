@@ -600,3 +600,629 @@ window or zoom is the missing measurement for how often the easing still
 moves a light by more than a few pixels a frame (`palette`'s ring fight, at
 14 pixels, is the largest seen).
 
+
+## D.68 The visual design draft: the author's lab and the engine
+
+Supports `Hyades_visual_design.md` (Rev 1) §0, §2, §5.1, §6.1, §8 and §12.
+Two beds: the author's visual lab, which stays outside the repository (the
+author, 2026-12-01), whose numbers are recorded here as the author's draft
+gave them and cannot be re-run from the repository; and the engine at
+`2520a1b`, re-run for this revision. The repository's own measurements of
+the same quantities come from `viewer/tests/design.rs` once it is written
+(spec §8, §9.1) and are to be added here beside these.
+
+### D.68.1 Wada harmony (the lab, not re-run)
+
+Pairs of Wada's 159 colors, binned by lightness gap (4 bins) and hue gap (5
+bins, one for pairs with a near-neutral color). Wada placed 1,106 of 12,561
+pairs together. Largest cells: neutral with a lightness gap ≥ 0.40, +0.57;
+analogous hue (< 30°) with a lightness gap < 0.12, −0.40. Every other cell
+lies between −0.30 and +0.13. No confidence interval was computed; the
+missing measurement is a resample of Wada's plates (a bootstrap: recomputing
+the table on plates drawn with replacement) giving each cell's spread.
+
+### D.68.2 The current proposal's checks and shares (the lab, not re-run)
+
+The values in the spec's §8 first table, as the draft reported them.
+Livery shares of a hull's surface: field 9–31%, stripe 0.8–5.8%, trim
+0.5–12%, accent 0–5.4%; plating 13–47%. Zoom 1 models: 196–1,452 triangles.
+Systems and Offensive light colors 0.107 apart in OKLab. Two values whose
+spec content the author has since removed (2026-12-01): Variant K's material
+colors, minimum ΔE 0.078; and the enclosed hull's area/volume^(2/3) over its
+reference solid's, worst |ratio − 1| 0.090 (GCU, 72 grid cells) and 0.091
+(GOU, 128). In the *beams* replay the hulls of one stack are
+under 10⁻¹⁴ ly apart. Each is one measurement on one data file; no spread
+across files exists.
+
+### D.68.3 The engine's hulls (re-run at `2520a1b`)
+
+`cargo run --release --example volume_ladder`, `SimConfig::new(1)`:
+
+| hull | dry kt | radius | `r³` | hold | shell |
+|---|---|---|---|---|---|
+| LSV | 0.02010 | 0.4742 | 0.10664 | 0.08944 | 0.01720 |
+| MSV | 0.10921 | 1.0317 | 1.09800 | 1.00000 | 0.09800 |
+| GSV | 1.31544 | 3.1953 | 32.62278 | 31.62278 | 1.00000 |
+| LCV | 0.02000 | 0.3447 | 0.04097 | 0.02597 | 0.01500 |
+| GCV | 1.09954 | 2.3511 | 12.99582 | 12.03582 | 0.96000 |
+| LOU | 0.02000 | 0.2688 | 0.01942 | 0.00662 | 0.01280 |
+| ROU | 0.10000 | 0.5529 | 0.16906 | 0.09606 | 0.07300 |
+| GOU | 1.02187 | 1.8191 | 6.01987 | 5.08987 | 0.93000 |
+
+The radii equal the draft's to three decimals, so the geometry did not move
+between `db3ed2b` and `2520a1b`. Mount counts from `design_loadout` (a scratch
+example, not landed): LCV 1 beam, LCU 1, GCV (Scarp) 317, GCU 317, LOU 1,
+LOU Butte 0 beams and 1 tube, ROU 12, GOU 440, MSV (Delta) 0. These are
+engine values, exact for this configuration. The draft's hardpoints gave the
+MSV 2 turrets and the GSV 6, which no Systems Design can fill; that is why the
+spec removes them (§0).
+
+### D.68.4 Silhouettes from every angle (2026-12-01)
+
+**Question.** Can each named Design and each `Unnamed` form be told apart
+from any angle at zoom 1? The author raised the concern that a vertical
+silhouette could match a horizontal one. The galaxy view is top-down and a
+hull flies in 3D, so any view of a hull can reach the screen.
+
+**Bed.** 21 hand-built volumes (11 named Designs, 10 `Unnamed` forms) in
+`docs/visual/silhouettes/volumes.py`, read from visual design §5.4 and the
+rulesets of §5.3.1. These are massing studies, not meshes, and every result
+below holds only for these shapes. Each volume is a 176³ voxel grid.
+
+**Method.**
+- Each volume is projected from 40 directions on a Fibonacci lattice over the
+  half sphere. Each hull is drawn at its zoom 1 length: Limited 12 px,
+  Medium 19.2 px, General 30.7 px.
+- Each silhouette is turned so its principal axis lies flat. Pairs are
+  compared under 4 reflections.
+- **Difference** = pixels in one silhouette and not the other ÷ pixels in the
+  larger silhouette, taken at the best alignment.
+- **Confusable share** = the share of either hull's 40 views that fall within
+  the threshold of some view of the other.
+- Harness: `python3 docs/visual/silhouettes/compare.py <threshold> true <out.tsv>`.
+  It takes about 21 s on this container and is deterministic.
+- Sheets: `docs/visual/silhouettes/sheet.py`. The page is
+  `docs/visual/silhouette_study.html`.
+
+**Results.** Counts are of the 210 pairs.
+
+| volumes | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|
+| first draft | 8% | 9 | 25% (LOU, Vigil) |
+| first draft | 15% | 25 | 66% |
+| after three iterations | 8% | **0** | 0% |
+| after three iterations | 15% | 19 | 34% (GCV, GOU, both `Unnamed`) |
+
+- **First draft, at 8%.** The confusable pairs with a named Design or a
+  same-size pair were:
+  - LCV and Watchfire, 4% apart: the terraces vanish from above.
+  - LOU and Vigil, 0%: the tower vanishes from above.
+  - LOU and Tripwire, 3%: the delta seen edge-on matches the LOU seen broadside.
+  - GSV and GCV, 5%: round decks seen from above read as a sphere.
+  - GSV and Hearthland, 5%: the spiral and domes are too small.
+- **Fixes, in three rounds.** Each fix makes the distinguishing mass reach
+  along a second axis:
+  - Watchfire's terraces step out past the stern.
+  - Vigil's sensor head is a hammer reaching ahead of the nose.
+  - Tripwire's wingtips droop.
+  - GCV's decks are chamfered slabs.
+  - Hearthland's domes are larger and its pod hangs on a stalk.
+  - Seedfall's petals are wider, with a gap, reaching past the nose.
+  - Wanderlust's dish is wider.
+  - The MSV carries its hauling band.
+  - Round three gave Tradewind long panniers past the stern. At 15%, its
+    confusable share with Seedfall fell from 45% to 10%.
+- **Inference.** A mass that extends along one axis only makes its hull
+  confusable when seen along that axis. It held for all 4 such masses in the
+  first draft, and each fix removed the confusion. This is the source of
+  §5.3 principle 1's two-axis rule (*placeholder*).
+
+**What is not measured.**
+- Lights, livery, plating and the real meshes are not included. Each would add
+  distinctions, so these counts are an upper bound on confusion for these
+  shapes.
+- Views that fall between the 40 sampled directions are not covered.
+- Whether the remaining 15% pairs matter depends on the zoom 1 camera (R-UI7)
+  and on the author's review of the Lineup.
+
+**Round 2: the rulesets redone (2026-12-01).** The author rejected round 1's
+Designs as uninspired: no Offensive silhouette read as a predator, and
+Wanderlust's lance and dish read as a sex toy. The author asked for the
+relative roundness of §5.2 to be applied.
+
+- The rulesets were rewritten with a lineage and a gesture per family, and
+  with §5.2's roundness order. The Offensive hulls carry five predator marks.
+- 10 Designs and 5 `Unnamed` forms were redrawn in `volumes.py`. Outrider is
+  unchanged.
+- `clay.py` adds shaded renders from four angles, so a form can be judged, not
+  only its outline.
+
+Same bed and method as round 1:
+
+| volumes | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|
+| round 2 | 8% | **1** (Taproot, `Unnamed` LSV) | 4% |
+| round 2 | 15% | 8 | 30% (Taproot, `Unnamed` LSV) |
+
+- **Taproot against the `Unnamed` LSV.** The confusable views look from
+  above and behind, where the carapace hides the jaws.
+- **Three attempts on the jaws:** thicker jaws, a tick-shaped body, then jaws
+  spread wider than the carapace. The 15% share went 39%, 51%, 30%; the third
+  is kept.
+- **Inference.** A Limited Design whose distinguishing mass hangs under its
+  hull is the hardest case for this check. At 12 px a Limited hull covers about
+  70 pixels. The inference rests on this one pair.
+
+**Round 3: the Offensive hulls as spaceships (2026-12-01).** The author
+rejected round 2's Offensive forms: the predator lineage was meant to suggest
+design elements, and the round 2 forms read as animals, not spaceships. The
+spec now says a lineage supplies cues built from ship hardware, never anatomy.
+
+- LOU, ROU, GOU, Vigil and Tripwire were redrawn as warships: a chined dart
+  with twin rails (LOU), a hunter-killer with a spinal barrel and a raked
+  dorsal mast (ROU), a battleship with a split armored prow and five drive
+  bells (GOU), the dart with a raised launcher tower (Vigil), and a flat
+  arrowhead with a raised hatch and launcher sponsons (Tripwire).
+- The first redraw left the LOU confusable with the `Unnamed` LCV from 6% of
+  angles at 8%, and Tripwire with it from 2.5%: both were flat in the
+  edge-on views. A ventral keel on the LOU and taller sponsons on Tripwire
+  removed both.
+
+| volumes | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|
+| round 3 | 8% | **1** (Taproot, `Unnamed` LSV) | 4% |
+| round 3 | 15% | 14 | 32.5% (`Unnamed` LSV, Tripwire) |
+
+At 15% the count rose from 8 to 14. The six new pairs each set an Offensive
+form against a Systems or Contact form (Tripwire with the `Unnamed` LSV, LCV and
+LCU; the `Unnamed` LCV with the LOU and the ROU; the LOU with Wanderlust); the largest is 32.5% of angles. Round 2's Systems and Contact
+Designs are unchanged and are still drawn as animals (a moth, an owl, a
+nautilus, a humpback), which the new spec rule does not allow.
+
+**Round 4: every form built from ship parts (2026-12-01).** The author
+found round 3 still too literal and set the benchmark: the reference images
+from the *Stars! Supernova Genesis* ship designer read as spaceships even in
+clay. Those ships are assembled from parts: pressure hulls, tanks, curved
+armor cowls, struts, booms and drive bells.
+
+- `volumes.py` gained a parts kit (`cyl`, `cowl`, `bell`, `strut`,
+  `turret`), and 16 forms were rebuilt from it: the LSV, MSV, GSV, LOU, ROU
+  and GOU `Unnamed` forms and ten Designs. The LCU and GCU `Unnamed` forms
+  were then rebuilt the same way (a mast ship; a stepped tower on a banded
+  core), since in clay they read as a post and a vase. The LCV and GCV
+  `Unnamed` forms and Outrider are unchanged. The round 1–3 definitions and
+  three unused helpers were deleted.
+- The first measurement, before the LCU and GCU were rebuilt, left two pairs confusable at 8%: the `Unnamed` LCU
+  and LSV (5% of angles) and the `Unnamed` GCU and Plenty (2.5%). Wider
+  side tanks on the LSV removed the first. Plenty needed a bridge tower and
+  two side tanks on struts before the second cleared.
+
+| volumes | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|
+| round 4 | 8% | **0** | — |
+| round 4 | 15% | 9 | 28.75% (`Unnamed` GCV, Hearthland) |
+
+Taproot against the `Unnamed` LSV, the one pair that failed at 8% in rounds 2
+and 3, is confusable from 2.5% of angles at 15% (30% in round 3). The round 2
+inference that a Limited Design hung under its hull is the hardest case does
+not hold for these volumes: struts and booms change the outline from more
+angles than a carapace's jaws did.
+
+**Round 5: outlines with size removed; no masts; a stately GSV
+(2026-12-02).** The author saw the GCU from above as the MSV from the
+front, called the GSV ungainly, and ruled out masts, citing *EVE Online*'s
+Tempest as a well-designed vertical ship.
+
+- **A second check, with size removed.** Rounds 1–4 compared every view at
+  zoom 1 length, so two outlines of one shape passed whenever their hulls'
+  sizes differed. `compare.py <threshold> shape` scales every view to fill
+  a 24 px frame first, as a thumbnail does. On the round 4 volumes it put
+  the GCU-from-above against the MSV's closest view at **9.7%**, inside 15%
+  and outside 8%, and flagged two pairs at 8% (the `Unnamed` GCU and GSV,
+  7%; the `Unnamed` GCV and LSV, 8%). Inference: at 8% the size-free check
+  did not catch the pair the author saw, so 8% is lax for it; 15% did.
+- **Changes.** The GCU gained three plated vanes, so its top view is a
+  three-pointed star (closest view to the MSV now 16.0%). Every mast was
+  replaced (LSV, GSV, ROU, GOU, Plenty, Manifest, LCU, GCU, Watchfire,
+  Vigil, Wanderlust's side booms) by a plated sail (`sail` in
+  `volumes.py`) or removed. The GSV became a sphere in a broad skirt
+  trailing aft with a sail above and below. Its first skirt, a full
+  disk, made the GSV's top view confusable with the MSV and GCV at 8% in
+  the size-free check (2.5% of angles each); widening the skirt sideways and
+  cutting it square aft cleared both.
+- `clay.py` now splats each voxel over the pixels its cell covers. The
+  round 2–4 renders showed views along a grid axis as dot grids, which made
+  unlike outlines look alike on the page.
+
+| volumes | check | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|---|
+| round 5 | zoom 1 length | 8% | **0** | — |
+| round 5 | zoom 1 length | 15% | 11 | 28.75% (`Unnamed` GCV, Hearthland) |
+| round 5 | size removed | 8% | **0** | — |
+| round 5 | size removed | 15% | 12 | 38.75% (`Unnamed` GCV, Hearthland) |
+
+**Round 6: launcher banks; no pair under 15% with size removed
+(2026-12-02).** The author pointed to *EVE Online*'s Drake, whose flanks
+carry three sets of missile launchers on each side ("most contemporary
+missile systems have lots of launchers because reloading is extremely
+slow"), and set the target of no confusable pair at 15% with size removed.
+
+- **Launcher banks.** `bank` in `volumes.py` is a launcher block with a
+  grid of raised cell lids. Vigil carries three per flank; Tripwire's two
+  pods carry three each. The engine gives the LOU one tube, so the banks
+  draw that tube's cells as a group; the bank count on larger hulls is
+  R-VD25, OPEN.
+- **Reshaped to clear the size-free check at 15%.** The `Unnamed` GCV
+  became a catamaran carrier with long decks on its flanks; the GSV gained
+  a spine aft of its sphere with the skirt swept back from the sphere; the
+  MSV gained a longer bridge module, a longer side tank and two sails;
+  Hearthland's ring tilts 45°; the LSV's tanks rise in a V on angled yokes;
+  Tradewind's containers step to a peak amidships and its racks moved
+  forward; Watchfire's dishes grew and spread wider.
+- The first LSV in this round, with its tanks level on a cross yoke, was
+  confusable with Tripwire at 8% at zoom 1 length (7.55% from the closest
+  view pair). Raising the tanks in a V cleared it.
+
+| volumes | check | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|---|
+| round 6 | zoom 1 length | 8% | **0** | — |
+| round 6 | zoom 1 length | 15% | 7 | 13.75% (`Unnamed` LCV, `Unnamed` LOU) |
+| round 6 | size removed | 8% | **0** | — |
+| round 6 | size removed | 15% | **0** | — |
+
+All seven pairs left at zoom 1 length and 15% are two Limited hulls,
+which zoom 1 draws 12 px long; the same pairs pass at 15% with size
+removed.
+
+**Round 7: roundness in the engine's order (2026-12-02).** The author asked
+whether the LCV should be that much less round than the GOU. By §5.1's `η`
+it should (0.75 against 0.93). A measurement of the clay forms
+(`roundness.py`) found the same order for that pair and departures
+elsewhere, and the author chose to match the order for all ten `Unnamed`
+forms.
+
+- **The measurement.** `η` = the surface area of the equal-volume sphere ÷
+  the surface area. The area is the coarea integral of the gradient of the
+  voxel mask, smoothed by a 5-tap binomial kernel. A sphere reads 0.998
+  (exact 1.000); a cylinder 4.2 diameters long reads 0.742 (exact 0.727), a
+  2% overestimate. Plates, bells and struts add surface, so every clay value
+  sits below the engine's.
+- **Before.** GSV 0.622, GOU 0.586, MSV 0.563, LSV 0.561, LOU 0.535, LCV
+  0.510, GCV 0.503, LCU 0.495, ROU 0.492, GCU 0.437. The LOU was not the
+  least round, and the GCU and GCV were among the least round where the
+  engine has them at 0.96.
+- **First attempt, refuted.** Raising the General and Medium forms toward
+  their engine values (GSV 0.71, MSV 0.66, GCV and GCU 0.61) made their
+  oblique and end-on views blobs: the size-free check at 15% found 1 to 5
+  other hulls confusable with each reshaped hull, among the GSV, MSV, GCV,
+  GCU, GOU, Plenty and Manifest. Inference: in this check, rounder outlines are more
+  alike. The order was then set at a lower level, by thickening the GCV's
+  decks and the GCU's vanes and adding plates to the Limited and Rapid hulls.
+- **Changes.** The GCV's core is larger and its decks thicker, set out on
+  pylons, with the inner and lower decks removed. The GCU's tower is taller
+  and its vanes thick and tapering. The GOU's hull is lower, with a taller
+  sail, a ventral sail and a fin on each sponson. The LSV gained a dorsal
+  sail and two radiator panels and a slimmer hull. The LCV's deck is
+  thinner. The LCU's sail is taller. The ROU is slimmer, with a taller sail
+  and broader fins. The LOU's core is a faceted diamond section, with
+  broader radiator panels and a fin on each flank. The GSV and MSV are
+  unchanged.
+
+| hull | engine `η` | clay, round 6 | clay, round 7 |
+|---|---|---|---|
+| GSV | 1.00 | 0.622 | 0.622 |
+| MSV | 0.98 | 0.563 | 0.563 |
+| GCV | 0.96 | 0.503 | 0.548 |
+| GCU | 0.96 | 0.437 | 0.544 |
+| GOU | 0.93 | 0.586 | 0.521 |
+| LSV | 0.86 | 0.561 | 0.510 |
+| LCV | 0.75 | 0.510 | 0.476 |
+| LCU | 0.75 | 0.495 | 0.490 |
+| ROU | 0.73 | 0.492 | 0.457 |
+| LOU | 0.64 | 0.535 | 0.428 |
+
+Neighbors of unequal `η` are 0.011 to 0.059 apart (LSV to GOU is the
+smallest); the two equal pairs are 0.004 (GCV, GCU) and 0.014 (LCV, LCU)
+apart. Those margins are smaller than the 2% calibration error on a
+cylinder, so the order is a property of this measurement, not an
+independent fact about the shapes. The named Designs were not reshaped and
+do not follow the order: Vigil reads 0.505, rounder than every Limited and
+Rapid `Unnamed` form, and Tradewind 0.396.
+
+| volumes | check | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|---|
+| round 7 | zoom 1 length | 8% | **0** | — |
+| round 7 | zoom 1 length | 15% | 7 | 12.5% (`Unnamed` LCV, `Unnamed` LOU) |
+| round 7 | size removed | 8% | **0** | — |
+| round 7 | size removed | 15% | **0** | — |
+
+The data files below are round 7. The `shape` files are the size-free
+check. The roundness values are printed by
+`docs/visual/silhouettes/roundness.py`; no data file is kept for them.
+
+Data: [`data/D.68.4-silhouettes-08.tsv`](../../../data/D.68.4-silhouettes-08.tsv),
+[`data/D.68.4-silhouettes-15.tsv`](../../../data/D.68.4-silhouettes-15.tsv),
+[`data/D.68.4-silhouettes-shape-08.tsv`](../../../data/D.68.4-silhouettes-shape-08.tsv)
+and [`data/D.68.4-silhouettes-shape-15.tsv`](../../../data/D.68.4-silhouettes-shape-15.tsv) (repository root `data/`, documented in `data/README.md`) are
+the final volumes at 8% and 15%. Columns: the pair, the smallest difference
+over all view pairs, the confusable share, and the largest difference among
+the three axis views.
+
+**Round 8: the families' touch points, and every Design in its hull's tier
+(2026-12-03).** The author found the GCU unacceptable, and found that the
+Offensive and Systems hulls did not read as families; asked that the family
+design differences be learned from *EVE Online*'s faction touch points; that
+the named Designs take part in the roundness order; and that the Contact
+vehicles and Contact units be unified.
+
+- **The research.** CCP's *Iconic Ships Reimagined — The Minmatar Rupture*
+  (CCP Pointy Bits, 2017) names the touch points a faction keeps at every
+  size: a silhouette gesture (Minmatar: a wedge, an inverted pyramid, a high
+  rear), a construction (Minmatar "everything should be on display", bulk
+  made of voids, against the Caldari "enclosed into a sleek and uniform
+  shell"), armor (chunky spaced plates), windows (large warm galleries
+  against "utilitarian and sparse"), engines ("oversized") and weapons
+  (broadside gun ports). Each faction's set contrasts with the others', and
+  Tech 1 hulls stay close to the faction silhouette where Tech 2 hulls may
+  deviate. CCP's 2010 art blog on the Scorpion says faction variants change
+  the paint job. No CCP primary source for the Amarr or Gallente traits was
+  found in this round, only secondary write-ups, so nothing here rests on
+  them.
+- **The touch points** are §5.3.1's table: Systems level and buoyant, an
+  enclosed banded body with a bow gallery and a collar of bells; Contact a
+  swept wing, flat on a vehicle and upright on a unit, with a crew island and
+  nacelles in the trailing edge; Offensive a wedge with the prow lower than
+  the shoulders, faceted armor, a spinal weapon or rails past the prow,
+  flank batteries and bells across a flat stern. The new GCU is the GCV's
+  wing stood upright on a round core.
+- **The tiers.** Every form, `Unnamed` or named, is a function of `b`, the
+  scale of its primary mass, and `b` was solved by bisection on
+  `roundness.eta` to its hull's tier target: 0.575, 0.555, 0.537, 0.520,
+  0.503, 0.487, 0.470, 0.453 for tiers 1 to 8 (*placeholders*, spaced to
+  clear §8's 0.01 gap). `volumes.py` stores the solved `b` to three
+  decimals; the masks at full precision were checked bit-identical against
+  the solve before rounding.
+- **What one knob could not do.** `b` alone could not bring Vigil below
+  about 0.455, the LSV below about 0.51, or the round 7 Plenty and Tradewind
+  above about 0.50. Plenty and Tradewind were redesigned on the Systems
+  capsule; Vigil and the LOU on the Offensive wedge; the LSV gained a
+  radiator fin on each flank. Where `eta` is not monotone in `b` the
+  bisection stops short of its target (the LSV at 0.509 against 0.503), and
+  the tier gaps still hold.
+- **Tradewind.** The first round 8 Tradewind (a capsule with container
+  stacks on its flanks) collided with four General hulls in the size-free
+  check at 15%: the GSV (worst difference 0.115, 11.25% of views
+  confusable), the GCU (0.120, 8.75%), Hearthland (0.141, 2.5%) and Plenty
+  (0.149, 2.5%). Riding the capsule on a flat deck of sixteen containers
+  cleared all four, at the same tier.
+
+| form | hull | tier | `b` | clay `η`, round 7 | clay `η`, round 8 |
+|---|---|---|---|---|---|
+| `Unnamed` GSV | GSV | 1 | 0.769 | 0.622 | 0.575 |
+| Hearthland | GSV | 1 | 1.058 | 0.564 | 0.575 |
+| Plenty | GSV | 1 | 0.824 | 0.473 | 0.574 |
+| `Unnamed` MSV | MSV | 2 | 0.824 | 0.563 | 0.554 |
+| Seedfall | MSV | 2 | 1.253 | 0.411 | 0.557 |
+| Tradewind | MSV | 2 | 1.377 | 0.396 | 0.556 |
+| `Unnamed` GCU | GCU | 3 | 0.781 | 0.544 | 0.537 |
+| `Unnamed` GCV | GCV | 3 | 0.974 | 0.548 | 0.537 |
+| Manifest | GCV | 3 | 1.000 | 0.511 | 0.537 |
+| `Unnamed` GOU | GOU | 4 | 0.963 | 0.521 | 0.519 |
+| `Unnamed` LSV | LSV | 5 | 0.631 | 0.510 | 0.509 |
+| Taproot | LSV | 5 | 0.765 | 0.497 | 0.503 |
+| Wanderlust | LSV | 5 | 1.343 | 0.455 | 0.498 |
+| `Unnamed` LCU | LCU | 6 | 1.093 | 0.490 | 0.487 |
+| `Unnamed` LCV | LCV | 6 | 1.349 | 0.476 | 0.487 |
+| Outrider | LCV | 6 | 1.437 | 0.486 | 0.487 |
+| Watchfire | LCV | 6 | 1.386 | 0.415 | 0.487 |
+| `Unnamed` ROU | ROU | 7 | 0.691 | 0.457 | 0.470 |
+| `Unnamed` LOU | LOU | 8 | 0.518 | 0.428 | 0.453 |
+| Tripwire | LOU | 8 | 1.029 | 0.443 | 0.456 |
+| Vigil | LOU | 8 | 0.469 | 0.505 | 0.453 |
+
+Forms of unequal `η` are at least 0.010 apart (the GOU at 0.519 against the
+LSV at 0.509 is the smallest gap); forms of equal `η` are within 0.011 (the
+LSV's tier, 0.498 to 0.509). As in round 7, these gaps are smaller than the
+2% calibration error on a cylinder, so the order is a property of this
+measurement, not an independent fact about the shapes.
+
+| volumes | check | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|---|
+| round 8 | zoom 1 length | 8% | **0** | — |
+| round 8 | zoom 1 length | 15% | 4, all with the `Unnamed` LCV (LCU, LOU, Tripwire, Outrider) | 4% (LCV, LCU) |
+| round 8 | size removed | 8% | **0** | — |
+| round 8 | size removed | 15% | **0** | — |
+
+The closest pair at zoom 1 length is the LCV and the LCU (worst difference
+0.118); with size removed, Tradewind and Plenty (0.151). The four data files
+are now round 8.
+
+**Superseded at round 8: the family lineages and the ten per-hull
+rulesets.** §5.3.1 held the text below from round 4 to round 7. It was
+replaced because it did not do what it was for: each hull's ruleset was
+written separately, so the Systems and the Offensive hulls shared no
+construction, armor, drive or weapon layout and did not read as families
+(the author, 2026-12-03), and the CV and CU had separate characters.
+
+> #### 5.3.1 Ten rulesets: one per hull — OPEN (R-VD16)
+>
+> Each hull type is designed the way *EVE Online* designs a faction: a
+> ruleset that every Design on the hull keeps. Two layers, both *proposed*.
+>
+> **The family's character** is shared by the sizes of one family. Each
+> family draws on one **lineage** of living things and objects, so that every
+> Design in it reads as kin, and has one **gesture**. Roundness follows §5.2's
+> rule of thumb: the GSV the roundest; Systems rounder than Contact, Contact
+> rounder than Offensive; within a family the General hull roundest; the LOU
+> the least round of all (`η`, §5.1).
+>
+> | family | character | lineage | gesture | massing habit | at zoom 1 |
+> |---|---|---|---|---|---|
+> | **SV** (Systems) | a home that travels: generous, rounded, lived-in | shells, carapaces, gourds, whales, worlds (gesture only) | **buoyant**, heavy and calm | a swollen primary mass; secondary masses **wrap** it (bands, rings, cowls) or **hang** from it on struts (tanks, booms, pods) | a cluster of rounded masses around one large one |
+> | **CV** (Contact) | a working platform that goes out and looks | rays, moths, owls (gesture only) | **spread**, gliding and alert | a broad wing or deck; a crew perch **rises** on top; an open sensor element (a lantern, dishes, antenna booms) **reaches** ahead | a low wide shape with a broken skyline |
+> | **CU** (Contact) | a lighthouse: tall, still, listening | lighthouses, herons, standing stones (gesture only) | **upright**, poised | an upright spire or sail; secondary masses **crown** it (dishes, rings, a beacon) and **anchor** it (a heavy foot) | a tower, taller than long from the side |
+> | **OU** (Offensive) | a warship built to hunt | wasps, scorpions, sharks, leviathans (gesture only) | **stalking**: the prow lower than the shoulders, every line raked forward toward the target | an angular armored forebody over a cylindrical core, ahead of a heavier drive section, so the front reads as the business end; a weapon that **reaches past the prow** (rails, a spinal barrel, a raised launcher, a split armored prow) | a shape with a clear front, leaning at you |
+>
+> **Every form reads as a spaceship first** (the author, 2026-12-01). It is
+> assembled from ship parts: pressure hulls, tanks, curved armor cowls and
+> plates, struts and trusses, booms, dishes, turrets, radiator panels and
+> drive bells. The benchmark is the author's reference images from the
+> *Stars! Supernova Genesis* ship designer, which read as spaceships even as
+> untextured clay. A lineage shows only in the overall gesture or one
+> proportion (raised panels, a high wide sensor boom, a raised sail); no
+> Design is drawn as an animal or an object, and no part is shaped as a body,
+> limb, tail, head or shell.
+>
+> **No masts** (the author, 2026-12-02). A thin pole standing off the hull
+> is not used for height or reach. A hull gains height with **plated sails**:
+> framed, ribbed panels swept back, above and below a dense core, in the
+> proportion of *EVE Online*'s Tempest (the author's example of a
+> well-designed vertical ship; proportion only, nothing copied). A dish sits
+> on a drum or a sail, never on a pole. Forward reach comes from a heavy
+> boom, a barrel or a rail, which the hull's weapon or sensor needs.
+>
+> **Every Offensive Design carries five predator cues**, each built from ship hardware:
+>
+> 1. a weapon that reaches past the prow (rails, a spinal barrel, sensor prongs ahead of the launcher banks);
+> 2. a sensor cluster in the threat color under a low armored brow, never windows;
+> 3. chines and angular armor plates over a cylindrical core;
+> 4. no round surface larger than a turret blister, except on the GOU, whose hull is rounded;
+> 5. a heavier drive section behind the armored forebody.
+>
+> CV and CU share the engine's geometry (§5.1), so they are told apart by
+> orientation first: from the front, a CV is wide and a CU is tall.
+>
+> **The hull's ruleset** is particular to each of the ten hulls. Rows are the
+> elements the author named; plate *size* follows plating tier (§5.6), so the
+> texture row gives only plate layout. Greeble counts are at zoom 1 and rise
+> with stage (principle 9). Every row is *proposed* (R-VD16).
+>
+> | element | LSV | MSV | GSV |
+> |---|---|---|---|
+> | lineage (gesture only) | a beetle or a tick: a carapace over working parts | a gourd, a whale, a nautilus: a ribbed shell that holds many | a world, a moon, a horn of plenty: the biggest thing that carries life |
+> | roundedness | rounded (`η` 0.86): a domed carapace, a flat belly | very round (0.98): swollen, ribbed | the roundest (1.00): a sphere or a great curving horn |
+> | curved surface | compound over the back; the belly flat | compound, broken by ribs | compound at every scale |
+> | chamfer and angle | none: every edge filleted | small fillets on the ribs | rounded steps; no sharp edge |
+> | openness | closed cowl; the tools and booms underneath | closed, with bays and chambers that open | closed, with large glazed openings (the iris, domes, a horn's mouth) |
+> | asymmetry | bilateral | bilateral, or a spiral (a coil) | radial; rings, spirals and curls allowed |
+> | crew sections | a cab glazed under the carapace's lip | a bridge with a wraparound window band; lit chambers | whole decks and terraces of windows; garden domes |
+> | greebles | sparse, 2–4, underneath | moderate, along the ribs | dense, in the rings, terraces and mouths |
+> | lights | warm cab windows; one white running light | warm window bands; amber cargo markers | city-light speckle; garden light |
+> | nacelles | none: one drive block under the stern | a faired cluster aft, or a fluke | a drive collar ring aft |
+> | hardware and mounts | under the belly on struts: booms, tools | on the ribs and fins | on rings, piers and the mouth's rim |
+> | shader | satin painted metal | satin metal, glossy glazing | satin metal, glazing lit from inside |
+> | texture | plates in rows across the carapace, split down the spine like wing cases | plate rows following the ribs | plates in rings of latitude |
+>
+> | element | LCV | GCV | LCU | GCU |
+> |---|---|---|---|---|
+> | lineage (gesture only) | a ray, a moth, an owl | a flight of birds, a flying city | a heron, a standing stone | a lighthouse, a minaret |
+> | roundedness | angular (`η` 0.75): a flat wing, its top gently domed | round (0.96): a round core under spreading decks and walls | angular (0.75): a lean sail on a heavy foot | round (0.96): a round core under a tapering tower |
+> | curved surface | single-curvature sweeps: wings, a crowned spine | decks and walls curved in plan, the core domed | one large swept surface | nested curved fins up the tower |
+> | chamfer and angle | soft leading edge, sharp trailing edge | lit lips on every deck edge | blade edges | flared lips at each tier |
+> | openness | closed, with one open sensor element in exposed structure (principle 7) | semi-open: deck undersides show their ribs | closed sail, open dish frame at the tip | lattice tower segments |
+> | asymmetry | bilateral hull; a single mount may sit on one wing | bilateral; one side may rise into walls or towers | bilateral; the sail may lean | radial |
+> | crew sections | a crew perch on top, lit warm (a bridge, an observatory, a brow) | towers and domes with window walls | one cupola at the foot | a lit gallery ring at the tower's waist |
+> | greebles | sparse, 2–4, on top | dense on the deck tops | sparse, at the foot | moderate, rings and vanes |
+> | lights | deck-edge lights in the Contact color; warm crew windows; sensor eyes in the Contact light | deck-edge strips, window walls | one beacon at the sail's tip | a beacon crown and the gallery ring |
+> | nacelles | two, faired into the trailing edge | several, under the deck edges | one bell in the foot | a ring of bells round the foot |
+> | hardware and mounts | on the wings' leading edges or flush on the belly | turrets on the walls and decks | the dish at the tip; a weapon at the foot | a crowned array of dishes |
+> | shader | satin metal, light clearcoat | satin metal, glossy window walls | smooth semi-gloss | smooth semi-gloss |
+> | texture | plates in rows along the length | plates following each deck's curve | long vertical plates | vertical plates tapering with the tower |
+>
+> | element | LOU | ROU | GOU |
+> |---|---|---|---|
+> | lineage (gesture only) | a wasp, a scorpion, a trapdoor spider: small and venomous; a blade prow, prongs, a waist | a shark: the pack hunter; a low prow, a raked dorsal sail, swept fins | a leviathan: the thing beneath the ship; a massive rounded hull, a split prow |
+> | roundedness | the least round (`η` 0.64): faceted blades and rails | angular (0.73): one swept line from prow over the shoulder to the drives | rounded (0.93): a massive rounded hull, the roundest Offensive hull |
+> | curved surface | none: flat facets meeting at chines | one long sweep; flat beveled flanks | the rounded hull and sponsons |
+> | chamfer and angle | knife-edge chamfers at 30–45° | heavy bevels | rounded mass, cut sharp at the split prow and the dorsal ridges |
+> | openness | closed | closed; intakes recessed in the flanks | closed, except the gap between the prow horns, where the spinal gun's muzzle glows |
+> | asymmetry | allowed in the weapon layout | allowed in the weapon layout | allowed, large |
+> | crew sections | none visible: a cluster of 3–6 sensor slits under the brow | an armored bridge behind a slit in the shoulder | none: the GOU is uncrewed |
+> | greebles | armor ridges along the back | moderate, in the flank intakes | dense, between the dorsal ridges and along the sponsons |
+> | lights | the sensor cluster, in the threat color | a thin sensor line | sensor clusters along the flanks; the muzzle's glow |
+> | nacelles | one bell behind the drive section | two, low at the flanks behind the fins | a ring of five bells behind a narrowed neck |
+> | hardware and mounts | at the tip of what reaches: twin rails past the prow; two flank turrets | a spinal barrel under the prow; turret blisters on the dorsal and the flanks | the spinal between the prow horns; turret rows along the sponsons; dorsal turrets |
+> | shader | matte black lacquer, a sheen on the edges | matte armor, worn edges | matte black, emissive trenches |
+> | texture | overlapping plates raked forward | layered plates overlapping toward the rear | plates following the hull's curve |
+
+**Round 9: one body, wings with free tips, plain Systems hulls
+(2026-12-03).** The author found Watchfire ungainly and the Contact gesture
+awkward and not integrated, ruled that only one end of a wing may end in
+mass (the Tempest's sails as the example), disliked the Systems bands, rings
+and bow gallery, and found parts of the clay disconnected.
+
+- **The connectivity census.** `connected.py` labels each form's voxels
+  into pieces joined across faces (so parts that touch only at an edge or a
+  corner count as apart). On the round 8 volumes, 12 of 21 forms were in
+  pieces: the LSV and Outrider in 6, Plenty and the LOU in 5, the GCV in 4,
+  the GCU and the ROU in 3, the MSV, Watchfire and the GOU in 2. The detached
+  pieces were fins, rails and sails set past the hull they were drawn
+  against, pods on struts too thin for the grid, nacelles off the wing, the
+  GCU's dish at the wing tip, and single-voxel crumbs at Outrider's wing
+  tips. All 21 are now one piece.
+- **Contact.** The `wing` primitive gained a root bulge, so the core grows
+  out of the wing instead of sitting on it. No mass sits at a wing's tip: the
+  GCU and LCU dishes moved from the tip to the bow of the core or foot,
+  Watchfire's transverse boom with a dish at each end became one dish on a
+  drum at the root, Manifest's towers moved from the starboard wing edge to
+  the core's shoulder, and the GCV's outboard nacelles moved inboard.
+- **Systems.** The raised bands, every torus (the collar's ring, the GSV's
+  iris and spine rings, Seedfall's habitat ring, Hearthland's ring, Plenty's
+  mouth ring) and the bow gallery are deleted. Pods are faired into the hull
+  by a fairing as broad as the pod, so no Systems pod is held off the hull on
+  a strut and principle 7 holds. Seedfall carries five pods round its bow and
+  Hearthland two garden pods and taller sails in place of its rings.
+- **What the unified wing cost.** With one wing on every Contact form, the
+  forms collided with each other: on the first pass the LCV was confusable
+  with Watchfire at zoom 1 length at 8% (worst difference 0.034, 8.75% of
+  views), with Outrider (0.065) and, with size removed, with the GCV (16.25%
+  of views), Watchfire, Manifest and the GSV. Each was cleared by a change of
+  planform or massing, measured against every other form before landing:
+  Watchfire a clipped swept wing, the GCV a clipped delta set aft with its
+  core running past the apex as a prow, the LCV a plated sail above its
+  island and a shorter one below, Seedfall five shorter pods (four and six
+  collided with the GCV, LCU or GSV), and the GCU a longer flat wing under its
+  core (a taller upright wing cleared the GOU and then collided with the
+  GCV, 0.14).
+- **Tiers.** `b` was re-solved for every form. Hearthland, the LOU and Vigil
+  could not reach their tiers by `b` alone (Hearthland read 0.743 at the
+  smallest `b`; the LOU 0.472 and Vigil 0.495) and were given larger sails,
+  fins and keels.
+
+| form | pieces, round 8 | `b` | clay `η`, round 9 |
+|---|---|---|---|
+| `Unnamed` GSV | 1 | 0.559 | 0.575 |
+| Hearthland | 1 | 0.762 | 0.575 |
+| Plenty | 5 | 0.729 | 0.576 |
+| `Unnamed` MSV | 2 | 0.707 | 0.554 |
+| Seedfall | 1 | 0.724 | 0.558 |
+| Tradewind | 1 | 1.336 | 0.555 |
+| `Unnamed` GCV | 4 | 1.360 | 0.537 |
+| `Unnamed` GCU | 3 | 0.724 | 0.537 |
+| Manifest | 1 | 0.858 | 0.537 |
+| `Unnamed` GOU | 2 | 0.951 | 0.520 |
+| `Unnamed` LSV | 6 | 0.416 | 0.505 |
+| Taproot | 1 | 0.596 | 0.504 |
+| Wanderlust | 1 | 1.374 | 0.503 |
+| `Unnamed` LCV | 1 | 1.027 | 0.487 |
+| `Unnamed` LCU | 1 | 0.451 | 0.487 |
+| Outrider | 6 | 1.676 | 0.487 |
+| Watchfire | 2 | 1.239 | 0.487 |
+| `Unnamed` ROU | 3 | 0.666 | 0.470 |
+| `Unnamed` LOU | 5 | 0.769 | 0.453 |
+| Vigil | 1 | 0.783 | 0.453 |
+| Tripwire | 1 | 0.887 | 0.450 |
+
+Forms of unequal `η` are at least 0.015 apart (the GOU at 0.520 against the
+LSV at 0.505); forms of equal `η` are within 0.004 (the MSV's tier, 0.554 to
+0.558).
+The round 7 caveat about the 2% calibration error still applies.
+
+| volumes | check | threshold | pairs with any confusable view | largest confusable share |
+|---|---|---|---|---|
+| round 9 | zoom 1 length | 8% | **0** | — |
+| round 9 | zoom 1 length | 15% | 5: the `Unnamed` LCV with Watchfire, Tripwire, the LCU and Outrider; the LSV with the LOU | 5% (LCV with Watchfire, and with Tripwire) |
+| round 9 | size removed | 8% | **0** | — |
+| round 9 | size removed | 15% | **0** | — |
+
+The four data files are now round 9.
