@@ -17,5 +17,6 @@ if __name__ == '__main__':
     r = .12; L = 1.0; A = 2*np.pi*r*L + 2*np.pi*r*r; V = np.pi*r*r*L
     print(f"calibration: sphere {eta(v.X**2 + v.Y**2 + v.Z**2 < .4**2):.3f} (1.000); "
           f"cylinder {eta((v.Y**2 + v.Z**2 < r*r) & (abs(v.X) < L/2)):.3f} ({(36*np.pi*V*V)**(1/3)/A:.3f})")
-    names = sys.argv[1:] or sorted(ENGINE, key=lambda k: -ENGINE[k])
-    for k in names: print(f"{k:11s} clay {eta(v.M[k]):.3f}" + (f"  engine {ENGINE[k]:.2f}" if k in ENGINE else f"  ({v.OF.get(k, '')})"))
+    hull = lambda k: v.OF.get(k, k)  # a named Design is held to its hull's eta
+    names = sys.argv[1:] or sorted(v.M, key=lambda k: (v.TIER[k], k != hull(k), k))
+    for k in names: print(f"{k:11s} tier {v.TIER[k]}  clay {eta(v.M[k]):.3f}  engine {ENGINE[hull(k)]:.2f}" + ('' if k == hull(k) else f" ({hull(k)})"))
