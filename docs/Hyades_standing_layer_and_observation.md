@@ -1118,6 +1118,9 @@ gradient for Kinetic, Potential and Latent (D1).** The decay applies to
 late; committing it in round 1 beats committing it in round 4 by the same
 factor a Kinetic counter would lose. One shared decay function `f(r)`. Per
 R-O37 this applies to **Design writes only**. Belongs in contract §5.
+*Contract §11.2 (timing attacks) reads the same quantity from the answering
+side and recommends deriving `f(r)` from a timing attack's per-round value
+`v_r` — `OPEN`, under R-O11.*
 
 **L6 — Mass is conserved (R-O57, §9), with no exclusions.** Minerals spent are
 hull dry mass; there is no second number. Wastage degrades to slag rather than
@@ -1220,7 +1223,7 @@ than a power spike.
 | [R-O6](https://github.com/dwindlehop-pixel/hyades-4x/issues/292) | is a pass observable? (decides weak vs. strict dominance of unspent actions) |
 | ~~R-O8~~ | ~~Latent is co-extensive with Cyan → Red-type's (2,2,0) profile.~~ **Resolved** — §10's L1 amendment block: the co-extension was a stale pre-swap domain table, not a true design fact |
 | R-O9 | N=2 seats only Blue and Red; Green never appears |
-| [R-O11](https://github.com/dwindlehop-pixel/hyades-4x/issues/293) | where the directed counter-cycle lives; write `f(r)` into contract §5 |
+| [R-O11](https://github.com/dwindlehop-pixel/hyades-4x/issues/293) | where the directed counter-cycle lives; write `f(r)` into contract §5 (contract §11.2 recommends deriving it from a timing attack's `v_r`) |
 | R-O12 | `FAIR_COUNTS` rejects 18 |
 | [R-O13](https://github.com/dwindlehop-pixel/hyades-4x/issues/294) | is a target part of the move, or a sub-decision? (survives for tier-0 slants that carry targets) |
 | [R-O19](https://github.com/dwindlehop-pixel/hyades-4x/issues/295) | size the convexity of the σ→value curve |

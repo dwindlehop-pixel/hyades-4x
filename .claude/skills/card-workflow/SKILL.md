@@ -39,6 +39,11 @@ Write down, before anything else:
 - **The author's intent, quoted.** Every later stage checks against these words.
 - **The counter-graph edges the card lives on** (given; see scope).
 - **Every design law, ratified decision and R-code it touches**, by number.
+- **Whether it is a timing attack or an answer to one** (card contract §11).
+  If so, name the other card of the pair and the tree it sits in; the pair is
+  a counter-graph edge, so place it through the cross-tree workflow (scope,
+  above). Measure it like any card, at the moment of play (§11.4), and read
+  `V(n)` against rounds unanswered (§11.7) as a diagnostic of its shape.
 
 **Gate:** the brief names the tree's metric (Stage 1) and at least one sentence
 of the author's own words. No author intent → ask; do not design from a guess.
