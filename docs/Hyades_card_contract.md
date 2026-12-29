@@ -100,7 +100,7 @@ Cards set **orders**; the theater **executes** them in real time. Each order fam
 | **Synthesis** | pop-Band-IV conversion targets, wastage handling | output each round once a pop-Band-IV forge exists |
 | **Fortification** | per-hex hardening | builds up `over_time` |
 
-**R-C5:** the precedence algebra — when two orders touch the same state (e.g., two expansion biases, or a card vs. The Compass), how do they compose (override / sum / most-recent / weighted)? This is load-bearing for determinism. Its same-step case — two players' cards in one card step touching the same state, resolved without seat index — is **R-PS9** (`Hyades_presentation.md` §7.2 item 5).
+**R-C5:** the precedence algebra — when two orders touch the same state (e.g., two expansion biases, or a card vs. a Doctrine write), how do they compose (override / sum / most-recent / weighted)? This is load-bearing for determinism. Its same-step case — two players' cards in one card step touching the same state, resolved without seat index — is **R-PS9** (`Hyades_presentation.md` §7.2 item 5).
 
 ---
 

@@ -628,24 +628,24 @@ Two or more "no" answers require a redesign or an R-code.
 
 ## 9. Open decisions
 
-Issues are not yet filed for these codes; `docs/hyades_decisions.md` lists them.
+Each code is a GitHub issue labeled `decision: needs ratification` and `spec: presentation`; `docs/hyades_decisions.md` lists them.
 
-| Code | Decision | Blocks |
-|---|---|---|
-| R-PS1 | The author's definition of suspense | Q1 |
-| R-PS2 | Planning, highlight and run durations; rounds per match; how slow playback must go | WP5, WP7, cmd R-5 |
-| R-PS6 | Minimum text size | WP4 |
-| R-PS7 | Standing indicator: weights, acceptable agreement and compute cost | WP2 |
-| R-PS8 | Commitments that a quorum can open | §7.2 items 1, 4 |
-| R-PS9 | Conflict rule for cards in the same step | WP5, net §5 |
-| R-PS14 | Warfare's negative stock in the score; Technology and Politics until built | WP2 |
-| R-PS16 | Players' time allowance before a timeout vote | WP5, net §5.2 |
-| R-PS17 | Display order of empires that score 0 | WP2 |
-| R-PS18 | The simulated length of a card step, pinned in simulation years in the genesis ruleset, and its relation to `years_per_round` | WP5, §10 C-1 |
-| R-PS19 | What the verification policy does with a card illegal at lock | §7.2 item 6 |
-| R-PS20 | Transport and rate limits for the audience layer | WP6 |
-| R-PS21 | May one `once_per_round` card fill two of a player's three slots? | WP5, contract §3 |
-| R-PS22 | Which seed a hull's wreck point is drawn from under a per-round seed | §7.2 item 4 |
+| Code | Issue | Decision | Blocks |
+|---|---|---|---|
+| R-PS1 | [#418](https://github.com/dwindlehop-pixel/hyades-4x/issues/418) | The author's definition of suspense | Q1 |
+| R-PS2 | [#419](https://github.com/dwindlehop-pixel/hyades-4x/issues/419) | Planning, highlight and run durations; rounds per match; how slow playback must go | WP5, WP7, cmd R-5 |
+| R-PS6 | [#420](https://github.com/dwindlehop-pixel/hyades-4x/issues/420) | Minimum text size | WP4 |
+| R-PS7 | [#421](https://github.com/dwindlehop-pixel/hyades-4x/issues/421) | Standing indicator: weights, acceptable agreement and compute cost | WP2 |
+| R-PS8 | [#422](https://github.com/dwindlehop-pixel/hyades-4x/issues/422) | Commitments that a quorum can open | §7.2 items 1, 4 |
+| R-PS9 | [#423](https://github.com/dwindlehop-pixel/hyades-4x/issues/423) | Conflict rule for cards in the same step | WP5, net §5 |
+| R-PS14 | [#424](https://github.com/dwindlehop-pixel/hyades-4x/issues/424) | Warfare's negative stock in the score; Technology and Politics until built | WP2 |
+| R-PS16 | [#425](https://github.com/dwindlehop-pixel/hyades-4x/issues/425) | Players' time allowance before a timeout vote | WP5, net §5.2 |
+| R-PS17 | [#426](https://github.com/dwindlehop-pixel/hyades-4x/issues/426) | Display order of empires that score 0 | WP2 |
+| R-PS18 | [#427](https://github.com/dwindlehop-pixel/hyades-4x/issues/427) | The simulated length of a card step, pinned in simulation years in the genesis ruleset, and its relation to `years_per_round` | WP5, §10 C-1 |
+| R-PS19 | [#428](https://github.com/dwindlehop-pixel/hyades-4x/issues/428) | What the verification policy does with a card illegal at lock | §7.2 item 6 |
+| R-PS20 | [#429](https://github.com/dwindlehop-pixel/hyades-4x/issues/429) | Transport and rate limits for the audience layer | WP6 |
+| R-PS21 | [#430](https://github.com/dwindlehop-pixel/hyades-4x/issues/430) | May one `once_per_round` card fill two of a player's three slots? | WP5, contract §3 |
+| R-PS22 | [#431](https://github.com/dwindlehop-pixel/hyades-4x/issues/431) | Which seed a hull's wreck point is drawn from under a per-round seed | §7.2 item 4 |
 
 R-PS18 to R-PS22 were found while adding Rev 6 to `docs/`; the author has not
 yet confirmed them as codes.

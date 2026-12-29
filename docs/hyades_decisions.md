@@ -150,26 +150,24 @@ the issue.
 | R-UI8 | [#213](https://github.com/dwindlehop-pixel/hyades-4x/issues/213) | Which upstream packages the interface takes up now that it may (ruling 14) |
 | R-UI9 | [#214](https://github.com/dwindlehop-pixel/hyades-4x/issues/214) | The client's phone layout and touch magnitudes |
 
-### Presentation — [`Hyades_presentation.md`](Hyades_presentation.md) · `spec: presentation` (label not yet created)
-
-No issue is filed for these codes yet; each row is waiting for one, per the rule above.
+### Presentation — [`Hyades_presentation.md`](Hyades_presentation.md) · `spec: presentation`
 
 | Code | Issue | Question |
 |---|---|---|
-| R-PS1 | not filed | The author's definition of suspense (Q1) |
-| R-PS2 | not filed | Planning, highlight and simulation-run durations per card step, rounds per match, and how slow playback must go (*placeholders*: 45 s, 6–10 s, 20–40 s, 9–22 rounds) |
-| R-PS6 | not filed | Minimum layer-1 text height at 360p and phone size |
-| R-PS7 | not filed | Standing indicator: weights `a`, `b`, acceptable rank agreement and compute cost |
-| R-PS8 | not filed | Commitments a quorum can open without their owner (encrypted shares) |
-| R-PS9 | not filed | Conflict rule for cards in the same card step that does not use seat index |
-| R-PS14 | not filed | Warfare's possibly negative stock in the standing score; Technology and Politics until their stocks are built |
-| R-PS16 | not filed | Players' time allowance before a timeout vote |
-| R-PS17 | not filed | Display order of empires that score 0 |
-| R-PS18 | not filed | The simulated length of a card step, pinned in simulation years, and its relation to `years_per_round` *(code not yet confirmed by the author)* |
-| R-PS19 | not filed | What the verification policy does with a card illegal at lock *(code not yet confirmed)* |
-| R-PS20 | not filed | Transport and rate limits for the opt-in audience layer *(code not yet confirmed)* |
-| R-PS21 | not filed | May one `once_per_round` card fill two of a player's three slots? *(code not yet confirmed)* |
-| R-PS22 | not filed | Which seed a hull's wreck point is drawn from under a per-round seed *(code not yet confirmed)* |
+| R-PS1 | [#418](https://github.com/dwindlehop-pixel/hyades-4x/issues/418) | The author's definition of suspense (Q1) |
+| R-PS2 | [#419](https://github.com/dwindlehop-pixel/hyades-4x/issues/419) | Planning, highlight and simulation-run durations per card step, rounds per match, and how slow playback must go (*placeholders*: 45 s, 6–10 s, 20–40 s, 9–22 rounds) |
+| R-PS6 | [#420](https://github.com/dwindlehop-pixel/hyades-4x/issues/420) | Minimum layer-1 text height at 360p and phone size |
+| R-PS7 | [#421](https://github.com/dwindlehop-pixel/hyades-4x/issues/421) | Standing indicator: weights `a`, `b`, acceptable rank agreement and compute cost |
+| R-PS8 | [#422](https://github.com/dwindlehop-pixel/hyades-4x/issues/422) | Commitments a quorum can open without their owner (encrypted shares) |
+| R-PS9 | [#423](https://github.com/dwindlehop-pixel/hyades-4x/issues/423) | Conflict rule for cards in the same card step that does not use seat index |
+| R-PS14 | [#424](https://github.com/dwindlehop-pixel/hyades-4x/issues/424) | Warfare's possibly negative stock in the standing score; Technology and Politics until their stocks are built |
+| R-PS16 | [#425](https://github.com/dwindlehop-pixel/hyades-4x/issues/425) | Players' time allowance before a timeout vote |
+| R-PS17 | [#426](https://github.com/dwindlehop-pixel/hyades-4x/issues/426) | Display order of empires that score 0 |
+| R-PS18 | [#427](https://github.com/dwindlehop-pixel/hyades-4x/issues/427) | The simulated length of a card step, pinned in simulation years, and its relation to `years_per_round` |
+| R-PS19 | [#428](https://github.com/dwindlehop-pixel/hyades-4x/issues/428) | What the verification policy does with a card illegal at lock |
+| R-PS20 | [#429](https://github.com/dwindlehop-pixel/hyades-4x/issues/429) | Transport and rate limits for the opt-in audience layer |
+| R-PS21 | [#430](https://github.com/dwindlehop-pixel/hyades-4x/issues/430) | May one `once_per_round` card fill two of a player's three slots? |
+| R-PS22 | [#431](https://github.com/dwindlehop-pixel/hyades-4x/issues/431) | Which seed a hull's wreck point is drawn from under a per-round seed |
 
 ### Loadout — [`Hyades_loadout.md`](Hyades_loadout.md) · [`spec: loadout`](https://github.com/dwindlehop-pixel/hyades-4x/issues?q=is%3Aissue+is%3Aopen+label%3A%22spec%3A+loadout%22)
 
