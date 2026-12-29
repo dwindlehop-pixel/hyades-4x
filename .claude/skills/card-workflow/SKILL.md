@@ -54,6 +54,12 @@ of the author's own words. No author intent → ask; do not design from a guess.
 - **If the tree has no harness-readable metric** (Technology as of T-131:
   a per-role Design rating with no stock harness), say so, name the missing
   harness, and measure the card's *reach* (Stage 4) without a value claim.
+- **The presentation checklist** (`Hyades_presentation.md` §8): can a viewer
+  who does not know the card see what changed; can it be stated as player,
+  verb, target; does a visible change begin within its own card step; does
+  playing it first, second or third matter; can an opponent respond in a later
+  round; would its card-step clip make sense alone. Two or more "no" answers
+  require a redesign or an R-code.
 
 **Gate:** never score a card on another tree's metric because it is the one
 that exists. Colony count scored development regressions as improvements four

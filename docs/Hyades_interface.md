@@ -167,6 +167,16 @@ before viewing. I want live simulation while I'm viewing"*):
     first frame and plays while the engine runs ahead of it; nothing is
     recorded before viewing (§2). Resolves R-UI5.
 
+RATIFIED (the author's presentation spec, `Hyades_presentation.md` Rev 6):
+
+41. **What is displayed, logged and revealed is governed by `Hyades_presentation.md`**:
+    no result is shown before it is presented (S1); the standing, any
+    win-object under construction and what happens next stay on screen (S2);
+    every viewer sees everything the simulation has done (S9); and the view
+    moves only on the viewer's action unless a follow option is on (S10).
+42. **A spectator client is the player client with order entry removed** (S4),
+    and sees anything a player can see except hidden new cards (S5).
+
 ---
 
 ## 2. The seam
@@ -257,7 +267,15 @@ Decisions in the format:
   18-seat `palette` (42.8 MB of text) and 178 MB after `forge` (appendix
   §D.63.3). Recommendation: a version 2 that writes only the hulls whose state
   changed since the previous frame, when a demo or a replay the author wants
-  to keep would pass ~500 MB of viewer memory.
+  to keep would pass ~500 MB of viewer memory. Presentation WP5's playback
+  reads stored states and asks for the memory used to be reported; that report
+  belongs here.
+- *Not built — `Hyades_presentation.md` WP1 and WP2 (RATIFIED stream, OPEN score):* the
+  presentation event stream — `PlanningOpened`, `SeatLocked`,
+  `CardsTransmitted`, the card-step events and `CardFailed`, the fire events,
+  the win-object events, `DoctrineInformed` and `SeatEliminated`, each with its
+  simulation time — and the standing score at each card-step boundary
+  (R-PS7). Both are added fields, which version 1 allows.
 
 ### 3.1 A live run (T-183)
 
@@ -281,7 +299,17 @@ version:
 
 ## 4. Playback
 
-BUILT (`viewer/src/timeline.rs`).
+BUILT (`viewer/src/timeline.rs`), except where marked.
+
+*Amended by `Hyades_presentation.md` §5 WP5 (RATIFIED): the default playback speed of a live
+match is **2.5 simulated years per second**, each viewer's controls affect that
+viewer alone, and there is no shared playback clock. The controls are skip to
+the end of the current round's presentation (not built), fast and slow forward,
+and fast and slow reverse (built, as the signed rate below). Slow playback must
+reach a fight's recorded frames: one 0.02-yr frame per displayed frame at 60
+frames a second is 1.2 yr/s (exact); whether it must go slower is R-PS2. How the
+2.5 yr/s default relates to the opening rate below — which governs a replay or
+demo opened from the menu — is open (presentation §10 C-2).*
 
 - The clock plays at a **signed rate** in game years per wall-clock second; a
   negative rate rewinds. Reaching either end stops and pauses there.
@@ -332,6 +360,13 @@ event and pauses.**
 ---
 
 ## 6. The tactical mode
+
+*Not built — `Hyades_presentation.md` WP4 and WP6 (RATIFIED):* three layers of detail —
+always on, tree level, full detail — each covering a card step's highlight and
+its simulation run, in both modes; every seat color paired with a shape;
+activity pings at the board and the screen edge, which move the view only when
+selected. Which layer each mode shows by default, and the minimum text size
+(R-PS6), are OPEN.
 
 ### 6.1 The invariant
 
@@ -952,7 +987,12 @@ job runs the same build and tests on every pull request.
 | **[R-UI6](https://github.com/dwindlehop-pixel/hyades-4x/issues/211)** | replay size (§3) | OPEN — recommendation attached; demos are no longer downloaded (ruling 38), so viewer memory bounds them | the first demo or replay the author wants to keep that would pass ~500 MB of viewer memory |
 | **[R-UI7](https://github.com/dwindlehop-pixel/hyades-4x/issues/212)** | showing height `z` in the galaxy view (§6.1) | OPEN | the author's ruling on whether the view stays top-down |
 | **[R-UI8](https://github.com/dwindlehop-pixel/hyades-4x/issues/213)** | which upstream packages the interface takes up now that it may (ruling 14) | OPEN — recommendation attached; `wasm-bindgen`/`web-sys` taken up by `net/` at T-169 (the author's choice), the viewer still on its C interface | a need the current code cannot meet. Recommendation: none yet; the first candidates are `wasm-bindgen`/`web-sys` (to retire the hand-written C interface and `shell.js`'s byte copying) and `wgpu` (to move `gpu.js` into Rust), each taken when a change would otherwise be built on the hand-rolled path |
-| **[R-UI9](https://github.com/dwindlehop-pixel/hyades-4x/issues/214)** | the client's phone layout and touch magnitudes: the 760-pixel breakpoint, the sheets, the tap slop and pick radius (§8.2–8.3), and which platforms target 30 frames a second (§4) | OPEN — proposal built; 30 fps where the primary pointer is coarse (T-173) | the author's use of the deployed site on a phone |
+| **[R-UI9](https://github.com/dwindlehop-pixel/hyades-4x/issues/214)** | the client's phone layout and touch magnitudes: the 760-pixel breakpoint, the sheets, the tap slop and pick radius (§8.2–8.3), and which platforms target 30 frames a second (§4) | OPEN — proposal built; 30 fps where the primary pointer is coarse (T-173) | the author's use of the deployed site on a phone. Related: presentation R-PS6, the minimum layer-1 text height at 360p and phone size |
+
+Presentation codes that bind this spec (register in `Hyades_presentation.md` §9): R-PS2
+(durations and how slow playback goes; feeds R-UI6's memory question), R-PS6
+(minimum text size), R-PS7 (the standing indicator) and R-PS20 (the audience
+layer's transport).
 
 ## References
 

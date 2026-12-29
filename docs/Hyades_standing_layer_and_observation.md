@@ -280,6 +280,16 @@ mechanism with a separate enforcement point, and neither subsumes the other.
 diplomatic fields — no trade lanes, partners, or pact state. Same gap as
 galaxy §6's R-A3.
 
+**Doctrine holds minerals for locked cards (RATIFIED, `Hyades_presentation.md`
+§5 WP5).** Between a card's lock and its card step the simulation runs for up to
+two card steps, and the player's own autopilot builds from the same stockpiles,
+so the minerals of locked cards are held against the autopilot and released if
+the card fails; Doctrine can hold minerals for future use, including for new
+cards. A reservation that the game state makes fail sends its card to the
+step-start check. **What "degrade gracefully" means, and how it is tested, is
+this spec's to define and is OPEN** — the presentation spec defers it here, and
+nothing in `Doctrine` reserves minerals today.
+
 ---
 
 ## 6. The observation model

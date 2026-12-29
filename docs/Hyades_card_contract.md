@@ -10,6 +10,8 @@
 - **Forbidden:** free-numeric input ("send *how many* ships?"), freeform coordinates, "choose any N of M," sliders, or any choice whose option set is not small, finite, and enumerable from the theater state.
 This is not only ergonomic; it is the precondition for §6–§7 (deterministic value, Monte-Carlo balance).
 
+**Every card is describable in one sentence: player, verb, target** (`Hyades_presentation.md` rule S3, RATIFIED). A card whose effect cannot be stated that way fails this contract as well as the presentation's.
+
 ### 1.1 `RATIFIED` · The closed list of target kinds (R-C1, the author's ruling)
 
 **Every card requires exactly one target, and the target is one item of exactly one of these kinds:**
@@ -39,11 +41,22 @@ Three consequences, stated so they are not re-argued:
 
 What is built: `cards::Target` implements **null** (`Target::None`) and **empire** (`Target::Player`). The other six kinds have no engine representation yet, and the wire widths for all eight are **R-NET4**'s to set (netcode §4.2).
 
+### 1.2 `RATIFIED` · Legality is checked twice (`Hyades_presentation.md` §5 WP5)
+
+| Check | Against | If it fails |
+|---|---|---|
+| **At lock** | the state when planning ends | an unmodified client refuses to lock the card |
+| **At step start** | the state when that card's card step opens | the card fails visibly (`CardFailed`): its actions are spent, its minerals are not, and nothing else changes — ordinary play |
+
+- The lock check takes a player's cards in order and assumes the player's own earlier cards succeed (their costs and node unlocks), and nothing about opponents or the simulation. All locked cards must be affordable together at lock.
+- **Minerals are deducted when a card takes effect, not at lock.** Between lock and effect, Doctrine holds the minerals of locked cards against the player's own autopilot and releases them if the card fails; how a reservation degrades is the Doctrine spec's to define (`Hyades_standing_layer_and_observation.md`).
+- *Engine today:* one card per seat per round, applied in seat order, affordability checked once and deducted at play (`src/sim.rs`, `apply_orders`). The two checks and the deduction at effect are not built.
+
 ---
 
 ## 2. What a card does — an instant global order, executed at light-speed
 
-A properly designed card **issues an instant, global order**: the moment it resolves, that directive is your empire's standing intent everywhere at once. What is **not** instant is the order's *consequences in the theater* — because the simulation is **relativistic**.
+A properly designed card **issues an instant, global order**: the moment it resolves — the simulation time at which its card step opens (`Hyades_presentation.md` §5 WP5) — that directive is your empire's standing intent everywhere at once. What is **not** instant is the order's *consequences in the theater* — because the simulation is **relativistic**.
 
 - **The outcome is an autopilot order**, set instantly. Named order families: **production, expansion, trade, research**, plus **combat/posture, synthesis, fortification** (§5).
 - **Effects propagate at light-speed via event-based scheduling.** When an observation at one place must produce a response at another **N light-years away, the response is queued N years in the future** — nothing outruns light. A scan result must *reach* a production center before it can build; a reaction to a detected fleet is scheduled by the distance to the responder. The simulation is a **discrete-event schedule whose every causal edge carries a light-travel delay.**
@@ -58,6 +71,7 @@ A properly designed card **issues an instant, global order**: the moment it reso
 
 Some cards are **singletons** (played once, ever); others may be **played again — at most once per round — for additional effect.** The marginal effect is **diminishing, snowballing, or constant**, and which one depends on the **tree, the whole-game strategy, the node depth, and the theater state** (so the same scaling tag can behave differently in different games).
 
+- *Open (R-PS21):* whether one `once_per_round` card may fill two of a player's three slots in a round.
 - `replay` ∈ {`singleton`, `once_per_round`}; `scaling` ∈ {`diminishing`, `snowballing`, `constant`, `contextual`, `n/a`}.
 - Pattern (per the example, §4): a shallow card may be a **singleton**, with its **repeatable / escalating** versions appearing **deeper in the tree** ("additional acceleration upgrades in deeper trees"). **R-C3:** the house rules for which trees default to which scaling.
 
@@ -86,7 +100,7 @@ Cards set **orders**; the theater **executes** them in real time. Each order fam
 | **Synthesis** | pop-Band-IV conversion targets, wastage handling | output each round once a pop-Band-IV forge exists |
 | **Fortification** | per-hex hardening | builds up `over_time` |
 
-**R-C5:** the precedence algebra — when two orders touch the same state (e.g., two expansion biases, or a card vs. The Compass), how do they compose (override / sum / most-recent / weighted)? This is load-bearing for determinism.
+**R-C5:** the precedence algebra — when two orders touch the same state (e.g., two expansion biases, or a card vs. The Compass), how do they compose (override / sum / most-recent / weighted)? This is load-bearing for determinism. Its same-step case — two players' cards in one card step touching the same state, resolved without seat index — is **R-PS9** (`Hyades_presentation.md` §7.2 item 5).
 
 ---
 
@@ -95,7 +109,7 @@ Cards set **orders**; the theater **executes** them in real time. Each order fam
 Every card has a **deterministic value function** `V(card, target, theater_state)` over its finite legal targets, and the engine can compute the **argmax target** — *where the card's value is largest.* The player may pick a different target for whole-game-strategy reasons, but the value itself is **deterministic**.
 
 - **`value_model`** (per card) names the quantity `V` measures (e.g., Δ projected output, Δ expected combat losses avoided, Δ counter-coverage) and how the best target is found (argmax over the finite set).
-- **Determinism coexists with yomi.** Determinism is in **resolution**, not **information**: orders are still **hidden and simultaneous** (cmd's meso layer), so you are betting on the opponent's concealed order. The engine's argmax assumes a *believed* opponent state; the real game is choosing well under that uncertainty. So `V` being deterministic does **not** collapse the bluff. **R-C6:** the theater-state vector `V` reads from, and whether `V` is exact or an estimator.
+- **Determinism coexists with yomi.** Determinism is in **resolution**, not **information**: orders are still **hidden and simultaneous** until transmission (cmd's meso layer; after transmission every card is public, `Hyades_presentation.md` S5), so you are betting on the opponent's concealed order. The engine's argmax assumes a *believed* opponent state; the real game is choosing well under that uncertainty. So `V` being deterministic does **not** collapse the bluff. **R-C6:** the theater-state vector `V` reads from, and whether `V` is exact or an estimator.
 
 ---
 

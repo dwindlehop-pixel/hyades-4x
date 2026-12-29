@@ -250,6 +250,15 @@ burst of 10, less the four lobby events, empties in **~18 minutes** and the
 relay rejects the seat mid-match. At the spec's earlier placeholder of 60 s per
 round it empties in ~3 minutes.
 
+*Conflict (OPEN, `Hyades_presentation.md` §10 C-1 and C-3):* the presentation spec's working
+values are 123–195 s per round and 9–22 rounds per match (placeholders, R-PS2),
+three card steps per round of 50–100 simulated years each (estimate), against
+this section's 180 s floor and 10 barriers of 400 years. Its R-PS8 shares would
+add N − 1 frames per seat per round (17 at 18 seats, exact) against rule 1's two
+events; they fit as a size if they ride inside the `COMMIT` event (17 × 144 =
+2,448 bytes against a 16–128 KiB event limit). Neither spec is edited to match
+the other until the author rules on R-PS2, R-PS18 and R-PS8.
+
 Rules (ruling 10):
 
 1. **Two events per seat per round, not three.** `CHECKPOINT(r)` rides in the
@@ -521,7 +530,10 @@ recommendations below:
    streamer-mode UI does not draw the pending order in the shared view; the
    streamer sees it in a panel they keep out of the capture. A stream delay
    longer than a round's commit window also works, but with 180 s rounds
-   (§4.3.1) that is a delay of minutes, so the panel is the default.
+   (§4.3.1) that is a delay of minutes, so the panel is the default. The
+   presentation spec states the same requirement for a streamer's **hidden new
+   cards** — locked and not yet transmitted (S5, §7.3); after transmission they
+   are public and need no panel.
 
 **Residual exposure, stated so it is not mistaken for zero:**
 
@@ -697,6 +709,11 @@ live, and how it ranks anyone are outside the design. Recommendation:
   fill. **There is no ranking and no assignment**: the player picks a row, and
   joining is §5.1. If no room is open, the player creates one, and it appears
   in other players' lists.
+- **The audience layer** (`Hyades_presentation.md` WP6, S11): with a player's opt-in,
+  spectators may add reactions or markers from a fixed set to that player's
+  presentation — no free text, consistent with rule 4. Its transport, its rate
+  limit, and whether it shares the seat's ingress are not specified (R-PS20,
+  OPEN).
 - **Spam**: a listed room costs its announcer proof-of-work (§7.4). The client
   shows at most one room per host key, and drops a row whose host does not
   answer a join request within a few seconds.
@@ -708,7 +725,8 @@ genesis descriptor, its signature set, then 144-byte frames — with an optional
 replay JSON beside it. Estimated size (netcode §8.4's formula, `144 × N × 3 ×
 R` bytes): **78 kB** at 18 seats and 10 rounds, **467 kB** at 18 seats and 60
 rounds. At `years_per_round = 400` and a 200-year opening, a 4,000-year match
-has 10 barriers.
+has 10 barriers. The presentation spec's 70–171 kB (estimate) is the same
+formula at 9–22 rounds; R-PS8's share frames would add a term.
 
 **Verification**, in order, each step a pass or a stated failure:
 
@@ -743,7 +761,10 @@ quantities set it:
   `years_per_round = 400` and a wall time per round of *T* seconds, a seat
   must sustain `400 / T` simulated years per second. At *T* = 180 s
   (placeholder, §4.3.1) that is 2.2 yr/s, which T-24's floor of 2.5 yr/s
-  covers; at 60 s it would be 6.7 yr/s.
+  covers; at 60 s it would be 6.7 yr/s. Recompute once R-PS2 and R-PS18 fix
+  the simulated years per round: the presentation spec's three card steps
+  cover 150–300 simulated years per round at its default speed (estimate), not
+  400.
 - **Late spectators.** A spectator who arrives at round *r* must replay *r*
   rounds before it sees the present. If it simulates at the same rate the
   seats do, it never catches up while the match runs. **A spectator arriving
@@ -959,6 +980,12 @@ by the same relay query.
 | netcode §4 | four frame kinds | a fifth, `KICK` (kind 6): payload the kicked seat, round the first it applies to, key `(host seat, round, kind, subject)` (ruling 12, §5.1) |
 | netcode §5.3 | a seat goes to the autopilot by quorum vote | also by the host's `KICK`, from the round it names (ruling 12) |
 | netcode §5.2 | timeout votes make "every client … the same call at the same logical point" | false when a reveal and a quorum of votes reach clients in different orders (§11, R-SES18) |
+
+`Hyades_presentation.md` §7 carries its own proposed amendments to netcode
+§4.2, §5, §5.1 and §5.2. Two of them touch the same section as rows above —
+timeouts in §5.2 (its R-PS16 allowance beside R-SES18 and R-SES19) and frame
+storage in §4.3 (its R-PS8 shares beside R-SES19's vote key) — so a ruling on
+either set has to be checked against the other.
 
 These are amendments **proposed** by an OPEN spec. Netcode is not edited to
 match until the author ratifies the R-codes involved; netcode's header carries

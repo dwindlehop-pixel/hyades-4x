@@ -25,6 +25,8 @@ site and public rendezvous, withdrawing TURN (§3.3), and narrowing §8.3's
 transcript. Its §9 lists every section affected. Until the author ratifies
 those R-codes, this spec stands as written.*
 
+*Pending amendment: `Hyades_presentation.md` (Rev 6) §5 WP5 and §7 amend §2.1, §4.2, §5, §5.1, §5.2, §7, §8.4 and §11 for three cards per round. **Ratified there:** up to three cards per seat per round, locked together under one commitment over all three in order; the cards of one card step apply at one simulation time with no seat first; legality is checked at lock and again at step start; there is no shared playback clock. **Proposed there, open:** a 16-bit `target_ref` (R-NET4), commitments a quorum can open (R-PS8), a per-round seed from the transmitted salts, a seat-independent conflict rule (R-PS9), a timeout allowance (R-PS16), and a verification response to a card illegal at lock (R-PS19). Each affected section carries a note; until the engine and the wire change, the text below describes what is built.*
+
 ---
 
 > ## Engine status — implementation blockers, audited against the tree
@@ -225,7 +227,7 @@ state instead, two things break, in two different senses of the word:
 
 One rule guards both: **the presentation seam is read-only and one-directional.**
 `Snapshot` (`src/snapshot.rs`) projects sim → presentation. The *only* inbound channel is
-`apply_orders(round, &[(seat, card_id, target_kind, target_ref)])` (§11). No other value
+`apply_orders(round, &[(seat, card_id, target_kind, target_ref)])` (§11; under `Hyades_presentation.md` WP5 an ordered triple per seat). No other value
 derived from what the player can see may cross back.
 
 Keep the resulting asymmetry deliberate and visible in the UI: **the human has perfect
@@ -359,7 +361,9 @@ two populations separate in the genesis descriptor.
 **R-NET12 — closed (Rev 2).** No observer-feed delay is needed. Under perfect information
 (§2c) an observer sees exactly what every player sees, so out-of-band relay conveys nothing;
 and reveals unlock only after every commit is locked, so an observer cannot be ahead of the
-barrier either.
+barrier either. Presentation rule S5 gives a second reason: every non-card fact is public,
+and cards are public on transmission. The genesis field `observer_policy.delay_rounds`
+(§7) therefore has no use.
 
 ### 3.3 NAT traversal
 
@@ -408,7 +412,7 @@ bundled — see [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032) and the
 
 | `kind` | Payload |
 |---|---|
-| `ORDER_COMMIT` | `SHA-256(session_id ‖ round ‖ seat ‖ card_id ‖ target_kind ‖ target_ref ‖ salt)` |
+| `ORDER_COMMIT` | `SHA-256(session_id ‖ round ‖ seat ‖ card_id ‖ target_kind ‖ target_ref ‖ salt)` — *amended (RATIFIED, presentation WP5): one hash over all three cards in order, so cards and order lock together* |
 | `ORDER_REVEAL` | `card_id: u16` ‖ `target_kind: u8` ‖ `target_ref: u32` ‖ `salt: [u8;16]` ‖ zeros |
 | `CHECKPOINT` | `state_root: [u8;32]` (§8.1) |
 | `CHECKPOINT_LEAVES` | leaf digest vector, truncated — divergence localization only, sent on demand |
@@ -424,6 +428,8 @@ final field widths — is no longer blocked: `target_kind` needs 3 bits for eigh
 the open question is whether a **set** of hexes or empires fits in `target_ref: u32` (an
 18-seat empire set is an 18-bit mask and fits; a hex set needs a bound on its size or an
 encoding as anchor + shape).
+
+*Proposed (presentation §7.2 item 2, under R-NET4):* three cards and one salt in one reveal — 3 × (`card_id` u16 + `target_kind` u8 + `target_ref` u16) + 16-byte salt = **31 bytes** (exact), inside the 32-byte payload; with `target_ref: u32` three cards need 37 bytes (exact). **This conflicts with the 18-bit empire-set mask above**, which does not fit 16 bits (presentation §10 C-4); R-NET4 must shrink that encoding or keep a wider field for that kind.
 
 **The card/target constraint is honored.** The only *game* content on the wire is `card_id`
 and the target pair. Everything else is envelope (session, seat, round, signature) or
@@ -474,7 +480,12 @@ Per round `r`:
   there is no last mover.
 - **P2 · RESOLVE.** With all reveals in and verified against their commitments, every
   client applies orders **in seat-index order** and runs the resolution. Identical inputs,
-  identical order, identical outputs.
+  identical order, identical outputs. *Amended (presentation WP5, RATIFIED): the round runs
+  three card steps, each applying every seat's k-th card at one simulation time with **no
+  seat first**; the rule that settles a conflict without seat index is R-PS9 (OPEN). The
+  simulated length of a card step must be a genesis-pinned quantity in simulation years
+  (part of `ruleset_sha256`), never derived from wall time or a viewer's playback speed
+  (R-PS18, OPEN).*
 - **P3 · CHECKPOINT.** Broadcast `CHECKPOINT(r)`; evaluate policy (§8).
 
 ### 5.1 Illegal orders are coerced, never rejected
@@ -484,6 +495,14 @@ a **pure function of state every client already has**. An illegal order is there
 replaced by the deterministic default order — `pass` / target `none` — identically by every
 client, with no message exchanged. Rejecting instead of coercing is how this class of
 system desyncs.
+
+*Amended (presentation WP5 and §7.2 item 6, RATIFIED): legality is checked twice. A card
+that becomes illegal by its card step is ordinary play and is coerced as above — its actions
+are spent, its minerals are not. A card illegal **at lock** cannot come from an unmodified
+client, so every client re-runs the lock check on transmission against the stored lock-time
+state, with the rule that a player's own earlier cards are assumed to succeed, and treats a
+failure as evidence for the verification policy (§8); which action that policy takes is
+R-PS19 (OPEN). The order is still coerced to `pass`.*
 
 ### 5.2 Liveness: the timeout is a message, not a clock
 
@@ -496,10 +515,22 @@ Because the trigger is *"a quorum of signed votes is present in the log,"* every
 makes the same call at the same logical point despite differing wall clocks. The UI
 countdown drives when *you* emit a vote; it never drives what the state becomes.
 
+*Proposed (presentation R-PS16, OPEN):* no client votes to time out a seat until the default
+presentation plus planning time — 123–195 s, an estimate from placeholder durations — has
+passed since that client received the round's cards. Spectators never count toward it.
+
 Residual: a seat can commit, watch the reveals, dislike its own order, and eat the default.
 Since the default is `pass`, this is strictly worse than revealing in nearly every case, so
 it is not an exploit — but the abandoned commit stays in the log, so a serial abuser is
 visible in the transcript.
+
+*Amended (presentation §7.2 item 1): "not an exploit" is too weak for Hyades. A seat
+holding every other reveal can simulate both outcomes exactly and cancel only when
+cancelling is better — a model estimate puts the option at about 8% of the mean value of
+playing and its use at about 16% of rounds (appendix §D.71.5). The proposed fix is
+commitments a quorum can open without their owner (R-PS8, OPEN), which adds N − 1
+recipient-specific share frames per seat per round and so needs a recipient field or a new
+kind under §4.3 item 9.*
 
 **At 18 seats the timeout path stops being an error path.** The chance that *at least one*
 seat times out in a given round is `1 − (1−p)ᴺ`: at a per-seat rate of 2% that is 11.4% of
@@ -535,6 +566,9 @@ autopilot from the same state and gets the same orders — so a dropped player g
 the MC balancer's autopilot first.
 
 **R-NET6** — does a defaulted or timed-out round consume the seat's action, or refund it?
+*Recommendation from presentation §7.2 item 1, until R-PS8 lands:* a withheld reveal costs
+all three actions and no minerals (no other client knows which cards they were), and
+repeated cases hand the seat to autopilot. R-NET6 remains open.
 
 ---
 
@@ -650,9 +684,9 @@ wasm_module_sha256      [u8;32]
 cardlist_sha256         [u8;32]
 ruleset_sha256          [u8;32]   // SimConfig + GalaxyConfig + all MC-tuned constants
 galaxy_seed             u64       // §7.1
-sim_seed                u64
+sim_seed                u64       // proposed (presentation §7.2 item 4): each round's seed derived from sim_seed and that round's transmitted salts (R-PS8, R-PS22)
 seats                   [{ index: u16, pubkey: [u8;32], name: str }]   // ordered
-observer_policy         { fanout, delay_rounds }
+observer_policy         { fanout, delay_rounds }   // delay_rounds: unused since R-NET12 closed
 verification_policy     § 8.2
 timing_hints            { ... }   // advisory only; never state-bearing
 ```
@@ -761,7 +795,8 @@ orders. That is the mechanism for "vest all voting power in one or more observer
 
 `genesis + every frame` is a complete, signed, self-verifying match record. At 144 bytes ×
 N seats × ~3 primary kinds × R rounds — e.g. 8 seats, 60 rounds ≈ 207 KB — it is trivially
-archivable and shareable.
+archivable and shareable. *(If R-PS8 lands, each seat adds N − 1 share frames per round,
+and the formula gains that term.)*
 
 **Anyone holding the pinned binary can replay it offline and determine the truth
 independently of any vote.** That makes enforcement *forensic* rather than *preventive*,
@@ -877,7 +912,8 @@ Layered on top:
 - **Sim in a dedicated Worker.** The UI thread never touches the sim's linear memory
   directly, only projections.
 - **The entire network→sim attack surface is one function:**
-  `apply_orders(round, &[(seat, card_id, target_kind, target_ref)])`. It is total: every
+  `apply_orders(round, &[(seat, card_id, target_kind, target_ref)])` (one card per seat
+  today; an ordered triple per seat under presentation WP5). It is total: every
   input maps to a legal state transition, illegal orders coerce to `pass` (§5.1). Nothing
   else from the network reaches the engine.
 - **Frame decoding** uses a fixed-offset `DataView` reader after a length-equality check.
