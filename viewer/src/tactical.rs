@@ -963,6 +963,27 @@ fn dashed(r: &mut Raster, p: [i64; 2], q: [i64; 2], dash: (usize, usize), c: Rgb
     }
 }
 
+/// Glyphs by key, built on first use.
+#[derive(Default)]
+pub struct GlyphCache(BTreeMap<GlyphKey, Glyph>);
+
+impl GlyphCache {
+    pub fn get(&mut self, replay: &Replay, k: GlyphKey) -> &Glyph {
+        self.0.entry(k).or_insert_with(|| {
+            let name = |list: &[String], i: usize| list.get(i).cloned().unwrap_or_default();
+            glyph(&name(&replay.hulls, k.hull), &name(&replay.designs, k.design), k.beams as u32, k.tubes as u32)
+        })
+    }
+
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1869,26 +1890,5 @@ mod tests {
         let mut r = raster(&cam);
         paint(&s, &ops, &mut r);
         assert!(r.count(f.palette.seat(0)) > 0, "the marker is in the seat's color");
-    }
-}
-
-/// Glyphs by key, built on first use.
-#[derive(Default)]
-pub struct GlyphCache(BTreeMap<GlyphKey, Glyph>);
-
-impl GlyphCache {
-    pub fn get(&mut self, replay: &Replay, k: GlyphKey) -> &Glyph {
-        self.0.entry(k).or_insert_with(|| {
-            let name = |list: &[String], i: usize| list.get(i).cloned().unwrap_or_default();
-            glyph(&name(&replay.hulls, k.hull), &name(&replay.designs, k.design), k.beams as u32, k.tubes as u32)
-        })
-    }
-
-    pub fn len(&self) -> usize {
-        self.0.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
     }
 }
