@@ -166,8 +166,11 @@ the issue.
 | R-PS18 | [#427](https://github.com/dwindlehop-pixel/hyades-4x/issues/427) | The simulated length of a card step, pinned in simulation years, and its relation to `years_per_round` |
 | R-PS19 | [#428](https://github.com/dwindlehop-pixel/hyades-4x/issues/428) | What the verification policy does with a card illegal at lock |
 | R-PS20 | [#429](https://github.com/dwindlehop-pixel/hyades-4x/issues/429) | Transport and rate limits for the opt-in audience layer |
-| R-PS21 | [#430](https://github.com/dwindlehop-pixel/hyades-4x/issues/430) | May one `once_per_round` card fill two of a player's three slots? |
+| R-PS21 | [#430](https://github.com/dwindlehop-pixel/hyades-4x/issues/430) | May one `once_per_round` card be played twice in a round, with two of the player's three actions? |
 | R-PS22 | [#431](https://github.com/dwindlehop-pixel/hyades-4x/issues/431) | Which seed a hull's wreck point is drawn from under a per-round seed |
+| R-PS23 | [#453](https://github.com/dwindlehop-pixel/hyades-4x/issues/453) | How card steps map to a card that costs two or three actions |
+| R-PS24 | [#454](https://github.com/dwindlehop-pixel/hyades-4x/issues/454) | What fills actions that no legal card fills (exactly three a round, no free action) |
+| R-PS25 | [#455](https://github.com/dwindlehop-pixel/hyades-4x/issues/455) | When a state- or tree-dependent card cost is read, and what happens if it changes before step start |
 
 ### Loadout — [`Hyades_loadout.md`](Hyades_loadout.md) · [`spec: loadout`](https://github.com/dwindlehop-pixel/hyades-4x/issues?q=is%3Aissue+is%3Aopen+label%3A%22spec%3A+loadout%22)
 
