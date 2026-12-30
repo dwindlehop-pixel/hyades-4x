@@ -1227,6 +1227,57 @@ The round 7 caveat about the 2% calibration error still applies.
 
 The four data files are now round 9.
 
+**The roundness estimator (2026-12-30).** `roundness.py` measures area as the
+coarea integral of the gradient of the voxel mask after a 5-tap binomial blur.
+The blur spans more than a thin part's thickness, so the gradients of its two
+faces partly cancel and the area is undercounted. On a 0.6 × 0.4 plate, the
+estimator against the exact `η`:
+
+| half-thickness | `roundness.py` | exact | mesh (`viewer` surface nets, same 0.0126 spacing) |
+|---|---|---|---|
+| 0.012 | 0.489 | 0.294 | 0.309 |
+| 0.024 | 0.498 | 0.428 | 0.450 |
+| 0.05 | 0.637 | 0.592 | 0.610 |
+| 0.1 | 0.772 | 0.726 | — |
+
+The mesh reads a cylinder of radius 0.2 and length 0.8 at 0.825 against 0.832
+exact. Its error is under 5% on every probe; the estimator's reaches +66%. So
+every tier solved since round 7 was solved on a measurement that favors sails,
+fins, wings and plates. Measured on the round 9 forms' meshes (surface nets,
+then simplified to the zoom 1 budget; `viewer/examples/hull_census`, one run,
+deterministic):
+
+| form | tier | `roundness.py` | mesh |
+|---|---|---|---|
+| GSV | 1 | 0.575 | 0.501 |
+| Hearthland | 1 | 0.575 | 0.526 |
+| Plenty | 1 | 0.576 | 0.520 |
+| MSV | 2 | 0.554 | 0.503 |
+| Seedfall | 2 | 0.558 | 0.512 |
+| Tradewind | 2 | 0.555 | 0.458 |
+| GCV | 3 | 0.537 | 0.503 |
+| GCU | 3 | 0.537 | 0.483 |
+| Manifest | 3 | 0.537 | 0.488 |
+| GOU | 4 | 0.520 | 0.443 |
+| LSV | 5 | 0.505 | 0.388 |
+| Taproot | 5 | 0.504 | 0.441 |
+| Wanderlust | 5 | 0.503 | 0.369 |
+| LCV | 6 | 0.487 | 0.446 |
+| LCU | 6 | 0.487 | 0.404 |
+| Outrider | 6 | 0.487 | 0.418 |
+| Watchfire | 6 | 0.487 | 0.433 |
+| ROU | 7 | 0.470 | 0.350 |
+| LOU | 8 | 0.453 | 0.284 |
+| Vigil | 8 | 0.453 | 0.313 |
+| Tripwire | 8 | 0.450 | 0.382 |
+
+On the meshes the spread inside a tier reaches 0.072 (tier 5) against the
+0.02 limit, and tiers overlap: tier 5's LSV and Wanderlust sit below every
+tier 6 form, tier 2's Tradewind below tier 3, and tier 8's Tripwire above tier
+7's ROU. The §8 roundness requirement is unmet by the round 9 forms. All 21
+meshes are one piece, so the one-body check is unaffected; the silhouette
+checks read masks, not area, and are unaffected.
+
 ---
 
 ## D.71 The presentation spec's evidence, reference games and change history (Rev 1 – Rev 6)

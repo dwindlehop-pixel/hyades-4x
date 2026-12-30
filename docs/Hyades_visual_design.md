@@ -485,14 +485,18 @@ hulls rounder than the Offensive ones, and the LOU the least round (§5.1's
 `η`). The family order compares hulls of one size; across sizes the larger
 hull is the rounder, so a General hull of any family is rounder than any
 Limited hull (the GOU, 0.93, against the LCV, 0.75). The purpose is to
-give a designer cues, not to bound the design space. Every clay form in the
-study follows the engine's order when measured
-(`docs/visual/silhouettes/roundness.py`, §8, §D.72.4): the ten `Unnamed`
+give a designer cues, not to bound the design space. The requirement (§8) is that every
+form follows the engine's order (§D.72.4): the ten `Unnamed`
 forms (the author, 2026-12-02, after the clay GCU read as the least round
 hull) and the eleven named Designs, each **held to its hull's `η`** (the
 author, 2026-12-03). The forms fall in eight tiers, one per distinct `η`: the
 GSV and its Designs roundest, then the MSV's, the GCV's and GCU's, the GOU,
-the LSV's, the LCV's and LCU's, the ROU, and the LOU's least round. The
+the LSV's, the LCV's and LCU's, the ROU, and the LOU's least round. **The
+order is not met.** The round 9 forms were placed in their tiers with
+`roundness.py`, whose area estimate overstates the `η` of thin parts (a plate
+0.024 thick reads 0.489 against 0.294 exact); measured on the forms' meshes,
+whose area is within 5% on the same plates, the order fails, with the
+`Unnamed` LSV (0.388) below every LCV form (§D.72.4, *the roundness estimator*). The
 clay's values sit below the engine's, because plates, bells and struts add
 surface; the order is held, not the values.
 
@@ -963,7 +967,7 @@ Added by this revision, each against the engine:
 | every detail that distinguishes a Design meets §5.3 principle 4 at its hull's zoom 1 size | required |
 | no view of one hull matches any view of another at zoom 1 length, over 40 directions, each turned onto its long axis, under 4 reflections (§5.3 principle 1; `docs/visual/silhouettes/compare.py`) | ≥ 8% of the larger mask differs (*placeholder*) |
 | the same, with every view scaled to fill one 24 px frame (`compare.py <threshold> shape`) | ≥ 15% of the larger mask differs (the author's target, 2026-12-02; met by the round 6 volumes, §D.72.4) |
-| every form's measured roundness, the ten `Unnamed` forms and every named Design at its hull's `η`, follows §5.1's `η` order (`docs/visual/silhouettes/roundness.py`) | required (the author, 2026-12-02, and 2026-12-03 for the Designs): forms of unequal `η` at least 0.01 apart, forms of equal `η` within 0.02 (both *placeholders*) |
+| every form's measured roundness, the ten `Unnamed` forms and every named Design at its hull's `η`, follows §5.1's `η` order (`docs/visual/silhouettes/roundness.py`) | required (the author, 2026-12-02, and 2026-12-03 for the Designs): forms of unequal `η` at least 0.01 apart, forms of equal `η` within 0.02 (both *placeholders*). **Not met** on the meshes; `roundness.py` overstates thin parts (§D.72.4) |
 | every form is one body: every voxel of its clay form joined to every other across faces (`docs/visual/silhouettes/connected.py`) | required (the author, 2026-12-03) |
 | every model's triangle count at zoom 1 is within its stage's budget (§5.3 principle 9) | ≤ the stage's budget (*placeholder*) |
 | every color the models use is a `Palette` color (ruling 36) | required |
