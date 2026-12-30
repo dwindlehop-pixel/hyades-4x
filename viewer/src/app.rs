@@ -13,15 +13,10 @@ use crate::tactical::{self, GlyphCache, Op, Pick, Scene};
 use crate::timeline::Timeline;
 use std::fmt::Write as _;
 
-/// A replay opens at a rate that plays it through in this many seconds…
-pub const OPENING_PLAY_SECONDS: f64 = 60.0;
-/// …or slower, so that no hull crosses more than this many screen pixels a
-/// wall second at the zoom it opens on (T-184, proposed): a hull at light
-/// speed, the fastest any can fly, then moves 4 pixels a frame at 60 frames
-/// a second. Faster, a hull jumps across the screen from frame to frame.
-pub const OPENING_SCREEN_SPEED: f64 = 240.0;
-/// Light speed, ly/yr: no hull flies faster.
-const C: f64 = 1.0;
+/// The rate every replay, demo and live match opens at, simulated years per
+/// wall-clock second (`docs/Hyades_presentation.md` §5 WP5, the author's
+/// ruling). The page's rate menu multiplies it.
+pub const DEFAULT_RATE: f64 = 2.5;
 /// A pick with a mouse takes the nearest entity within this many screen
 /// pixels; a touch passes a wider radius, a fingertip's.
 pub const PICK_RADIUS: f64 = 10.0;
@@ -67,7 +62,7 @@ impl Viewer {
         // A live run (T-183) spans its horizon; it has arrived to its last frame.
         let t0 = replay.t0();
         let t1 = if replay.live { replay.meta.horizon_years.max(replay.t1()) } else { replay.t1() };
-        let mut timeline = Timeline::new(t0, t1, 1.0);
+        let mut timeline = Timeline::new(t0, t1, DEFAULT_RATE);
         timeline.arrived(replay.t1(), !replay.live);
         let mut v = Viewer {
             timeline,
@@ -89,18 +84,7 @@ impl Viewer {
             replay,
         };
         v.focus();
-        v.timeline.set_rate(v.opening_rate());
         Ok(v)
-    }
-
-    /// **The rate a replay opens at**: the whole run in
-    /// [`OPENING_PLAY_SECONDS`], or slower, so that a hull at light speed
-    /// crosses no more than [`OPENING_SCREEN_SPEED`] pixels a second at the
-    /// current zoom (T-184).
-    pub fn opening_rate(&self) -> f64 {
-        let whole = (self.timeline.t1 - self.timeline.t0) / OPENING_PLAY_SECONDS;
-        let legible = OPENING_SCREEN_SPEED / (self.camera.scale * C);
-        whole.min(legible).max(1e-6)
     }
 
     /// Frames the replay's focus ([`crate::replay::Meta::focus`]), or
@@ -422,11 +406,11 @@ mod tests {
     }
 
     #[test]
-    fn a_loaded_replay_is_framed_paused_at_its_start_and_plays_in_a_minute() {
+    fn a_loaded_replay_is_framed_paused_at_its_start_at_the_default_rate() {
         let mut v = viewer();
         v.fit();
         assert_eq!((v.timeline.t, v.timeline.playing), (0.0, false));
-        assert!((v.timeline.rate * OPENING_PLAY_SECONDS - 10.0).abs() < 1e-12);
+        assert_eq!(v.timeline.rate, 2.5, "the ratified default, whatever the replay's length or zoom");
         for p in &v.replay.planets {
             let s = v.camera.project(p.pos);
             assert!(s[0] >= FIT_MARGIN - 1e-9 && s[0] <= 320.0 - FIT_MARGIN + 1e-9);
@@ -529,22 +513,6 @@ mod tests {
         v.timeline.play();
         v.seek_log_row(2);
         assert_eq!((v.timeline.t, v.timeline.playing), (9.9, false));
-    }
-
-    /// **A replay opens at a rate no hull outruns on screen** (T-184): the
-    /// whole run in a minute, or slower if a hull at light speed would cross
-    /// more than `OPENING_SCREEN_SPEED` pixels a second at the opening zoom.
-    #[test]
-    fn a_replay_opens_at_a_rate_no_hull_outruns_on_screen() {
-        let mut v = viewer();
-        let whole = (v.timeline.t1 - v.timeline.t0) / OPENING_PLAY_SECONDS;
-        assert_eq!((v.opening_rate(), v.timeline.rate), (whole, whole), "framed wide, the whole run in a minute");
-        v.camera.scale *= 1000.0;
-        let legible = OPENING_SCREEN_SPEED / v.camera.scale;
-        assert!(
-            legible < whole && v.opening_rate() == legible,
-            "framed close, no faster than light crosses the screen"
-        );
     }
 
     /// **A seek is not motion** (T-184): after the clock jumps, every juicy

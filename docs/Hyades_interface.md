@@ -307,8 +307,8 @@ viewer alone, and there is no shared playback clock. The controls are skip to
 the end of the current round's presentation (not built), fast and slow forward,
 and fast and slow reverse (built, as the signed rate below). Slow playback must
 reach **0.03 yr/s**, 40 displayed frames per recorded 0.02-yr fight frame at 60
-frames a second (exact). *Not built:* at a 2.5 yr/s opening rate the menu's
-slowest entry, ×1/16, is 0.16 yr/s (#458). The
+frames a second (exact); the rate menu's slowest entry, ×1/256, is 0.0098 yr/s.
+The
 default governs a replay or demo opened from the menu as well (presentation §10
 C-2, resolved 2026-12-30).*
 
@@ -323,12 +323,12 @@ C-2, resolved 2026-12-30).*
   velocities, so speed changes smoothly through a frame, and a constant
   acceleration — a drive leg — is reproduced exactly. Every other quantity is
   the earlier frame's.
-- A replay opens at its start, at **2.5 yr/s** (RATIFIED, the author's ruling
-  of 2026-12-30), framed on its `focus` when it has one. A file opens paused; a
-  demo opens playing (§2). The rate menu runs ×1/16 to ×256. **Not built** ([#458](https://github.com/dwindlehop-pixel/hyades-4x/issues/458)): the
-  viewer still opens by the retired rule, `OPENING_PLAY_SECONDS` and
-  `OPENING_SCREEN_SPEED` in `viewer/src/app.rs` (appendix §D.71.9, which also
-  gives what 2.5 yr/s does to the two demos that open framed on a fight).
+- A replay opens at its start, at **2.5 yr/s** (`DEFAULT_RATE` in
+  `viewer/src/app.rs`; RATIFIED, the author's ruling of 2026-12-30), whatever
+  its length and zoom, framed on its `focus` when it has one. A file opens
+  paused; a demo opens playing (§2). The rate menu multiplies the default by
+  ×1/256 to ×256 in steps of 4. At the default the `beams` and `sentries`
+  demos, 3 years long, end after 1.2 s (exact; appendix §D.71.9).
 - **Frame pacing** (ruling 31; T-173): the page draws at most
   `targetFps` frames a second — **60, or 30 where the primary pointer is
   coarse** (`(pointer: coarse)`, a phone or tablet), or as the link's `fps=30`
@@ -930,7 +930,7 @@ Pixel 7 emulation that the theater is at least 60% of the screen's height
   the pinned relays and loopback (sessions spec §4.5 rule 2, §8). The page
   chrome takes its colors from the module's palette, so chrome and canvas
   cannot differ.
-- **Controls**: play forward/pause, play backward/pause (§8.3), step, a rate multiplier (×1/16 to ×256), a scrubber, and
+- **Controls**: play forward/pause, play backward/pause (§8.3), step, a rate multiplier (×1/256 to ×256), a scrubber, and
   the input of §8.3; the side panel's palette editor tunes the palette live
   (§6.2.1).
 - **`sim/`** — `hyades-sim`, the engine's browser module (§2, T-180): links

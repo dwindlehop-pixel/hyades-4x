@@ -24,7 +24,7 @@ let live = null;        // the worker running the open demo live (T-183), or nul
 let simQuick = false;   // the site's demos are the short, small versions
 let loaded = null;      // the name of the replay in the module, or null
 let dirty = true;       // something on screen is out of date
-let baseRate = 1;       // the replay's opening rate, years per second
+let baseRate = 1;       // the viewer's default rate, years per second; the rate menu multiplies it
 let direction = 1;      // +1 forward, −1 backward
 let last = performance.now();
 // Frame pacing (docs/Hyades_interface.md §8.1, the author's ruling): 60 frames

@@ -186,7 +186,19 @@ try {
   await page.evaluate(() => window.hyades.draw());
   if (shots) await page.screenshot({ path: path.join(shots, "juicy.png") });
 
-  // Play moves the clock.
+  // The default rate (interface §4), and a menu that reaches slow playback.
+  const rateAt = (value) => page.evaluate((v) => {
+    const menu = document.getElementById("rate");
+    if (v !== null) { menu.value = v; menu.dispatchEvent(new Event("change")); }
+    return window.hyades.hv().hv_rate();
+  }, value);
+  const opened = await rateAt(null);
+  const slowest = await rateAt(await page.evaluate(() => document.getElementById("rate").options[0].value));
+  check(opened === 2.5, `a demo opens at the default rate: ${opened} yr/s`);
+  check(slowest > 0 && slowest <= 0.03, `the rate menu reaches slow playback: ${slowest} yr/s`);
+
+  // Play moves the clock; slowed, so the demo's one year outlasts the checks.
+  await page.selectOption("#rate", "0.015625");
   const t0 = await page.evaluate(() => window.hyades.hv().hv_time());
   await page.keyboard.press("Space");
   await page.waitForTimeout(600);
