@@ -196,8 +196,8 @@ This is a game-design element, not a visual effect.
    together.
 2. **Transmission.** Once every seat has locked, all cards are transmitted and
    become public.
-3. **Card step 1.** Every player's first card is highlighted at once. The
-   simulation then runs, and the board changes.
+3. **Card step 1.** Every player's first card, whatever it costs, is
+   highlighted at once. The simulation then runs, and the board changes.
 4. **Card step 2.** The same, for second cards.
 5. **Card step 3.** The same, for third cards.
 6. Planning opens again.
@@ -211,14 +211,26 @@ This is a game-design element, not a visual effect.
   cards in one step without using seat index is **R-PS9** (OPEN).
 - All cards in a step are highlighted **at once**, each at its own target, with
   a list the viewer can select from. A step in which a player has no card is
-  shown as such (how steps map to a multi-action card is R-PS23).
+  shown as such: a player whose one card costs three actions has a card in step
+  1 and none in steps 2 and 3 (R-PS23).
 - After transmission, the cards for all three steps are visible as a queue. What
   stays open is their effect: how the cards interact, and the wreck points.
 - At the default speed, the simulation run must be long enough to show a change
   caused by that step. An effect that light-lag delays past the step shows its
   light front and arrival time.
 
-**Actions per round (RATIFIED, the author's ruling of 2026-12-29).** A player spends **exactly three actions** a round. Most cards have a base cost of **1 action**; a card may cost **2 or 3** for balance, or have a base cost that depends on the simulation state or the tree. Reaching a node not yet unlocked adds 1 (cmd §0, base + 1). A round therefore holds one, two or three cards, whose costs sum to three. *Open:* how card steps map to a card that costs more than one action (**R-PS23**); what a player does with actions no legal card fills, since there is no free action (**R-PS24**); and when a state-dependent cost is read, and what happens when it changes between lock and step start (**R-PS25**).
+**Actions per round (RATIFIED, the author's ruling of 2026-12-29).** A player spends **exactly three actions** a round. Most cards have a base cost of **1 action**; a card may cost **2 or 3** for balance, or have a base cost that depends on the simulation state or the tree. Reaching a node not yet unlocked adds 1 (cmd §0, base + 1). A round therefore holds one, two or three cards, whose costs sum to three. Three rulings complete this (RATIFIED, 2026-12-29):
+
+- **A card step is a card position (R-PS23).** Step *k* applies each player's
+  *k*-th card, whatever that card or the cards before it cost. A costlier card
+  does not take effect later.
+- **Tree design guarantees three actions (R-PS24).** Every state a player can
+  reach must offer legal, affordable cards that total exactly three actions, so
+  there is no voluntary pass and no unspent action. This is a requirement on
+  card and tree design, and a card list that breaks it is defective.
+- **An action cost is fixed at lock (R-PS25).** A cost that depends on the
+  simulation state or the tree is read once, at lock, and later changes do not
+  alter it.
 
 **Time budget.** Available seconds per card step are
 `(match seconds ÷ rounds − planning) ÷ 3`. With 45 s of planning (*placeholder*):
@@ -649,9 +661,9 @@ Each code is a GitHub issue labeled `decision: needs ratification` and `spec: pr
 | R-PS19 | [#428](https://github.com/dwindlehop-pixel/hyades-4x/issues/428) | What the verification policy does with a card illegal at lock | §7.2 item 6 |
 | R-PS20 | [#429](https://github.com/dwindlehop-pixel/hyades-4x/issues/429) | Transport and rate limits for the audience layer | WP6 |
 | R-PS21 | [#430](https://github.com/dwindlehop-pixel/hyades-4x/issues/430) | May one `once_per_round` card be played twice in a round, with two of the player's three actions? | WP5, contract §3 |
-| R-PS23 | [#453](https://github.com/dwindlehop-pixel/hyades-4x/issues/453) | How card steps map to a card that costs two or three actions | WP5, WP4, cmd §1 |
-| R-PS24 | [#454](https://github.com/dwindlehop-pixel/hyades-4x/issues/454) | What fills actions that no legal card fills, given exactly three per round and no free action | WP5, net §5.1, R-O6 |
-| R-PS25 | [#455](https://github.com/dwindlehop-pixel/hyades-4x/issues/455) | When a state- or tree-dependent card cost is read, and what happens if it changes between lock and step start | WP5, contract §1.2 |
+| R-PS23 | [#453](https://github.com/dwindlehop-pixel/hyades-4x/issues/453) | ~~How card steps map to a card that costs two or three actions~~ — resolved: a step is a card position (WP5) | — |
+| R-PS24 | [#454](https://github.com/dwindlehop-pixel/hyades-4x/issues/454) | ~~What fills actions that no legal card fills~~ — resolved: tree design guarantees three actions are always available (WP5) | — |
+| R-PS25 | [#455](https://github.com/dwindlehop-pixel/hyades-4x/issues/455) | ~~When a state- or tree-dependent card cost is read~~ — resolved: fixed at lock (WP5) | — |
 | R-PS22 | [#431](https://github.com/dwindlehop-pixel/hyades-4x/issues/431) | Which seed a hull's wreck point is drawn from under a per-round seed | §7.2 item 4 |
 
 R-PS18 to R-PS22 were found while adding Rev 6 to `docs/`; the author has not

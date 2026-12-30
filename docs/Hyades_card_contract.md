@@ -5,7 +5,7 @@
 
 ## 1. The cardinal rule — no arbitrary input
 
-**A card is `(costs, target)`. Playing it is: meet the costs, place it on a target. Nothing else.** The costs include an **action cost**: 1 action at base for most cards, 2 or 3 for some, or a base that depends on the simulation state or the tree, plus 1 for a reach; a player spends exactly three actions a round (the author's ruling, 2026-12-29; `Hyades_presentation.md` §5 WP5; when a variable cost is read is R-PS25). Strategic play must stay this simple. Cards that demand **arbitrary input are verboten.**
+**A card is `(costs, target)`. Playing it is: meet the costs, place it on a target. Nothing else.** The costs include an **action cost**: 1 action at base for most cards, 2 or 3 for some, or a base that depends on the simulation state or the tree, plus 1 for a reach; a player spends exactly three actions a round (the author's ruling, 2026-12-29; `Hyades_presentation.md` §5 WP5; a variable action cost is fixed at lock, R-PS25). Strategic play must stay this simple. Cards that demand **arbitrary input are verboten.**
 
 - **Forbidden:** free-numeric input ("send *how many* ships?"), freeform coordinates, "choose any N of M," sliders, or any choice whose option set is not small, finite, and enumerable from the theater state.
 This is not only ergonomic; it is the precondition for §6–§7 (deterministic value, Monte-Carlo balance).
@@ -48,7 +48,7 @@ What is built: `cards::Target` implements **null** (`Target::None`) and **empire
 | **At lock** | the state when planning ends | an unmodified client refuses to lock the card |
 | **At step start** | the state when that card's card step opens | the card fails visibly (`CardFailed`): its actions are spent, its minerals are not, and nothing else changes — ordinary play |
 
-- The lock check confirms the cards' action costs total exactly three. It takes a player's cards in order and assumes the player's own earlier cards succeed (their costs and node unlocks), and nothing about opponents or the simulation. All locked cards must be affordable together at lock.
+- The lock check reads each card's action cost, which is then fixed (R-PS25), and confirms the costs total exactly three. Tree design guarantees that a set totaling three is always available (R-PS24), and a balance or card test may assert it. It takes a player's cards in order and assumes the player's own earlier cards succeed (their costs and node unlocks), and nothing about opponents or the simulation. All locked cards must be affordable together at lock.
 - **Minerals are deducted when a card takes effect, not at lock.** Between lock and effect, Doctrine holds the minerals of locked cards against the player's own autopilot and releases them if the card fails; how a reservation degrades is the Doctrine spec's to define (`Hyades_standing_layer_and_observation.md`).
 - *Engine today:* one card per seat per round, applied in seat order, affordability checked once and deducted at play (`src/sim.rs`, `apply_orders`). The two checks and the deduction at effect are not built.
 

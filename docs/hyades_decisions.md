@@ -168,9 +168,9 @@ the issue.
 | R-PS20 | [#429](https://github.com/dwindlehop-pixel/hyades-4x/issues/429) | Transport and rate limits for the opt-in audience layer |
 | R-PS21 | [#430](https://github.com/dwindlehop-pixel/hyades-4x/issues/430) | May one `once_per_round` card be played twice in a round, with two of the player's three actions? |
 | R-PS22 | [#431](https://github.com/dwindlehop-pixel/hyades-4x/issues/431) | Which seed a hull's wreck point is drawn from under a per-round seed |
-| R-PS23 | [#453](https://github.com/dwindlehop-pixel/hyades-4x/issues/453) | How card steps map to a card that costs two or three actions |
-| R-PS24 | [#454](https://github.com/dwindlehop-pixel/hyades-4x/issues/454) | What fills actions that no legal card fills (exactly three a round, no free action) |
-| R-PS25 | [#455](https://github.com/dwindlehop-pixel/hyades-4x/issues/455) | When a state- or tree-dependent card cost is read, and what happens if it changes before step start |
+| R-PS23 | [#453](https://github.com/dwindlehop-pixel/hyades-4x/issues/453) | ~~How card steps map to a card that costs two or three actions~~ — resolved: a step is a card position (presentation §5 WP5) |
+| R-PS24 | [#454](https://github.com/dwindlehop-pixel/hyades-4x/issues/454) | ~~What fills actions that no legal card fills~~ — resolved: tree design guarantees three actions are always available (presentation §5 WP5) |
+| R-PS25 | [#455](https://github.com/dwindlehop-pixel/hyades-4x/issues/455) | ~~When a state- or tree-dependent card cost is read~~ — resolved: fixed at lock (presentation §5 WP5) |
 
 ### Loadout — [`Hyades_loadout.md`](Hyades_loadout.md) · [`spec: loadout`](https://github.com/dwindlehop-pixel/hyades-4x/issues?q=is%3Aissue+is%3Aopen+label%3A%22spec%3A+loadout%22)
 
