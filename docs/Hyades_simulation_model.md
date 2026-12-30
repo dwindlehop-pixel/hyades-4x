@@ -226,11 +226,11 @@ more in locality than it saved in count (§2b).
 
 ## 3. The round loop
 
-*Amended by `Hyades_presentation.md` Rev 6 §5 WP5 (RATIFIED): a round is planning, transmission, then three card steps. Step 1 no longer says hands refill (cmd §1: there is no hand), and step 2 no longer lists face-down reaction traps (cmd §1 excludes traps; nothing stays hidden past transmission).*
+*Amended by `Hyades_presentation.md` Rev 6 §5 WP5 (RATIFIED): a round is planning, transmission, three card steps, then a phase with no card. Step 1 no longer says hands refill (cmd §1: there is no hand), and step 2 no longer lists face-down reaction traps (cmd §1 excludes traps; nothing stays hidden past transmission).*
 
 1. **Income & growth** — pop ticks up logistically, minerals accrue per hex, the tree expands (deterministically — you choose, you do not roll).
 2. **Planning** *(discrete, hidden, simultaneous)* — every player chooses cards whose action costs total exactly three (one to three cards; most cards cost 1 action) and their order, and locks them together: **orders** (move/attack along a heading, encircle, cut retreat), **deployments** (build at docks), **upgrades** (reconfigure unit stats / unlock deeper tree). A locked card is hidden until **transmission**, when every seat has locked and all cards become public to every viewer. Hidden + simultaneous = bluff and "modeling of mind."
-3. **Three card steps** *(the theater)* — every player's first card takes effect at one simulation time, then the simulation runs; then the second cards; then the third (`Hyades_presentation.md` §5 WP5). Directives execute in space, played out visually and **deterministically**: fleets accelerate along headings, engage at weapon range, and apply damage by stat + position + range/formation. The damage is fixed; the *one* live roll is per defeated ship — see §4. No dice in the fight itself.
+3. **Three card steps** *(the theater)* — every player's first card takes effect at one simulation time, then the simulation runs 100 years; then the second cards; then the third; then 100 more years with no card before planning opens (`Hyades_presentation.md` §5 WP5, R-PS18). Directives execute in space, played out visually and **deterministically**: fleets accelerate along headings, engage at weapon range, and apply damage by stat + position + range/formation. The damage is fixed; the *one* live roll is per defeated ship — see §4. No dice in the fight itself.
 4. **Aftermath** — territory/pop update, wrecks resolve (salvage / reanimation / devour), and board state recomputes card values for the next round. This is the flywheel: some cards scale on color counts, ground held, or enemy state.
 
 ## 4. Deterministic combat + the wreck roll

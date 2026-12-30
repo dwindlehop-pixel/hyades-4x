@@ -34,8 +34,9 @@ cards locked and not yet transmitted, three card steps per round in the order
 each player chose, a viewer-controlled playback at a default of 2.5 yr/s, and a
 standing indicator over the six tree stocks. **Read its §1 before changing
 anything displayed, logged or revealed**, and its §10 before building on its
-round structure: five of its rulings conflict with ratified decisions in the
-sessions, interface, netcode and command-cards specs, and those are open.
+round structure: a round is four phases of 100 simulated years, with a card at
+the start of the first three (R-PS18), and two conflicts with the sessions and
+interface specs are still open.
 
 **`docs/Hyades_industry.md` (Rev 1)** is the newest economic spec and the one that
 **amends the planet model**: `K = min(hab, bio_max)` — infrastructure leaves the

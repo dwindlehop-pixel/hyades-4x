@@ -151,6 +151,7 @@ issue covering a staged plan whose stages are tracked inside it.
 | — | [#444](https://github.com/dwindlehop-pixel/hyades-4x/issues/444) | Quorum-openable commitments (§7.2 item 1) |
 | — | [#447](https://github.com/dwindlehop-pixel/hyades-4x/issues/447) | Measure the standing indicator against final placement (WP2) |
 | — | [#449](https://github.com/dwindlehop-pixel/hyades-4x/issues/449) | Opt-in audience layer (WP6) |
+| — | [#457](https://github.com/dwindlehop-pixel/hyades-4x/issues/457) | Tune the four-phase round's step lengths by Monte Carlo, after the first draft of the trees (WP5) |
 | — | [#451](https://github.com/dwindlehop-pixel/hyades-4x/issues/451) | A clip link opens the client at that moment, in spectator mode (WP7, Q10) |
 | — | [#452](https://github.com/dwindlehop-pixel/hyades-4x/issues/452) | Human playtest of clips (human-only, not agent work) |
 | T-169 | [#87](https://github.com/dwindlehop-pixel/hyades-4x/issues/87) | Run the relay field test |

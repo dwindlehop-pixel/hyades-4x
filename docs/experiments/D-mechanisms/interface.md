@@ -743,3 +743,18 @@ warfare spec's terms (`EngagementStarted`/`EngagementResolved`/`ShipWrecked`/
 `ShipEscaped` → `EncounterBegan`/`EncounterEnded`/`HullWrecked`/`HullWithdrew`);
 the evidence, history and arithmetic moved here; R-PS14 was narrowed by citing
 trees §2.3; R-PS18–R-PS22 and five cross-spec conflicts (spec §10) were recorded.
+
+### D.71.8 The round's working values before R-PS18
+
+Superseded on 2026-12-30 by the author's four-phase round (spec §5 WP5). Rev 6
+derived the simulated length of a card step from wall time: a run of 20–40 s per
+step, a card step of 26–50 s, three steps in 78–150 s, a round of 123–195 s, and
+9–22 rounds in a 30–45 min match (all estimates from placeholders). At 2.5 yr/s
+that is 50–100 simulated years per step and 150–300 per round. Its budget formula
+was `(match seconds ÷ rounds − planning) ÷ 3` seconds per card step.
+
+What it was wrong about: it filled the whole round with card steps, so it had no
+phase without a card, and it disagreed with the 400-year round and with the 180 s
+floor in sessions §4.3.1. The ruling fixes the length in simulated years, and wall
+time follows from it: 100 yr ÷ 2.5 yr/s = 40 s per phase; 4 × 40 s + 3 × (6–10 s)
+of highlight = 178–190 s; plus 45 s of planning = 223–235 s.

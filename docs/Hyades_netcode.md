@@ -491,9 +491,9 @@ Per round `r`:
   identical order, identical outputs. *Amended (presentation WP5, RATIFIED): the round runs
   three card steps, each applying every seat's k-th card at one simulation time with **no
   seat first**; the rule that settles a conflict without seat index is R-PS9 (OPEN). The
-  simulated length of a card step must be a genesis-pinned quantity in simulation years
-  (part of `ruleset_sha256`), never derived from wall time or a viewer's playback speed
-  (R-PS18, OPEN).*
+  cards apply at 0, 100 and 200 simulated years from the barrier, and the round ends at 400
+  (R-PS18, RATIFIED). Those lengths are pinned in the genesis ruleset (`ruleset_sha256`),
+  never derived from wall time or a viewer's playback speed.*
 - **P3 · CHECKPOINT.** Broadcast `CHECKPOINT(r)`; evaluate policy (§8).
 
 ### 5.1 Illegal orders are coerced, never rejected
@@ -524,7 +524,7 @@ makes the same call at the same logical point despite differing wall clocks. The
 countdown drives when *you* emit a vote; it never drives what the state becomes.
 
 *Proposed (presentation R-PS16, OPEN):* no client votes to time out a seat until the default
-presentation plus planning time — 123–195 s, an estimate from placeholder durations — has
+presentation plus planning time — 223–235 s, an estimate from placeholder durations — has
 passed since that client received the round's cards. Spectators never count toward it.
 
 Residual: a seat can commit, watch the reveals, dislike its own order, and eat the default.

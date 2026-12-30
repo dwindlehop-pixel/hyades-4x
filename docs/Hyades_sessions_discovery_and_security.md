@@ -250,14 +250,15 @@ burst of 10, less the four lobby events, empties in **~18 minutes** and the
 relay rejects the seat mid-match. At the spec's earlier placeholder of 60 s per
 round it empties in ~3 minutes.
 
-*Conflict (OPEN, `Hyades_presentation.md` §10 C-1 and C-3):* the presentation spec's working
-values are 123–195 s per round and 9–22 rounds per match (placeholders, R-PS2),
-three card steps per round of 50–100 simulated years each (estimate), against
-this section's 180 s floor and 10 barriers of 400 years. Its R-PS8 shares would
+*The presentation spec agrees (R-PS18, RATIFIED):* its round is four phases of 100 simulated
+years, which keeps the 400-year round and 10 barriers, and takes 223–235 s at the
+default playback speed (estimate), above this section's 180 s floor.
+
+*Conflict (OPEN, `Hyades_presentation.md` §10 C-3):* its R-PS8 shares would
 add N − 1 frames per seat per round (17 at 18 seats, exact) against rule 1's two
 events; they fit as a size if they ride inside the `COMMIT` event (17 × 144 =
 2,448 bytes against a 16–128 KiB event limit). Neither spec is edited to match
-the other until the author rules on R-PS2, R-PS18 and R-PS8.
+the other until the author rules on R-PS8.
 
 Rules (ruling 10):
 
@@ -725,8 +726,8 @@ genesis descriptor, its signature set, then 144-byte frames — with an optional
 replay JSON beside it. Estimated size (netcode §8.4's formula, `144 × N × 3 ×
 R` bytes): **78 kB** at 18 seats and 10 rounds, **467 kB** at 18 seats and 60
 rounds. At `years_per_round = 400` and a 200-year opening, a 4,000-year match
-has 10 barriers. The presentation spec's 70–171 kB (estimate) is the same
-formula at 9–22 rounds; R-PS8's share frames would add a term.
+has 10 barriers. The presentation spec's 54–93 kB (estimate) is the same
+formula at 7–12 rounds; R-PS8's share frames would add a term.
 
 **Verification**, in order, each step a pass or a stated failure:
 
@@ -761,10 +762,9 @@ quantities set it:
   `years_per_round = 400` and a wall time per round of *T* seconds, a seat
   must sustain `400 / T` simulated years per second. At *T* = 180 s
   (placeholder, §4.3.1) that is 2.2 yr/s, which T-24's floor of 2.5 yr/s
-  covers; at 60 s it would be 6.7 yr/s. Recompute once R-PS2 and R-PS18 fix
-  the simulated years per round: the presentation spec's three card steps
-  cover 150–300 simulated years per round at its default speed (estimate), not
-  400.
+  covers; at 60 s it would be 6.7 yr/s. R-PS18 keeps the round at 400 simulated
+  years. The default playback needs 2.5 yr/s while it plays (exact), and a
+  player on fast forward needs more, by the factor they play at.
 - **Late spectators.** A spectator who arrives at round *r* must replay *r*
   rounds before it sees the present. If it simulates at the same rate the
   seats do, it never catches up while the match runs. **A spectator arriving
