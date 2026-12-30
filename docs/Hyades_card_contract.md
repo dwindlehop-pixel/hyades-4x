@@ -45,7 +45,7 @@ What is built: `cards::Target` implements **null** (`Target::None`) and **empire
 
 | Check | Against | If it fails |
 |---|---|---|
-| **At lock** | the state when planning ends | an unmodified client refuses to lock the card |
+| **At lock** | the state when planning ends | an unmodified client refuses to lock the card; a seat that sends one is ejected (R-PS19, netcode §5.1) |
 | **At step start** | the state when that card's card step opens | the card fails visibly (`CardFailed`): its actions are spent, its minerals are not, and nothing else changes — ordinary play |
 
 - The lock check reads each card's action cost, which is then fixed (R-PS25), and confirms the costs total exactly three. Tree design guarantees that a set totaling three is always available (R-PS24), and a balance or card test may assert it. It takes a player's cards in order and assumes the player's own earlier cards succeed (their costs and node unlocks), and nothing about opponents or the simulation. All locked cards must be affordable together at lock.

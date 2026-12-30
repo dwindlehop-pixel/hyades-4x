@@ -643,9 +643,9 @@ have the same result.
    The rules are in contract §5.1 (R-C5, RATIFIED).
 6. **The two legality failures need different handling.** Net §5.1 turns every
    illegal order into a pass. A card that is illegal at lock cannot come from an
-   unmodified client, so it should trigger the verification policy (**R-PS19**,
-   OPEN: with which action). A card that becomes illegal by its step is ordinary
-   play and must not. Opponents cannot see a card at lock, so each client runs
+   unmodified client, so the first one ejects the seat, which goes to the
+   autopilot (**R-PS19**, RATIFIED, net §5.1). A card that becomes illegal by its
+   step is ordinary play and does not. Opponents cannot see a card at lock, so each client runs
    the lock check on transmission, against the stored lock-time state. It must
    use the same own-earlier-cards rule as the lock check in WP5. Otherwise it
    would flag legal sequences as cheating.
@@ -692,7 +692,7 @@ Each code is a GitHub issue labeled `decision: needs ratification` and `spec: pr
 | R-PS16 | [#425](https://github.com/dwindlehop-pixel/hyades-4x/issues/425) | ~~Players' time allowance before a timeout vote~~ — resolved: a fixed limit the host sets per lobby (WP5) | — |
 | R-PS17 | [#426](https://github.com/dwindlehop-pixel/hyades-4x/issues/426) | Display order of empires that score 0 | WP2 |
 | R-PS18 | [#427](https://github.com/dwindlehop-pixel/hyades-4x/issues/427) | ~~The simulated length of a card step, pinned in simulation years in the genesis ruleset, and its relation to `years_per_round`~~ — resolved: four phases of 100 yr, a card at the start of the first three (WP5); tuned later by #457 | — |
-| R-PS19 | [#428](https://github.com/dwindlehop-pixel/hyades-4x/issues/428) | What the verification policy does with a card illegal at lock | §7.2 item 6 |
+| R-PS19 | [#428](https://github.com/dwindlehop-pixel/hyades-4x/issues/428) | ~~What the verification policy does with a card illegal at lock~~ — resolved: the first one ejects the seat to the autopilot (net §5.1) | — |
 | R-PS20 | [#429](https://github.com/dwindlehop-pixel/hyades-4x/issues/429) | Transport and rate limits for the audience layer | WP6 |
 | R-PS21 | [#430](https://github.com/dwindlehop-pixel/hyades-4x/issues/430) | May one `once_per_round` card be played twice in a round, with two of the player's three actions? | WP5, contract §3 |
 | R-PS23 | [#453](https://github.com/dwindlehop-pixel/hyades-4x/issues/453) | ~~How card steps map to a card that costs two or three actions~~ — resolved: a step is a card position (WP5) | — |
@@ -700,7 +700,7 @@ Each code is a GitHub issue labeled `decision: needs ratification` and `spec: pr
 | R-PS25 | [#455](https://github.com/dwindlehop-pixel/hyades-4x/issues/455) | ~~When a state- or tree-dependent card cost is read~~ — resolved: fixed at lock (WP5) | — |
 | R-PS22 | [#431](https://github.com/dwindlehop-pixel/hyades-4x/issues/431) | Which seed a hull's wreck point is drawn from under a per-round seed | §7.2 item 4 |
 
-R-PS19 to R-PS22 were found while adding Rev 6 to `docs/`; the author has not
+R-PS20 and R-PS22 were found while adding Rev 6 to `docs/`; the author has not
 yet confirmed them as codes.
 
 ---

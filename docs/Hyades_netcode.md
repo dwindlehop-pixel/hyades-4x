@@ -510,8 +510,13 @@ that becomes illegal by its card step is ordinary play and is coerced as above �
 are spent, its minerals are not. A card illegal **at lock** cannot come from an unmodified
 client, so every client re-runs the lock check on transmission against the stored lock-time
 state, with the rule that a player's own earlier cards are assumed to succeed, and treats a
-failure as evidence for the verification policy (§8); which action that policy takes is
-R-PS19 (OPEN). The order is still coerced to `pass`.*
+failure as proof of a modified client.*
+
+**One card illegal at lock ejects the seat** (presentation R-PS19, RATIFIED, the author's ruling
+of 2026-12-30), in every lobby. The illegal card resolves as `pass`, and the seat goes to the
+autopilot (§5.3) from the next round. No vote is taken: every client computes the same verdict
+from the signed reveal and the lock-time state. A client bug that let an illegal card be locked
+would eject its own player, so the client's lock check and this check must be one function.
 
 ### 5.2 Liveness: the timeout is a message, not a clock
 
@@ -757,6 +762,7 @@ VerificationPolicy {
   quorum:         SimpleMajority | Supermajority(n, m) | Unanimous | ObserverWeighted { weights },
   on_divergence:  ContinueWithQuorum { eject_minority } | HaltAndVote | CancelMatch,
   on_equivocation: Eject | CancelMatch,     // never "continue" — equivocation is proof
+  // A card illegal at lock always ejects (§5.1, R-PS19); it is not a policy field.
   attestation:    Required | Optional,
 }
 ```
