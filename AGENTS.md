@@ -1587,6 +1587,15 @@ The `viewer` job builds the site with `web/build.sh` and runs
 block fast feedback: `tests/balance.rs` (the tuned combat goldens) and
 `coverage_trace`.
 
+**The simulation's jobs do not run on document or viewer changes** (the author's
+ruling). `scripts/ci_scope.sh` maps the changed paths to jobs: documents alone
+run nothing, `viewer/` and `web/` alone run lint and the `viewer` job, and any
+other path runs everything. If a test starts reading a file under `docs/`,
+`viewer/` or `web/`, take that path out of the skip list. A pull request is
+judged on its whole diff; a push to `main` is judged on everything since the last
+commit of `main` whose CI passed (`scripts/ci_changes.sh`), so a document commit
+cannot turn a failing engine commit green for `release.yml`.
+
 ### Releases
 
 A release is a git tag `vMMM.mmm.bbb` (three zero-padded digits each) on a
