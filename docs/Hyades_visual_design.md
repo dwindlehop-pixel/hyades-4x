@@ -168,7 +168,7 @@ A ship carries five kinds of surface, each with one job.
 |---|---|---|
 | **plating** | Design: the hull's dominant material, its tier drawn as a finish | armor panels, and the panels under the livery display |
 | **weapon material** | Design: the material the weapons are made of | weapon housings, spinal barrels, blister pods |
-| **livery** (a display, §4.3) | the viewing seat's stance toward the owner | projected as color blocks on whole faces of the hull's parts: field on the type's largest faces, stripe a band across the main mass, trim on chamfers, chines or deck edges, accent on one small part (§4.3) |
+| **livery** (a display, §4.3) | the viewing empire's stance toward the owner (§4.1) | projected as color blocks on whole faces of the hull's parts: field on the type's largest faces, stripe a band across the main mass, trim on chamfers, chines or deck edges, accent on one small part (§4.3) |
 | **hardware** | nothing; it shows the ship is built | gray (frame, steel, dark): frame between panels, struts and lattice sections standing in place of plating, decks, masts, engine blocks, barrels and cells. No strut holds a plated part off the hull (§5.3 principle 7). Colored: rings on Contact towers and capacitor banks (**rim**). Greebles take the plating's own color, darkened (**greeble**, **greeble_dark**), §5.6. All hardware carries human-scale texture |
 | **decal** (a display, §4.3) | the owner's seat | projected over one panel on each flank |
 
@@ -1159,7 +1159,7 @@ state is drawn from simulation time (§1.3).
 
 - **Models** are the hull's parts at low poly (§5.4): 196–1,452 triangles
   (the draft's estimate), every face one flat color: plating in the hull's material,
-  livery blocks in the viewer's stance colors, hardware gray, weapons in the
+  livery blocks in the viewing empire's stance colors, hardware gray, weapons in the
   weapon material; the drive's exhaust at the stern (§7).
 - **Size by class, not to scale**: a Limited hull is 12 px long, a Medium
   1.6 × and a General 2.56 × that. The engine's General : Limited ratio of
