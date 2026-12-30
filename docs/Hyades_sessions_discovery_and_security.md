@@ -386,6 +386,8 @@ Everything below exists to make that cost rare.
 7. **Patience covers a backoff.** A client emits a `TIMEOUT_VOTE` (netcode
    §5.2) no sooner than 120 s after the phase opened — the cap in rule 3 — so a
    seat delayed by one full backoff on every relay is not defaulted for it.
+   The host sets the limit per lobby (presentation R-PS16, RATIFIED), and this
+   rule is its lower bound; the transport accepts values down to 1 s today.
    This is a floor on when a vote is emitted; the state still changes only on
    a quorum of signed votes in the log (netcode §1.1).
 8. **Every rejection is recorded locally** — relay, time, reply text, hint —
@@ -983,7 +985,7 @@ by the same relay query.
 
 `Hyades_presentation.md` §7 carries its own proposed amendments to netcode
 §4.2, §5, §5.1 and §5.2. Two of them touch the same section as rows above —
-timeouts in §5.2 (its R-PS16 allowance beside R-SES18 and R-SES19) and frame
+timeouts in §5.2 (its R-PS16 per-lobby limit beside R-SES18 and R-SES19) and frame
 storage in §4.3 (its R-PS8 shares beside R-SES19's vote key) — so a ruling on
 either set has to be checked against the other.
 

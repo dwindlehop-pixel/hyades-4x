@@ -159,7 +159,6 @@ the issue.
 | R-PS7 | [#421](https://github.com/dwindlehop-pixel/hyades-4x/issues/421) | Standing indicator: weights `a`, `b`, acceptable rank agreement and compute cost |
 | R-PS8 | [#422](https://github.com/dwindlehop-pixel/hyades-4x/issues/422) | Commitments a quorum can open without their owner (encrypted shares) |
 | R-PS14 | [#424](https://github.com/dwindlehop-pixel/hyades-4x/issues/424) | Warfare's possibly negative stock in the standing score; Technology and Politics until their stocks are built |
-| R-PS16 | [#425](https://github.com/dwindlehop-pixel/hyades-4x/issues/425) | Players' time allowance before a timeout vote |
 | R-PS17 | [#426](https://github.com/dwindlehop-pixel/hyades-4x/issues/426) | Display order of empires that score 0 |
 | R-PS19 | [#428](https://github.com/dwindlehop-pixel/hyades-4x/issues/428) | What the verification policy does with a card illegal at lock |
 | R-PS20 | [#429](https://github.com/dwindlehop-pixel/hyades-4x/issues/429) | Transport and rate limits for the opt-in audience layer |

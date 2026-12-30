@@ -524,9 +524,11 @@ Because the trigger is *"a quorum of signed votes is present in the log,"* every
 makes the same call at the same logical point despite differing wall clocks. The UI
 countdown drives when *you* emit a vote; it never drives what the state becomes.
 
-*Proposed (presentation R-PS16, OPEN):* no client votes to time out a seat until the default
-presentation plus planning time — 223–235 s, an estimate from placeholder durations — has
-passed since that client received the round's cards. Spectators never count toward it.
+**The patience is a fixed limit set per lobby (presentation R-PS16, RATIFIED):** the host picks
+it before the match and no client votes before it has passed. Spectators never count toward
+it. The transport carries it in the room link as `patience_s` (`net/src/link.rs`), 120 s by
+default (*placeholder*). A seat may vote on a missing commit once the round's floor plus
+`patience_s` has passed since the round opened: 300 s at the default 180 s floor (exact).
 
 Residual: a seat can commit, watch the reveals, dislike its own order, and eat the default.
 Since the default is `pass`, this is strictly worse than revealing in nearly every case, so

@@ -334,13 +334,15 @@ match. The engine's rate in the browser is not measured (sessions §6).
 - A player who finishes early can start planning the next round at once. Cards
   for that round are still transmitted only when every seat has locked or timed
   out.
-- **R-PS16 (OPEN), players' time allowance.** This applies to seated players,
-  never to spectators. A player still watching must not be timed out early by
-  players who skipped. *Recommendation:* no client votes to time out a seat
-  until the default presentation plus planning time, 223–235 s (estimate from
-  R-PS2 placeholders), has passed since that client received the round's cards.
-  Slow or reverse viewing uses the player's own allowance and does not extend
-  it. Show the time left and how many seats have locked.
+- **Players' time allowance is a fixed limit set per lobby** (R-PS16, RATIFIED,
+  the author's ruling of 2026-12-30). The host picks the limit before the match,
+  every client uses it, and it does not change during the match. No client votes
+  to time out a seat before the limit has passed. It applies to seated players,
+  never to spectators. The limit may be shorter than the default presentation
+  plus planning, 223–235 s (estimate); such a lobby requires its players to skip
+  or fast forward. Slow or reverse viewing does not extend it. Show the time left
+  and how many seats have locked. The transport has the setting, `patience_s` in
+  the room link (netcode §5.2).
 
 **Legality is checked twice (RATIFIED)**
 
@@ -687,7 +689,7 @@ Each code is a GitHub issue labeled `decision: needs ratification` and `spec: pr
 | R-PS8 | [#422](https://github.com/dwindlehop-pixel/hyades-4x/issues/422) | Commitments that a quorum can open | §7.2 items 1, 4 |
 | R-PS9 | [#423](https://github.com/dwindlehop-pixel/hyades-4x/issues/423) | ~~Conflict rule for cards in the same step~~ — resolved: combine per order family from the same pre-step state (WP5); the rules are in contract §5.1 (R-C5) | — |
 | R-PS14 | [#424](https://github.com/dwindlehop-pixel/hyades-4x/issues/424) | Warfare's negative stock in the score; Technology and Politics until built | WP2 |
-| R-PS16 | [#425](https://github.com/dwindlehop-pixel/hyades-4x/issues/425) | Players' time allowance before a timeout vote | WP5, net §5.2 |
+| R-PS16 | [#425](https://github.com/dwindlehop-pixel/hyades-4x/issues/425) | ~~Players' time allowance before a timeout vote~~ — resolved: a fixed limit the host sets per lobby (WP5) | — |
 | R-PS17 | [#426](https://github.com/dwindlehop-pixel/hyades-4x/issues/426) | Display order of empires that score 0 | WP2 |
 | R-PS18 | [#427](https://github.com/dwindlehop-pixel/hyades-4x/issues/427) | ~~The simulated length of a card step, pinned in simulation years in the genesis ruleset, and its relation to `years_per_round`~~ — resolved: four phases of 100 yr, a card at the start of the first three (WP5); tuned later by #457 | — |
 | R-PS19 | [#428](https://github.com/dwindlehop-pixel/hyades-4x/issues/428) | What the verification policy does with a card illegal at lock | §7.2 item 6 |
