@@ -186,7 +186,32 @@ try {
   await page.evaluate(() => window.hyades.draw());
   if (shots) await page.screenshot({ path: path.join(shots, "juicy.png") });
 
-  // Play moves the clock.
+  // The opening rate of a 3-year fight demo (interface §4), and a menu that
+  // reaches slow playback. The phone below checks the default.
+  const rateAt = (value) => page.evaluate((v) => {
+    const menu = document.getElementById("rate");
+    if (v !== null) { menu.value = v; menu.dispatchEvent(new Event("change")); }
+    return window.hyades.hv().hv_rate();
+  }, value);
+  const opened = await rateAt(null);
+  const slowest = await rateAt(await page.evaluate(() => document.getElementById("rate").options[0].value));
+  check(opened === 2.5 / 64, `sentries opens at ×1/64 of the default rate: ${opened} yr/s`);
+  check(slowest > 0 && slowest <= 0.03, `the rate menu reaches slow playback: ${slowest} yr/s`);
+
+  // Opening another demo sets the menu again, whatever it was left at.
+  const other = await browser.newPage();
+  await other.goto(`${base}/?replay=sentries`);
+  await other.waitForFunction(() => window.hyades?.loaded() === "sentries" && document.getElementById("message").hidden, null, { timeout: 30000 });
+  await other.click("#screen-viewer .to-menu");
+  await other.click("#menu-replays");
+  await other.click('button[data-replay="palette"]');
+  await other.waitForFunction(() => window.hyades.loaded() === "palette" && document.getElementById("message").hidden, null, { timeout: 30000 });
+  const reset = await other.evaluate(() => window.hyades.hv().hv_rate());
+  check(reset === 2.5, `a demo opened after sentries opens at the default rate: ${reset} yr/s`);
+  await other.close();
+
+  // Play moves the clock; slowed, so the demo's one year outlasts the checks.
+  await page.selectOption("#rate", "0.015625");
   const t0 = await page.evaluate(() => window.hyades.hv().hv_time());
   await page.keyboard.press("Space");
   await page.waitForTimeout(600);
@@ -303,6 +328,8 @@ try {
   await mobile.goto(`${base}/?replay=expansion`);
   await mobile.waitForFunction(() => window.hyades?.loaded() === "expansion" && document.getElementById("message").hidden, null, { timeout: 30000 });
   await settle(mobile);
+  const rate = await mobile.evaluate(() => window.hyades.hv().hv_rate());
+  check(rate === 2.5, `expansion opens at the default rate: ${rate} yr/s`);
   const geo = await mobile.evaluate(() => ({
     scroll: document.documentElement.scrollWidth, width: innerWidth, height: innerHeight,
     canvas: document.getElementById("view").clientHeight,

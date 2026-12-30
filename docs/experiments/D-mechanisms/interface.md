@@ -772,6 +772,23 @@ T-184 lowered them to 0.070 and 0.30 yr/s (§D.65).
 What the ruling does to those two demos, from the zooms in §D.65 (3,450 and 789
 pixels a light year): at 2.5 yr/s a hull at light speed crosses 144 and 33 pixels
 a frame at 60 frames a second (upper bounds, since no hull flies faster). Played
-whole, they last about 4 and 5.2 minutes (estimates, from 60 s at 10 and 13
-yr/s), and a 4,000-year match lasts 26.7 minutes (exact). How many pixels a frame
-the hulls in those two fights cross at 2.5 yr/s is not measured.
+whole, they last 4 and 5.3 minutes (exact, from 600 and 800 years), and a 4,000-year match lasts 26.7 minutes (exact).
+Measured once the rate was built (#458): a scratch script, not landed, ran each
+full demo through the shipped modules and played it from its start for 10 s of
+wall time, or to its end, at 60 frames a second and the opening zoom (960 × 600),
+following every hull glyph on screen in the tactical mode from frame to frame.
+
+| demo | lasts at 2.5 yr/s | hull motion a frame, p99 (99th percentile) | largest |
+|---|---|---|---|
+| `expansion` | 160 s | 2.0 px | 2.8 px |
+| `beams` | 1.2 s | 60.0 px | 68.0 px |
+| `palette` | 240 s | 24.1 px | 64.5 px |
+| `forge` | 320 s | 18.9 px | 23.4 px |
+| `sentries` | 1.2 s | 60.0 px | 62.8 px |
+
+The durations are exact (span ÷ 2.5); the motions are estimates from one run of
+one window each, and glyph positions are rounded to the tactical mode's pixel.
+`beams` and `sentries` record 3 years, so each ends 1.2 s after it starts, and
+`palette`'s densely recorded first year passes in 0.4 s. At the menu's ×1/64
+(0.039 yr/s) the two 3-year demos last 77 s; the author chose that opening for
+them on 2026-12-30.
