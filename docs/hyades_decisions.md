@@ -62,7 +62,7 @@ the issue.
 | R-C2 | [#149](https://github.com/dwindlehop-pixel/hyades-4x/issues/149) | Realization curves per order family |
 | R-C3 | [#150](https://github.com/dwindlehop-pixel/hyades-4x/issues/150) | Scaling house-rules per tree |
 | R-C4 | [#151](https://github.com/dwindlehop-pixel/hyades-4x/issues/151) | Lock the engine-efficiency example (magnitude, class, singleton) once hulls exist |
-| R-C5 | [#152](https://github.com/dwindlehop-pixel/hyades-4x/issues/152) | Order precedence algebra |
+| R-C5 | [#152](https://github.com/dwindlehop-pixel/hyades-4x/issues/152) | Order precedence algebra: one rule per order family, commutative and associative across the cards of a step (R-PS9) |
 | R-C6 | [#153](https://github.com/dwindlehop-pixel/hyades-4x/issues/153) | The V state-vector, and exact versus estimator |
 | R-C7 | [#154](https://github.com/dwindlehop-pixel/hyades-4x/issues/154) | Balance metrics and thresholds |
 
@@ -159,7 +159,6 @@ the issue.
 | R-PS6 | [#420](https://github.com/dwindlehop-pixel/hyades-4x/issues/420) | Minimum layer-1 text height at 360p and phone size |
 | R-PS7 | [#421](https://github.com/dwindlehop-pixel/hyades-4x/issues/421) | Standing indicator: weights `a`, `b`, acceptable rank agreement and compute cost |
 | R-PS8 | [#422](https://github.com/dwindlehop-pixel/hyades-4x/issues/422) | Commitments a quorum can open without their owner (encrypted shares) |
-| R-PS9 | [#423](https://github.com/dwindlehop-pixel/hyades-4x/issues/423) | Conflict rule for cards in the same card step that does not use seat index |
 | R-PS14 | [#424](https://github.com/dwindlehop-pixel/hyades-4x/issues/424) | Warfare's possibly negative stock in the standing score; Technology and Politics until their stocks are built |
 | R-PS16 | [#425](https://github.com/dwindlehop-pixel/hyades-4x/issues/425) | Players' time allowance before a timeout vote |
 | R-PS17 | [#426](https://github.com/dwindlehop-pixel/hyades-4x/issues/426) | Display order of empires that score 0 |

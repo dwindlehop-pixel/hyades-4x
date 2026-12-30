@@ -148,7 +148,7 @@ an identifier to its file.
 - **§D.63** (with subsections §D.63.1–§D.63.3) — The demo games as recipes, their coverage, and the viewer's memory (T-180 – T-182)
 - **§D.64** — A demo run live (T-183)
 - **§D.65** — Juicy displacement between drawn frames (T-184)
-- **§D.71** (with subsections §D.71.1–§D.71.8) — The presentation spec's evidence, reference games and change history (Rev 1 – Rev 6)
+- **§D.71** (with subsections §D.71.1–§D.71.9) — The presentation spec's evidence, reference games and change history (Rev 1 – Rev 6)
 
 ### [`D-mechanisms/sessions.md`](D-mechanisms/sessions.md)
 

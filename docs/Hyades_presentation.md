@@ -208,8 +208,13 @@ This is a game-design element, not a visual effect.
 - **Card order is the chronological order of effect on the simulation state.**
   The player sets it. The engine must not reorder it.
 - All cards in one step take effect at the same simulation time. No seat acts
-  first (sim §4, no initiative). The rule that resolves a conflict between two
-  cards in one step without using seat index is **R-PS9** (OPEN).
+  first (sim §4, no initiative).
+- **Two cards in one step that write the same state combine by a rule stated per
+  order family** (R-PS9, RATIFIED, the author's ruling of 2026-12-30). Every card
+  in the step reads the state as it stood before the step, and the family's rule
+  (sum, override and so on) combines their writes. The rule never reads seat
+  index, so permuting the seats does not change the outcome. Which rule each
+  family uses is **R-C5** (OPEN, contract §5).
 - All cards in a step are highlighted **at once**, each at its own target, with
   a list the viewer can select from. A step in which a player has no card is
   shown as such: a player whose one card costs three actions has a card in step
@@ -285,7 +290,8 @@ ruling, R-PS4, Rev 4 → 5). Rev 6 attributed the figure to `galaxy.rs`; it is n
 there. 2.5 yr/s is the engine's throughput floor (`AGENTS.md` §7, T-24), a lower
 bound on how fast the engine must simulate, and the ruling stands on its own. At
 the default, each phase of a round covers 100 years in 40 s (exact). All
-durations in this document assume the default.
+durations in this document assume the default. **A live match, a replay and a
+demo all open at it** (the author's ruling of 2026-12-30, §10 C-2).
 
 **Fast forward is how an advanced player buys planning time, and the default is
 for a first-time player (RATIFIED, the author's ruling of 2026-12-30).**
@@ -629,8 +635,9 @@ have the same result.
    computable from the moment it exists.
 5. **Seat order gives priority.** Net §5 applies orders in seat-index order.
    WP5 requires that all cards in a step apply together with no seat first.
-   **Fix (R-PS9, OPEN):** resolve conflicts by a stated rule that does not use
-   seat index.
+   **Resolved (R-PS9, RATIFIED):** cards in a step read the same pre-step state
+   and combine by a rule per order family, which does not use seat index (WP5).
+   The rule for each family is R-C5 (OPEN).
 6. **The two legality failures need different handling.** Net §5.1 turns every
    illegal order into a pass. A card that is illegal at lock cannot come from an
    unmodified client, so it should trigger the verification policy (**R-PS19**,
@@ -677,7 +684,7 @@ Each code is a GitHub issue labeled `decision: needs ratification` and `spec: pr
 | R-PS6 | [#420](https://github.com/dwindlehop-pixel/hyades-4x/issues/420) | Minimum text size | WP4 |
 | R-PS7 | [#421](https://github.com/dwindlehop-pixel/hyades-4x/issues/421) | Standing indicator: weights, acceptable agreement and compute cost | WP2 |
 | R-PS8 | [#422](https://github.com/dwindlehop-pixel/hyades-4x/issues/422) | Commitments that a quorum can open | §7.2 items 1, 4 |
-| R-PS9 | [#423](https://github.com/dwindlehop-pixel/hyades-4x/issues/423) | Conflict rule for cards in the same step | WP5, net §5 |
+| R-PS9 | [#423](https://github.com/dwindlehop-pixel/hyades-4x/issues/423) | ~~Conflict rule for cards in the same step~~ — resolved: combine per order family from the same pre-step state (WP5); each family's rule is R-C5 | — |
 | R-PS14 | [#424](https://github.com/dwindlehop-pixel/hyades-4x/issues/424) | Warfare's negative stock in the score; Technology and Politics until built | WP2 |
 | R-PS16 | [#425](https://github.com/dwindlehop-pixel/hyades-4x/issues/425) | Players' time allowance before a timeout vote | WP5, net §5.2 |
 | R-PS17 | [#426](https://github.com/dwindlehop-pixel/hyades-4x/issues/426) | Display order of empires that score 0 | WP2 |
@@ -703,7 +710,7 @@ elsewhere. Neither side is edited to match the other until the author rules.
 | # | This spec | Other spec | Settled by |
 |---|---|---|---|
 | ~~C-1~~ | ~~Rounds of 123–195 s, 9–22 per match; card steps of 50–100 simulated years~~ | ~~Sessions §4.3.1: a 180 s floor per round and 10 barriers; the engine's 400-year round~~ | **Resolved by the author (R-PS18, 2026-12-30):** four phases of 100 yr keep the 400-year round and 10 barriers; a round is 223–235 s (estimate), above the 180 s floor |
-| C-2 | Default playback 2.5 yr/s for every viewer (R-PS4) | Interface §4: a replay opens at a rate that plays it through in 60 s or slower (*placeholder*), bounded by `OPENING_SCREEN_SPEED` (*proposed*) | the author: which rule governs a live match and which a demo or replay. *Recommendation:* 2.5 yr/s for a live match; interface §4's rule for a replay or demo opened from the menu |
+| ~~C-2~~ | ~~Default playback 2.5 yr/s for every viewer (R-PS4)~~ | ~~Interface §4: a replay opens at a rate that plays it through in 60 s or slower (*placeholder*), bounded by `OPENING_SCREEN_SPEED` (*proposed*)~~ | **Resolved by the author (2026-12-30):** 2.5 yr/s everywhere; interface §4's opening rule is retired. The viewer still opens by the old rule |
 | C-3 | R-PS8 shares: N − 1 frames per seat per round | Sessions §4.3.1 rule 1: two events per seat per round (ruling 10) | R-PS8 (e.g. shares ride inside the `COMMIT` event) |
 | ~~C-4~~ | ~~R-NET4 fix: `target_ref` 16 bits~~ | ~~Net §4.2: an 18-seat empire set is an 18-bit mask~~ | **Resolved by the author (R-NET4, 2026-12-29):** 10 + 3 + 29 bits per card; the 18-bit mask fits (net §4.2) |
 | ~~C-5~~ | ~~Up to three cards per round~~ | ~~Cmd §1: three actions per round~~ | **Resolved by the author (2026-12-29):** exactly three actions per round; a card costs 1 action at base, some 2 or 3, some state- or tree-dependent; one to three cards a round (WP5). The engine still plays one card per seat per round |

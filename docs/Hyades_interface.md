@@ -307,9 +307,9 @@ viewer alone, and there is no shared playback clock. The controls are skip to
 the end of the current round's presentation (not built), fast and slow forward,
 and fast and slow reverse (built, as the signed rate below). Slow playback must
 reach a fight's recorded frames: one 0.02-yr frame per displayed frame at 60
-frames a second is 1.2 yr/s (exact); whether it must go slower is R-PS2. How the
-2.5 yr/s default relates to the opening rate below — which governs a replay or
-demo opened from the menu — is open (presentation §10 C-2).*
+frames a second is 1.2 yr/s (exact); whether it must go slower is R-PS2. The
+default governs a replay or demo opened from the menu as well (presentation §10
+C-2, resolved 2026-12-30).*
 
 - The clock plays at a **signed rate** in game years per wall-clock second; a
   negative rate rewinds. Reaching either end stops and pauses there.
@@ -322,15 +322,12 @@ demo opened from the menu — is open (presentation §10 C-2).*
   velocities, so speed changes smoothly through a frame, and a constant
   acceleration — a drive leg — is reproduced exactly. Every other quantity is
   the earlier frame's.
-- A replay opens at its start, at a rate that plays it through in **60
-  seconds** (*placeholder*), framed on its `focus` when it has one — **or
-  slower**, so that a hull at light speed, the fastest any can fly, crosses
-  no more than `OPENING_SCREEN_SPEED` = 240 screen pixels a second at that
-  zoom (T-184, *proposed*): 4 pixels a frame at 60 frames a second. A file
-  opens paused; a demo opens playing (§2). At the old rate `palette` and
-  `forge` opened on a fight at 10 and 13 yr/s, and a hull there crossed up to
-  234 pixels between frames (appendix §D.65); they now open at 0.070 and
-  0.30 yr/s. The rate menu runs ×1/16 to ×256.
+- A replay opens at its start, at **2.5 yr/s** (RATIFIED, the author's ruling
+  of 2026-12-30), framed on its `focus` when it has one. A file opens paused; a
+  demo opens playing (§2). The rate menu runs ×1/16 to ×256. **Not built:** the
+  viewer still opens by the retired rule, `OPENING_PLAY_SECONDS` and
+  `OPENING_SCREEN_SPEED` in `viewer/src/app.rs` (appendix §D.71.9, which also
+  gives what 2.5 yr/s does to the two demos that open framed on a fight).
 - **Frame pacing** (ruling 31; T-173): the page draws at most
   `targetFps` frames a second — **60, or 30 where the primary pointer is
   coarse** (`(pointer: coarse)`, a phone or tablet), or as the link's `fps=30`

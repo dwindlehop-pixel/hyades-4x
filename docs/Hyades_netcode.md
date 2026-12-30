@@ -490,7 +490,8 @@ Per round `r`:
   client applies orders **in seat-index order** and runs the resolution. Identical inputs,
   identical order, identical outputs. *Amended (presentation WP5, RATIFIED): the round runs
   three card steps, each applying every seat's k-th card at one simulation time with **no
-  seat first**; the rule that settles a conflict without seat index is R-PS9 (OPEN). The
+  seat first**. Cards in a step read the same pre-step state and combine by a rule per
+  order family that does not use seat index (R-PS9, RATIFIED; each family's rule is R-C5, OPEN). The
   cards apply at 0, 100 and 200 simulated years from the barrier, and the round ends at 400
   (R-PS18, RATIFIED). Those lengths are pinned in the genesis ruleset (`ruleset_sha256`),
   never derived from wall time or a viewer's playback speed.*
