@@ -532,7 +532,7 @@ initiator.
 arguments** — a recipient and a subject. `cards::Target` is a closed set with room
 for exactly one referent, and the wire protocol's `target_kind`/`target_ref` pair
 is sized for one. Does `Target` need a two-referent variant, and does that push
-`target_ref` wider than R-NET4 assumes? Blocked on R-NET4. **R-C1 is ratified
+`target_ref` past R-NET4's 29 bits (ratified 2026-12-29, netcode §4.2; no longer a blocker)? **R-C1 is ratified
 (card contract §1.1) and answers the first half: every card takes exactly one target**,
 so a two-referent variant is not legal. What remains is how this card is expressed
 within one target — a **set of empires** names both players but does not say which is

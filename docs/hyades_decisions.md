@@ -214,7 +214,6 @@ the issue.
 
 | Code | Issue | Question |
 |---|---|---|
-| R-NET4 | [#238](https://github.com/dwindlehop-pixel/hyades-4x/issues/238) | Frame payload field widths (card_id, target_kind/target_ref) |
 | R-NET5 | [#239](https://github.com/dwindlehop-pixel/hyades-4x/issues/239) | Merkle leaf partition and checkpoint cadence |
 | R-NET6 | [#240](https://github.com/dwindlehop-pixel/hyades-4x/issues/240) | Does a defaulted/timed-out round consume the action or refund it? |
 | R-NET7 | [#241](https://github.com/dwindlehop-pixel/hyades-4x/issues/241) | Headless replay throughput versus match length; is snapshot-assisted catch-up needed? |

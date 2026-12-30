@@ -39,7 +39,7 @@ Three consequences, stated so they are not re-argued:
 - **The card fixes the count**, never the player — a player-chosen count is the free-numeric input §1 forbids.
 - **A hull class is one hull type, and the canonical referent is `sim::HullType`.** Size × family (Limited/Medium/General × Systems/Contact/Offensive), with **Contact Vehicle and Contact Unit distinct**, so the list is the ten types of `Hyades_vehicle_roles.md` §3: LSV, MSV, GSV; LCV, LCU, GCV, GCU; LOU, ROU, GOU. There is no Medium Contact hull, and the Medium Offensive hull is the Rapid (ROU). A target names one type, never a family or a size. **A ship role is a `Role`** (`sim::Role`).
 
-What is built: `cards::Target` implements **null** (`Target::None`) and **empire** (`Target::Player`). The other six kinds have no engine representation yet, and the wire widths for all eight are **R-NET4**'s to set (netcode §4.2).
+What is built: `cards::Target` implements **null** (`Target::None`) and **empire** (`Target::Player`). The other six kinds have no engine representation yet, and the wire widths for all eight are set by **R-NET4** (ratified 2026-12-29): `target_kind` 3 bits and `target_ref` 29 bits per card (netcode §4.2).
 
 ### 1.2 `RATIFIED` · Legality is checked twice (`Hyades_presentation.md` §5 WP5)
 

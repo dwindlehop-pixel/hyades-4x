@@ -583,12 +583,13 @@ have the same result.
      client knows which cards they were.
 2. **Three cards do not fit one reveal.** Three cards and a salt need 37 bytes
    (exact). The payload holds 32, and one frame is allowed per seat, round and
-   kind. **Fix (R-NET4, OPEN):** cut `target_ref` from 32 to 16 bits. Three
-   cards and the salt then need 31 bytes (exact) and fit one frame. An 18-seat
-   galaxy keeps 61 hexes (exact, `src/galaxy.rs`), and 16 bits can number a map
-   up to radius 147 (bound). The commit is one hash over all three cards in
-   order, so cards and order lock together (RATIFIED). **A set of empires does
-   not fit in 16 bits** at 18 seats (an 18-bit mask, net §4.2); see §10 C-4.
+   kind. **Fix (R-NET4, RATIFIED 2026-12-29):** bit-pack each card as
+   `card_id` 10 bits, `target_kind` 3 bits and `target_ref` 29 bits. Three
+   cards need 126 bits (exact), and with the 16-byte salt they fit one 32-byte
+   frame (net §4.2). An 18-seat set of empires (an 18-bit mask) fits in 29
+   bits, so §10 C-4 is settled. Rev 6's 16-bit `target_ref` is not adopted.
+   The commit is one hash over all three cards in order, so cards and order
+   lock together (RATIFIED).
 3. **A modified client can finish the round early.** All cards are public on
    transmission, so a client can compute the round's end at once and plan during
    the 78–150 s that others spend watching. With 45 s of planning, that is
@@ -681,5 +682,5 @@ elsewhere. Neither side is edited to match the other until the author rules.
 | C-1 | Rounds of 123–195 s, 9–22 per match (*placeholders*); card steps of 50–100 simulated years | Sessions §4.3.1: a 180 s floor per round (ruling 10, magnitude *placeholder*) and 10 barriers; the engine's 400-year round | R-PS2, R-PS18 |
 | C-2 | Default playback 2.5 yr/s for every viewer (R-PS4) | Interface §4: a replay opens at a rate that plays it through in 60 s or slower (*placeholder*), bounded by `OPENING_SCREEN_SPEED` (*proposed*) | the author: which rule governs a live match and which a demo or replay. *Recommendation:* 2.5 yr/s for a live match; interface §4's rule for a replay or demo opened from the menu |
 | C-3 | R-PS8 shares: N − 1 frames per seat per round | Sessions §4.3.1 rule 1: two events per seat per round (ruling 10) | R-PS8 (e.g. shares ride inside the `COMMIT` event) |
-| C-4 | R-NET4 fix: `target_ref` 16 bits | Net §4.2: an 18-seat empire set is an 18-bit mask | R-NET4 |
+| ~~C-4~~ | ~~R-NET4 fix: `target_ref` 16 bits~~ | ~~Net §4.2: an 18-seat empire set is an 18-bit mask~~ | **Resolved by the author (R-NET4, 2026-12-29):** 10 + 3 + 29 bits per card; the 18-bit mask fits (net §4.2) |
 | ~~C-5~~ | ~~Up to three cards per round~~ | ~~Cmd §1: three actions per round~~ | **Resolved by the author (2026-12-29):** exactly three actions per round; a card costs 1 action at base, some 2 or 3, some state- or tree-dependent; one to three cards a round (WP5). The engine still plays one card per seat per round |
