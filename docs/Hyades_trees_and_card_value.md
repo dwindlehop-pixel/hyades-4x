@@ -208,6 +208,13 @@ Defined before use (`AGENTS.md` §6), because §3 and §4 both index on them.
 the guard the project trusts (`AGENTS.md` §7: count at a horizon is a weak
 invariant; the integral falls the moment anything slows down).
 
+**The standing indicator reads these six stocks** (`Hyades_presentation.md` WP2, RATIFIED
+formula): per player, at each card-step boundary, each stock divided by the
+largest across the table, combined by a weighted geometric mean. Two
+consequences for this section: every stock here is an integral, so none falls
+when an empire collapses; and Warfare's `W_i` can be negative, which the
+indicator's ratio and logarithm do not accept (R-PS14, OPEN).
+
 ### 2.3 The six
 
 #### 2.3.1 Expansion — colony-years, absolute
@@ -713,6 +720,7 @@ Stated so it is not discovered as a surprise:
 | **[R-TREE9](https://github.com/dwindlehop-pixel/hyades-4x/issues/267)** | **The composite objective.** `examples/tree_gradient` scores the geomean of the ratio-to-default of the measurable trees, which makes `∂ln S/∂ln x` the plain mean of the per-tree elasticities and everything dimensionless. Two things are unratified: the equal weighting across trees, and whether a geomean is the right aggregator once Warfare and Technology join (a tree that can go negative has no log). | §2.4 |
 | **[R-TREE11](https://github.com/dwindlehop-pixel/hyades-4x/issues/269)** | **The write-capability partition** (card contract §10). Whether "population-lethal" is a *sign* test on the write's argument or a declared per-card flag, and whether the partition is exclusive (only Warfare) or a floor (Warfare must carry some, others may not). | card contract §10.4 |
 | **[R-TREE13](https://github.com/dwindlehop-pixel/hyades-4x/issues/271)** | **The voice table needs state `Snapshot` does not carry** — each seat's played cards and the relation between seats (§1.4b). | §1.4b |
+| R-PS14 ([#424](https://github.com/dwindlehop-pixel/hyades-4x/issues/424)) *(defined in `Hyades_presentation.md`)* | **What the standing indicator reads per tree.** Answered in part by §2.3: Expansion `E_i` and Production `F_i` are built; Growth `V_i` is interim (R-TREE3); Technology `Q_i` is not measurable (R-TECH1, R-TECH12, R-TECH18); Politics equals Expansion until `φ_ij` is instrumented. Open: how Warfare's possibly negative `W_i` enters a log-based score (the same gap as R-TREE9), and what the score reads for Technology and Politics until built. | §2.3 |
 | **[R-TREE12](https://github.com/dwindlehop-pixel/hyades-4x/issues/270)** | **Warfare card value has no doubling time of its own.** Decided here: cost a Warfare card as the fractional *increase* it causes in the **target's** doubling time, on the target's own tree stock, against a CRN counterfactual. Open: whether the target is the single highest-`w_ij` neighbor or the `w`-weighted mean over all of them, and how that composes with §4.2's P92 when the target set is itself a random variable. | §5.4 |
 
 ---

@@ -80,6 +80,7 @@ an identifier to its file.
 - **§D.19** — Every leg flies its Design's drive — `survey_accel_g` and `civilian_accel_g` removed
 - **§D.24** — T-139 — missiles, point defense, sentries and the supply line
 - **§D.29** — Combat bit-identity as three tests over six sets of initial conditions
+- **§D.70** — T-140 — the sentry ratio and the launch threshold, swept
 
 ### [`D-mechanisms/exchange-and-freight.md`](D-mechanisms/exchange-and-freight.md)
 
@@ -91,6 +92,7 @@ an identifier to its file.
 - **§D.54** — Freight routed by `$` at every stop: four arms, none landed
 - **§D.55** — Why per-stop routing fell behind after 500 years: it never loaded at a center
 - **§D.56** — A cheaper freight doctrine: a kept price table, netted as haulers commit
+- **§D.69** — A hauler's demand as a share of its center: three arms (T-99)
 
 ### [`D-mechanisms/supers-and-forging.md`](D-mechanisms/supers-and-forging.md)
 
@@ -132,6 +134,7 @@ an identifier to its file.
 ### [`D-mechanisms/development.md`](D-mechanisms/development.md)
 
 - **§D.66** (with subsections §D.66.1–§D.66.3) — The development test: a tolerance sweep, a forecast sweep, and a census (T-108, R-IND22)
+- **§D.68** — The economy tick and band crossings as events (T-95)
 
 ### [`D-mechanisms/ranking.md`](D-mechanisms/ranking.md)
 
@@ -146,6 +149,7 @@ an identifier to its file.
 - **§D.64** — A demo run live (T-183)
 - **§D.65** — Juicy displacement between drawn frames (T-184)
 - **§D.68** (with subsections §D.68.1–§D.68.4) — The visual design draft: the author's lab and the engine
+- **§D.71** (with subsections §D.71.1–§D.71.9) — The presentation spec's evidence, reference games and change history (Rev 1 – Rev 6)
 
 ### [`D-mechanisms/sessions.md`](D-mechanisms/sessions.md)
 

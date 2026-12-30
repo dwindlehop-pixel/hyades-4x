@@ -1226,3 +1226,195 @@ The round 7 caveat about the 2% calibration error still applies.
 | round 9 | size removed | 15% | **0** | — |
 
 The four data files are now round 9.
+
+---
+
+## D.71 The presentation spec's evidence, reference games and change history (Rev 1 – Rev 6)
+
+*Supports `docs/Hyades_presentation.md`. No bed: this entry holds the author's
+sources and arithmetic for Rev 6, and the record of what Revs 1–5 proposed and
+the author withdrew. Revs 1–5 were drafted outside the repository; this is the
+first time any of them is in `docs/`.*
+
+### D.71.1 Reference games
+
+| Game | What serves the viewer | What Hyades should not copy |
+|---|---|---|
+| **Hearthstone** *(closest in play experience)* | Low execution demand. Improbable results are the moments a professional player called memorable ([PC Gamer](https://www.pcgamer.com/uk/hearthstones-savjz-on-rng-tilt-and-the-mistakes-ladder-players-make)). Newcomers were reported to follow it [easily](https://www.tentonhammer.com/articles/rng-in-hearthstone-isn-t-actually-a-bad-thing). | Alternating turns, which can take up to 75 s each ([Game Developer](https://www.gamedeveloper.com/game-platforms/designers-don-t-sleep-on-marvel-snap-s-simultaneous-turns)). Randomness with no response available. |
+| **Marvel Snap** *(closest to the card step)* | Both players choose at once, and an opponent's cards stay hidden [until you have played](https://seasonedgaming.com/2022/10/19/review-marvel-snap-the-art-of-the-cards/). Six turns take about three minutes ([GameSpot](https://www.gamespot.com/articles/marvel-snap-is-a-new-fast-paced-collectible-card-game-from-ex-hearthstone-devs/1100-6503602/)), or roughly 30 s per turn (estimate). | Reveal order set by the game. In Snap the [player in the lead reveals first](https://steamcommunity.com/app/1997040/discussions/0/4366878147918502337/?l=greek). |
+| **Teamfight Tactics** | A 30 s setup phase, then automatic combat of up to 40 s. Standing is ranked by remaining life points ([LoL Wiki](https://wiki.leagueoflegends.com/en-us/Teamfight_Tactics_%28game%29)). One player guide says that when combat starts, the player [becomes a spectator](https://metabot.gg/en/TFT/guides/how-to-play-teamfight-tactics-beginners-guide). | Adding spectator tools years after release. Riot called them a priority in [August 2019](https://win.gg/news/teamfight-tactics-developer-calls-spectate-mode-high-priority/) and announced them in [December 2023](https://apptrigger.com/2023/12/04/teamfight-tactics-getting-spectator-mode-coming-patch-14-1). |
+| **Dota Auto Chess** | No fog of war, so streamers needed no broadcast delay. 30 s of planning alternates with automatic combat ([SteelSeries](https://steelseries.com/blog/why-dota-auto-chess-so-popular-86)). | Dependence on early novelty ([Inven Global](https://www.invenglobal.com/hearthstone/articles/10060/2019-started-as-the-year-of-the-autobattler-but-did-it-end-that-way-too)). |
+| **StarCraft II** *(contrast case)* | A small unit list, about 45 in total, and unit scale adjusted for clarity ([Kotaku](https://kotaku.com/the-sacrifices-of-starcraft-ii-made-in-the-name-of-spor-5777029)). Items in production tell viewers what is coming ([MIT Game Lab](https://cms.mit.edu/mit-overseer-observer-mod-starcraft-2)). | Mechanical speed. Fog of war as a source of viewer interest. |
+
+YouTube Shorts accepts videos up to [three minutes](https://support.google.com/youtube/answer/15424877?hl=en),
+which is the 180 s bound on a clip in spec WP7.
+
+### D.71.2 Evidence for the qualities Q1–Q10
+
+**Evidence grades:** **A**, measurement of audience behavior. **B**, developer
+statement, qualitative study, trade press or player guide. A quality with fewer
+than three independent cases is labeled **hypothesis**.
+
+| Quality | Grade | Evidence |
+|---|---|---|
+| Q1 | B, hypothesis: 1 case | StarCraft viewers valued comebacks, long back-and-forth games and information released gradually ([Cheung & Huang 2011](https://jeffhuang.com/papers/StarcraftSpectator_CHI11.pdf)). |
+| Q2 | B, hypothesis: 1 case | Cheung & Huang recommend deciding when information appears over showing as much as possible at once. |
+| Q3 | B, 3 cases | StarCraft II limited unit types. Hearthstone was reported as easy to follow. Chess broadcasts reduce a position to [one bar](https://lichess.org/forum/redirect/post/FMkmT8At), although some viewers dislike it. |
+| Q4 | B, hypothesis: 1 case | StarCraft II's production display. |
+| Q5 | B, 3 cases | Hearthstone's team moved toward randomness that is [followed by a skilled response](https://kotaku.com/hearthstones-randomness-can-be-tough-for-pros-to-swallo-1823835943). Teamfight Tactics includes chance. Marvel Snap combines hidden choices. |
+| Q6 | B, 3 cases | Teamfight Tactics, Auto Chess and Marvel Snap. |
+| Q7 | A for motive | Social and emotional motives were associated with hours watched in a self-report survey of 1,097 Twitch users ([Sjöblom & Hamari 2017](https://doi.org/10.1016/j.chb.2016.10.019)). |
+| Q8 | ratified under S11 | In an online study of 81 people, viewers had [mixed feelings](https://umtl.cs.uni-saarland.de/paper_preprints/Lessel-StreamersHell.pdf) about influencing a stream, which supports a default of off. |
+| Q9 | B, hypothesis: 2 cases | Hearthstone has [compilation channels](https://outof.games/comments/35816). Balatro's viewers [reacted loudly to very large scores](https://www.thumbsticks.com/poker-pixels-and-persuasion-the-marketing-bets-behind-balatro/). |
+| Q10 | B, 3 cases | Balatro had a free demo, Teamfight Tactics launched inside an existing client, and Auto Chess was a mod inside Dota 2. |
+
+**Limits.** These games were chosen because they succeeded, so the list
+describes shared features and does not establish causes. No source found gives
+a reliable method for viral spread.
+
+### D.71.3 Playtest interval
+
+With 20 people and 16 correct, the Wilson 95% confidence interval is 58–92%
+(re-computed when Rev 6 was added). A single session of this size is weak
+evidence.
+
+### D.71.4 The lookahead cheat
+
+The established defense against a client that waits for opponents' moves is to
+commit to a hidden value first and reveal it after all commitments arrive
+([Baughman, Liberatore & Levine 2007](https://courses.cs.duke.edu/compsci512/spring14/15-744/S07/papers/p1-baughman.pdf)).
+[Bicorn](https://eprint.iacr.org/2023/221.pdf) describes the commit, reveal and
+recover family R-PS8 sketches, and shows that a withheld salt can bias a seed
+derived from all salts.
+
+### D.71.5 The cancel option's value (model estimate)
+
+If the value of playing over passing is normal with a mean of one standard
+deviation, cancelling whenever the value is negative adds `φ(1) − (1 − Φ(1)) =
+0.083` of the mean and is used `1 − Φ(1) = 0.159` of the time. A model, not a
+measurement: no bed measures the distribution of a card's value against a pass.
+
+### D.71.6 Arithmetic re-checked when Rev 6 was added
+
+Reproduces: the time-budget table (e.g. (1,800/8 − 45)/3 = 60 s), the score
+example (0.5^(5/6) = 0.56, 0.5^(5/8) = 0.65, 0.5^(7/8) = 0.55), the 16-bit hex
+radius (3·147·148 + 1 = 65,269 ≤ 65,536), the clip lengths, and the reveal sizes
+(37 and 31 bytes). Does not reproduce: "a match covers 2,100–3,900 years";
+30–45 min of 123–195 s rounds at 150–300 simulated years per round gives about
+2,200–4,150 years. Corrected: "an 18-seat map at radius 8 has 217 hexes" — an
+18-seat galaxy keeps 61 hexes (`src/galaxy.rs`, test-pinned); the conclusion that
+16 bits suffice for a hex still holds. Corrected: the 2.5 yr/s default was
+attributed to `galaxy.rs`, which does not contain it; it is the T-24 throughput
+floor in `AGENTS.md`.
+
+### D.71.7 Change history
+
+**Rev 5 → Rev 6** (the author's rulings, 2026-12-29)
+
+| Rev 5 item | Disposition |
+|---|---|
+| Weighted geometric mean | Ratified. |
+| R-PS14, tree value formulas | The raw value is the tree's objective in cmd §6. Narrowed to the four objectives given in words. |
+| R-PS15, minimum ratio | Resolved: none. Ratios are in [0.0, 1.0], and an objective that is zero for every empire is left out. |
+| R-PS16, time allowance | Narrowed to players. The game never waits for spectators. |
+| Re-running the simulation for reverse playback | Removed. A slow viewer uses no extra packets or simulation time. |
+
+**Rev 4 → Rev 5**
+
+| Rev 4 item | Disposition |
+|---|---|
+| WP2 search for a standing measure | Replaced by the author's formula over the six tree metrics. |
+| R-PS4, simulation speed | Resolved: 2.5 years per second is the default, and each viewer controls playback. |
+| Shared speed schedule for all clients | Rejected. Netcode limits rule out a shared clock. |
+| Skip control | Extended to fast forward, slow, fast reverse and slow reverse. |
+
+**Rev 3 → Rev 4**
+
+| Rev 3 item | Disposition |
+|---|---|
+| R-PS10, skip control | Ratified. |
+| R-PS11, own earlier cards in the lock check | Ratified: assumed to succeed. |
+| R-PS12, cost of a failed card | Ratified: actions spent, minerals not. |
+| R-PS13, reserved minerals | Ratified: Doctrine can hold minerals for future use, including new cards. Graceful degradation is required and is specified elsewhere. |
+
+**Rev 2 → Rev 3**
+
+| Rev 2 item | Disposition |
+|---|---|
+| All cards and their order lock together | Ratified. |
+| Hidden new cards defined by presentation | Corrected. Transmission is the reveal, and the card step is not. |
+| Steps 2 and 3 hidden during step 1; staged reveals | Removed. |
+| R-PS3, highlight layout | Resolved: all at once. |
+| R-PS5, legality | Resolved: at lock and again at step start. |
+| R-PS4 speed range | Source correction, not a ruling: used the 2.5 years per second figure, attributed to `galaxy.rs` (see §D.71.6). |
+
+**Rev 1 → Rev 2** (Rev 1 was titled `Hyades_spectator_experience.md`)
+
+| Rev 1 item | Disposition |
+|---|---|
+| Scope limited to spectators | Extended to players and spectators. |
+| Unequal information (Q2, light-lag as hidden threat) | Removed. Q2 applies to presentation. |
+| Audience votes on orders (Q8, WP9) | Removed. Presentation effects by consent (S11). |
+| G4, G7 | Defined; closed. |
+| WP2 win-chance estimator | Replaced by a standing indicator found by iteration. |
+| WP3 suspense and surprise metrics | Rejected and removed, with its definition and the studies based on it. |
+| WP5 reveal ordered by the engine; R-SP3 to R-SP6 | Rejected. Replaced by three card steps in player order. |
+| WP6 automatic camera | Rejected. Replaced by pings and viewer control. |
+| WP7 durations | Recalculated from card-step length. |
+| WP8 viewer tests | Moved to spec §6 as human work. |
+| R-SP1, R-SP2, R-SP7, R-SP8 | Withdrawn with their packages. |
+
+**Adding Rev 6 to `docs/`** (not a ruling): the fire events were renamed to the
+warfare spec's terms (`EngagementStarted`/`EngagementResolved`/`ShipWrecked`/
+`ShipEscaped` → `EncounterBegan`/`EncounterEnded`/`HullWrecked`/`HullWithdrew`);
+the evidence, history and arithmetic moved here; R-PS14 was narrowed by citing
+trees §2.3; R-PS18–R-PS22 and five cross-spec conflicts (spec §10) were recorded.
+
+### D.71.8 The round's working values before R-PS18
+
+Superseded on 2026-12-30 by the author's four-phase round (spec §5 WP5). Rev 6
+derived the simulated length of a card step from wall time: a run of 20–40 s per
+step, a card step of 26–50 s, three steps in 78–150 s, a round of 123–195 s, and
+9–22 rounds in a 30–45 min match (all estimates from placeholders). At 2.5 yr/s
+that is 50–100 simulated years per step and 150–300 per round. Its budget formula
+was `(match seconds ÷ rounds − planning) ÷ 3` seconds per card step.
+
+What it was wrong about: it filled the whole round with card steps, so it had no
+phase without a card, and it disagreed with the 400-year round and with the 180 s
+floor in sessions §4.3.1. The ruling fixes the length in simulated years, and wall
+time follows from it: 100 yr ÷ 2.5 yr/s = 40 s per phase; 4 × 40 s + 3 × (6–10 s)
+of highlight = 178–190 s; plus 45 s of planning = 223–235 s.
+
+### D.71.9 The replay's opening rate before the C-2 ruling
+
+Superseded on 2026-12-30 by the author's ruling that a live match, a replay and a
+demo all open at 2.5 yr/s (spec §10 C-2). Interface §4 opened a replay at a rate
+that played it through in 60 seconds (*placeholder*), or slower, so that a hull at
+light speed crossed no more than `OPENING_SCREEN_SPEED` = 240 screen pixels a
+second at the opening zoom (T-184, *proposed*): 4 pixels a frame at 60 frames a
+second. Before T-184 `palette` and `forge` opened on a fight at 10 and 13 yr/s;
+T-184 lowered them to 0.070 and 0.30 yr/s (§D.65).
+
+What the ruling does to those two demos, from the zooms in §D.65 (3,450 and 789
+pixels a light year): at 2.5 yr/s a hull at light speed crosses 144 and 33 pixels
+a frame at 60 frames a second (upper bounds, since no hull flies faster). Played
+whole, they last 4 and 5.3 minutes (exact, from 600 and 800 years), and a 4,000-year match lasts 26.7 minutes (exact).
+Measured once the rate was built (#458): a scratch script, not landed, ran each
+full demo through the shipped modules and played it from its start for 10 s of
+wall time, or to its end, at 60 frames a second and the opening zoom (960 × 600),
+following every hull glyph on screen in the tactical mode from frame to frame.
+
+| demo | lasts at 2.5 yr/s | hull motion a frame, p99 (99th percentile) | largest |
+|---|---|---|---|
+| `expansion` | 160 s | 2.0 px | 2.8 px |
+| `beams` | 1.2 s | 60.0 px | 68.0 px |
+| `palette` | 240 s | 24.1 px | 64.5 px |
+| `forge` | 320 s | 18.9 px | 23.4 px |
+| `sentries` | 1.2 s | 60.0 px | 62.8 px |
+
+The durations are exact (span ÷ 2.5); the motions are estimates from one run of
+one window each, and glyph positions are rounded to the tactical mode's pixel.
+`beams` and `sentries` record 3 years, so each ends 1.2 s after it starts, and
+`palette`'s densely recorded first year passes in 0.4 s. At the menu's ×1/64
+(0.039 yr/s) the two 3-year demos last 77 s; the author chose that opening for
+them on 2026-12-30.

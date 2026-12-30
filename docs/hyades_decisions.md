@@ -62,7 +62,6 @@ the issue.
 | R-C2 | [#149](https://github.com/dwindlehop-pixel/hyades-4x/issues/149) | Realization curves per order family |
 | R-C3 | [#150](https://github.com/dwindlehop-pixel/hyades-4x/issues/150) | Scaling house-rules per tree |
 | R-C4 | [#151](https://github.com/dwindlehop-pixel/hyades-4x/issues/151) | Lock the engine-efficiency example (magnitude, class, singleton) once hulls exist |
-| R-C5 | [#152](https://github.com/dwindlehop-pixel/hyades-4x/issues/152) | Order precedence algebra |
 | R-C6 | [#153](https://github.com/dwindlehop-pixel/hyades-4x/issues/153) | The V state-vector, and exact versus estimator |
 | R-C7 | [#154](https://github.com/dwindlehop-pixel/hyades-4x/issues/154) | Balance metrics and thresholds |
 
@@ -180,6 +179,23 @@ the issue.
 | R-VD28 | [#411](https://github.com/dwindlehop-pixel/hyades-4x/issues/411) | Neutral livery permutations for `Unknown` and `Mercenary` |
 | R-VD29 | [#412](https://github.com/dwindlehop-pixel/hyades-4x/issues/412) | Design names: a more evocative naming convention |
 
+### Presentation — [`Hyades_presentation.md`](Hyades_presentation.md) · `spec: presentation`
+
+| Code | Issue | Question |
+|---|---|---|
+| R-PS1 | [#418](https://github.com/dwindlehop-pixel/hyades-4x/issues/418) | The author's definition of suspense (Q1) |
+| R-PS2 | [#419](https://github.com/dwindlehop-pixel/hyades-4x/issues/419) | Planning and highlight durations (*placeholders*: 45 s, 6–10 s) |
+| R-PS6 | [#420](https://github.com/dwindlehop-pixel/hyades-4x/issues/420) | Minimum layer-1 text height at 360p and phone size |
+| R-PS7 | [#421](https://github.com/dwindlehop-pixel/hyades-4x/issues/421) | Standing indicator: weights `a`, `b`, acceptable rank agreement and compute cost |
+| R-PS8 | [#422](https://github.com/dwindlehop-pixel/hyades-4x/issues/422) | Commitments a quorum can open without their owner (encrypted shares) |
+| R-PS14 | [#424](https://github.com/dwindlehop-pixel/hyades-4x/issues/424) | Warfare's possibly negative stock in the standing score; Technology and Politics until their stocks are built |
+| R-PS17 | [#426](https://github.com/dwindlehop-pixel/hyades-4x/issues/426) | Display order of empires that score 0 |
+| R-PS20 | [#429](https://github.com/dwindlehop-pixel/hyades-4x/issues/429) | Transport and rate limits for the opt-in audience layer |
+| R-PS22 | [#431](https://github.com/dwindlehop-pixel/hyades-4x/issues/431) | Which seed a hull's wreck point is drawn from under a per-round seed |
+| R-PS23 | [#453](https://github.com/dwindlehop-pixel/hyades-4x/issues/453) | ~~How card steps map to a card that costs two or three actions~~ — resolved: a step is a card position (presentation §5 WP5) |
+| R-PS24 | [#454](https://github.com/dwindlehop-pixel/hyades-4x/issues/454) | ~~What fills actions that no legal card fills~~ — resolved: tree design guarantees three actions are always available (presentation §5 WP5) |
+| R-PS25 | [#455](https://github.com/dwindlehop-pixel/hyades-4x/issues/455) | ~~When a state- or tree-dependent card cost is read~~ — resolved: fixed at lock (presentation §5 WP5) |
+
 ### Loadout — [`Hyades_loadout.md`](Hyades_loadout.md) · [`spec: loadout`](https://github.com/dwindlehop-pixel/hyades-4x/issues?q=is%3Aissue+is%3Aopen+label%3A%22spec%3A+loadout%22)
 
 | Code | Issue | Question |
@@ -222,7 +238,6 @@ the issue.
 
 | Code | Issue | Question |
 |---|---|---|
-| R-NET4 | [#238](https://github.com/dwindlehop-pixel/hyades-4x/issues/238) | Frame payload field widths (card_id, target_kind/target_ref) |
 | R-NET5 | [#239](https://github.com/dwindlehop-pixel/hyades-4x/issues/239) | Merkle leaf partition and checkpoint cadence |
 | R-NET6 | [#240](https://github.com/dwindlehop-pixel/hyades-4x/issues/240) | Does a defaulted/timed-out round consume the action or refund it? |
 | R-NET7 | [#241](https://github.com/dwindlehop-pixel/hyades-4x/issues/241) | Headless replay throughput versus match length; is snapshot-assisted catch-up needed? |

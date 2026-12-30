@@ -1248,7 +1248,7 @@ impl Simulation {
         self.leave_post(e);
         // Leaving the mission: a withdrawing hull holds fire on anyone it
         // does not regard as an enemy (`Standing::fire_distance`).
-        self.world.role.insert(e, Role::Reserve);
+        self.set_role(e, Role::Reserve);
         self.world.withdrawing.insert(e, self.clock);
         let arrive = self.course_change(e, home_pos);
         self.schedule_at(arrive, EventKind::ReturnArrive { vehicle: e });

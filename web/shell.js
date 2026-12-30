@@ -24,7 +24,10 @@ let live = null;        // the worker running the open demo live (T-183), or nul
 let simQuick = false;   // the site's demos are the short, small versions
 let loaded = null;      // the name of the replay in the module, or null
 let dirty = true;       // something on screen is out of date
-let baseRate = 1;       // the replay's opening rate, years per second
+// The rate-menu entry a demo opens at, where it is not ×1: these two record 3
+// years, which the default rate plays in 1.2 s (the author's ruling, 2026-12-30).
+const OPENING_MULTIPLIER = { beams: "0.015625", sentries: "0.015625" };
+let baseRate = 1;       // the viewer's default rate, years per second; the rate menu multiplies it
 let direction = 1;      // +1 forward, −1 backward
 let last = performance.now();
 // Frame pacing (docs/Hyades_interface.md §8.1, the author's ruling): 60 frames
@@ -364,6 +367,7 @@ function load(data, label, name) {
   loaded = name;
   showMessage(null);
   baseRate = hv.hv_rate();
+  $("rate").value = OPENING_MULTIPLIER[name] ?? "1";
   direction = 1;
   setRate();
   buildFilters();

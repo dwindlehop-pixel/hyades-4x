@@ -59,7 +59,7 @@ work; that one is a ladder of quantities in game state.)*
 
 ## Index
 
-Issues are listed in the order the old register gave them, which ran from
+Issues filed after the move carry no `T-nn` code and show `—`; the presentation spec's work packages (PR #417) head bands A–D. Issues are listed in the order the old register gave them, which ran from
 specific to vague within each band. A grouped entry (`T-82 … T-86`) is one
 issue covering a staged plan whose stages are tracked inside it.
 
@@ -67,13 +67,15 @@ issue covering a staged plan whose stages are tracked inside it.
 
 | Code | Issue | Title |
 |---|---|---|
+| — | [#433](https://github.com/dwindlehop-pixel/hyades-4x/issues/433) | Legality checked at lock and at step start (WP5) |
+| T-186 | [#414](https://github.com/dwindlehop-pixel/hyades-4x/issues/414) | Any sentry costs its holder ~2.5% of colony-years, independent of how many |
 | T-147 | [#32](https://github.com/dwindlehop-pixel/hyades-4x/issues/32) | Bring the card-free spread between empires to about 20 colonies |
 | T-146 | [#33](https://github.com/dwindlehop-pixel/hyades-4x/issues/33) | Make the hex presentation-only; give color its own spacing |
 | T-145 | [#34](https://github.com/dwindlehop-pixel/hyades-4x/issues/34) | Raise the yomi of super and apex forging |
 | T-144 | [#35](https://github.com/dwindlehop-pixel/hyades-4x/issues/35) | ~~Decisions without a cadence: a short-circuit tree, conditioned on events~~ — closed; three timed re-asks remain in [#360](https://github.com/dwindlehop-pixel/hyades-4x/issues/360) |
 | T-143 | [#36](https://github.com/dwindlehop-pixel/hyades-4x/issues/36) | Every empire forges every super — make forging a forge's purpose, then trade supers |
 | T-141 | [#37](https://github.com/dwindlehop-pixel/hyades-4x/issues/37) | ~~Decide whether spent-round debris should be cut~~ — closed (kept) |
-| T-140 | [#38](https://github.com/dwindlehop-pixel/hyades-4x/issues/38) | Sweep the sentry ratio and its thresholds |
+| ~~T-140~~ | [#38](https://github.com/dwindlehop-pixel/hyades-4x/issues/38) | ~~Sweep the sentry ratio and its thresholds~~ — done: no arm beat `ρ = 1e-5`, `m = 1` (§D.70); opened T-186 |
 | T-139 | [#39](https://github.com/dwindlehop-pixel/hyades-4x/issues/39) | Supply lines, and the first missile Design |
 | T-138 | [#40](https://github.com/dwindlehop-pixel/hyades-4x/issues/40) | Supers, apex and the refined Exchange; production priced |
 | T-137 | [#41](https://github.com/dwindlehop-pixel/hyades-4x/issues/41) | Voice tables need played cards and relations in `Snapshot` |
@@ -86,12 +88,12 @@ issue covering a staged plan whose stages are tracked inside it.
 | T-104 | [#48](https://github.com/dwindlehop-pixel/hyades-4x/issues/48) | Three trees have specs and two of them cannot be measured |
 | T-107 | [#49](https://github.com/dwindlehop-pixel/hyades-4x/issues/49) | ~~Population is not a factor of production — `Y` must read `P`~~ — closed |
 | T-108 | [#50](https://github.com/dwindlehop-pixel/hyades-4x/issues/50) | ~~Development is a profitability test — R-IND22~~ — closed |
-| T-95 | [#51](https://github.com/dwindlehop-pixel/hyades-4x/issues/51) | `cycle_years` is doing two jobs, and only one of them is integration |
+| T-95 | [#51](https://github.com/dwindlehop-pixel/hyades-4x/issues/51) | `cycle_years` is doing two jobs, and only one of them is integration — advanced: band crossings are events; a 10-yr tick costs 8.6% composite (§D.68) |
 | T-97 | [#52](https://github.com/dwindlehop-pixel/hyades-4x/issues/52) | `drive_volume_fraction` is a Design quantity in a config field |
 | T-92 | [#53](https://github.com/dwindlehop-pixel/hyades-4x/issues/53) | A center's bank is 98.3% its own single-colored planet |
 | T-93 | [#54](https://github.com/dwindlehop-pixel/hyades-4x/issues/54) | `next_pickup` scans every pile the player works |
 | T-102 | [#55](https://github.com/dwindlehop-pixel/hyades-4x/issues/55) | The surviving 45.4 M `view_of` + `rank` calls |
-| T-99 | [#56](https://github.com/dwindlehop-pixel/hyades-4x/issues/56) | The demand term is a ceiling, not this hauler's share |
+| ~~T-99~~ | [#56](https://github.com/dwindlehop-pixel/hyades-4x/issues/56) | ~~The demand term is a ceiling, not this hauler's share~~ — done: demand is `fabrication_rate / (n + 1)` (§D.69) |
 | T-66 | [#57](https://github.com/dwindlehop-pixel/hyades-4x/issues/57) | Hauling is the engine's largest cost, and the scale is ratified (R-O82 closed) |
 | T-82 … T-86 | [#58](https://github.com/dwindlehop-pixel/hyades-4x/issues/58) | The Exchange — `Hyades_politics_trade_and_intelligence.md` §10 |
 | T-78 … T-80 | [#59](https://github.com/dwindlehop-pixel/hyades-4x/issues/59) | The trees: tone, six objectives, card value — `Hyades_trees_and_card_value.md` |
@@ -108,6 +110,16 @@ issue covering a staged plan whose stages are tracked inside it.
 
 | Code | Issue | Title |
 |---|---|---|
+| — | [#432](https://github.com/dwindlehop-pixel/hyades-4x/issues/432) | Three ordered card steps per round in the engine (WP5) |
+| — | [#435](https://github.com/dwindlehop-pixel/hyades-4x/issues/435) | One presentation event stream: round and card events (WP1) |
+| — | [#436](https://github.com/dwindlehop-pixel/hyades-4x/issues/436) | Combat events in the presentation stream, in the engine's terms (WP1) |
+| — | [#438](https://github.com/dwindlehop-pixel/hyades-4x/issues/438) | Planning screen: three ordered slots, lock, queue, time left (WP5, S2) |
+| — | [#439](https://github.com/dwindlehop-pixel/hyades-4x/issues/439) | Live playback controls on stored states (WP5) |
+| — | [#443](https://github.com/dwindlehop-pixel/hyades-4x/issues/443) | Run the lock check on transmission; separate cheating from ordinary failure (§7.2 item 6) |
+| — | [#445](https://github.com/dwindlehop-pixel/hyades-4x/issues/445) | Three presentation layers, matched to the card step (WP4) |
+| — | [#446](https://github.com/dwindlehop-pixel/hyades-4x/issues/446) | Standing indicator score (WP2) |
+| — | [#448](https://github.com/dwindlehop-pixel/hyades-4x/issues/448) | Activity pings (WP6) |
+| — | [#450](https://github.com/dwindlehop-pixel/hyades-4x/issues/450) | Clips (WP7) |
 | T-185 | [#366](https://github.com/dwindlehop-pixel/hyades-4x/issues/366) | The slag-refining card (R-O59's tier-1 card) |
 | T-142 | [#68](https://github.com/dwindlehop-pixel/hyades-4x/issues/68) | Revise the super names once Design is specified |
 | T-08 | [#69](https://github.com/dwindlehop-pixel/hyades-4x/issues/69) | `on_refit` retrofit realization — R-O47b / R-O55 |
@@ -133,6 +145,15 @@ issue covering a staged plan whose stages are tracked inside it.
 
 | Code | Issue | Title |
 |---|---|---|
+| — | [#440](https://github.com/dwindlehop-pixel/hyades-4x/issues/440) | Timeout votes wait for the player's allowance (WP5) |
+| — | [#441](https://github.com/dwindlehop-pixel/hyades-4x/issues/441) | Per-round random seed from `sim_seed` and the round's salts (§7.2 item 4) |
+| — | [#442](https://github.com/dwindlehop-pixel/hyades-4x/issues/442) | No seat-index priority within a card step (§7.2 item 5) |
+| — | [#444](https://github.com/dwindlehop-pixel/hyades-4x/issues/444) | Quorum-openable commitments (§7.2 item 1) |
+| — | [#447](https://github.com/dwindlehop-pixel/hyades-4x/issues/447) | Measure the standing indicator against final placement (WP2) |
+| — | [#449](https://github.com/dwindlehop-pixel/hyades-4x/issues/449) | Opt-in audience layer (WP6) |
+| — | [#457](https://github.com/dwindlehop-pixel/hyades-4x/issues/457) | Tune the four-phase round's step lengths by Monte Carlo, after the first draft of the trees (WP5) |
+| — | [#451](https://github.com/dwindlehop-pixel/hyades-4x/issues/451) | A clip link opens the client at that moment, in spectator mode (WP7, Q10) |
+| — | [#452](https://github.com/dwindlehop-pixel/hyades-4x/issues/452) | Human playtest of clips (human-only, not agent work) |
 | T-169 | [#87](https://github.com/dwindlehop-pixel/hyades-4x/issues/87) | Run the relay field test |
 | T-64 | [#88](https://github.com/dwindlehop-pixel/hyades-4x/issues/88) | One quantity type; the logistic runs on people (R-O83 closed) |
 | T-63 | [#89](https://github.com/dwindlehop-pixel/hyades-4x/issues/89) | `Band Empty` is the ladder's floor, one metric tonne wide (R-MC15 amended) |
@@ -176,6 +197,8 @@ issue covering a staged plan whose stages are tracked inside it.
 
 | Code | Issue | Title |
 |---|---|---|
+| — | [#434](https://github.com/dwindlehop-pixel/hyades-4x/issues/434) | Reserve the minerals of locked cards against the player's own autopilot (WP5) |
+| — | [#437](https://github.com/dwindlehop-pixel/hyades-4x/issues/437) | Win-object and elimination events and state (WP1, G2) |
 | T-25 | [#125](https://github.com/dwindlehop-pixel/hyades-4x/issues/125) | Enforce the starting roster — R-O42, blocked on cards |
 | T-46 | [#126](https://github.com/dwindlehop-pixel/hyades-4x/issues/126) | Habitability's gravity/radiation Bands as population-health statistics — R-H7/R-H8 |
 | T-37 | [#127](https://github.com/dwindlehop-pixel/hyades-4x/issues/127) | Everything in netcode outside the crate |

@@ -449,12 +449,12 @@ A card overrides exactly one default (sim §0a). The **command view is omniscien
 
 | Default | What the sim does unasked | Round-1 override |
 |---|---|---|
-| **Explore** | idle **Contact** hulls path to nearest unrevealed hex | **The Long Voyage**; **The Compass** |
-| **Expand** | **Systems** hulls settle nearest *viable* world, weighing **colony-vs-mine** | **The Compass**; **The Long Voyage** |
+| **Explore** | idle **Contact** hulls path to nearest unrevealed hex | **The Long Voyage** |
+| **Expand** | **Systems** hulls settle nearest *viable* world, weighing **colony-vs-mine** | **The Long Voyage** |
 | **Exploit** | colonies build **infra toward K**, grow pop, **mine local incl. Z-column** | **The First Hearth**, **First Furrow**, **The Open Hand** |
 | **Synthesize** | at **pop Band IV**, convert per `Y_super`/`Y_apex` + wastage (`Hyades_mineral_cost_curve.md` §5.0) **when an order or a sold contract owes it** (§4.5); a matured homeworld self-makes its **one** native super | post-pop-Band-IV (Synthesis) |
 | **Exterminate / defend** | **Offensive** hulls **hold**; engage in-range, **line** formation, deterministic accept/decline | **Those Who Stand**, **The Pattern**, **Open Skies** |
-| **Build** | planetside at docks; capitals/synthesis **pop-Band-IV-gated**; mobile dock excepted | **The Compass**, **The First Hearth** |
+| **Build** | planetside at docks; capitals/synthesis **pop-Band-IV-gated**; mobile dock excepted | **The First Hearth** |
 | **Retreat** (sim §4) | defeated ships flee toward open/friendly space **in 3D**; survival = wreck roll | deep Warfare + positioning |
 | **Fortification** | **none free** (sim §2a) | **The Aegis** |
 
@@ -483,7 +483,7 @@ A card overrides exactly one default (sim §0a). The **command view is omniscien
 
 **Warfare — The Hard Mercy** is the hardest case and the one made explicit, and its register is the **Hollywood Western** (*The Magnificent Seven*, *Shane*, and the deconstruction, *Unforgiven*): the gun taken up so the garden can grow, by those who often cannot live in the world they save. A people **separates out what cannot love among them, then goes looking for more** — and that excision is itself destabilizing, the way a society churns through successive reconstitutions after a monarchy falls (the various French Republics, the Terror and Thermidor and the rest) before any stable order is found. So the arc runs **Those Who Stand → The Long Ride → The Range Wars → The Beloved Republic**: the defenders' stand, the outward search, the turbulent founding, and at last the polity that only love deserves — [Forster's "Beloved Republic"](https://www.oxfordreference.com/display/10.1093/acref/9780191843730.001.0001/q-oro-ed5-00004518) ("Only Love the Beloved Republic deserves that," *What I Believe*, 1939). Crucially the Beloved Republic is the Warfare **win-state, not the win-object** (that remains the **War Sun**, cmd) and it requires **no omniscient POV**: it is enough that the victor's civilization *believes* it has made the Beloved Republic. Whether the belief is true or is *Unforgiven*'s self-told lie is the story each unique game decides. **Amended — it is the self-told lie** (`Hyades_trees_and_card_value.md` §1.5). Everything in this section is the *empire's own voice*, sincere and never winking, and that is exactly what makes it work; what changed is that it is no longer the game's claim about what happened. Every winning game is Paul Atreides' jihad or The Mule's empire, told by the winner about themselves, and the player registers the gap.
 
-**Framing acts** (not tree beats): *First Principles* — **The Compass** (Doctrine), **The Pattern** (Design); *Common Acts* — **The Open Hand** (Trade), **Open Skies** (Non-Aggression), **The Aegis** (Citadel). Depth-1+ beats are **illustrative first-pass arcs**. **R-N1:** confirm the Warfare mouth name (**Those Who Stand**; alts *Strap on the Iron*, *The Hard Hands*, *High Noon*) and saga (**The Hard Mercy**; alt *The Gun and the Garden*), and lock the other five arcs. **R-N2:** tier-crossing **named events** (the BtS pacing move) — the elimination drumbeat could ride these, making each excision a table-wide beat.
+**Framing acts** (not tree beats): *First Principles* — **The Pattern** (Design); *Common Acts* — **The Open Hand** (Trade), **Open Skies** (Non-Aggression), **The Aegis** (Citadel). Depth-1+ beats are **illustrative first-pass arcs**. **R-N1:** confirm the Warfare mouth name (**Those Who Stand**; alts *Strap on the Iron*, *The Hard Hands*, *High Noon*) and saga (**The Hard Mercy**; alt *The Gun and the Garden*), and lock the other five arcs. **R-N2:** tier-crossing **named events** (the BtS pacing move) — the elimination drumbeat could ride these, making each excision a table-wide beat.
 
 ---
 
@@ -491,7 +491,7 @@ A card overrides exactly one default (sim §0a). The **command view is omniscien
 
 Turn-1 state: co-located homeworlds at **Band IV/IV/I** (pop ~Band I, **no pop-Band-IV planet**), autopilot per §6, **3 actions** (no free action), six **mouths accessed not unlocked**, **super-aligned** banks. Menu:
 
-- **First Principles** — `The Compass`, `The Pattern` (cross-domain → **0 minerals**).
+- **First Principles** — `The Pattern` (cross-domain → **0 minerals**).
 - **Common Acts** — `The Open Hand`, `Open Skies` (peaceful → **0 minerals**), `The Aegis` (fortification → **Cyan**). **Synthesis stays out of round 1** — pop-Band-IV-gated.
 - **Mouth beats** — each a **base + 1-action reach** costed in **its domain color** (§4.8): Those Who Stand · First Light **Magenta** · The Long Voyage · First Furrow **Cyan** · The First Hearth **Yellow** (Production); Hands Across the Dark **Yellow** (Politics).
 

@@ -5,10 +5,12 @@
 
 ## 1. The cardinal rule — no arbitrary input
 
-**A card is `(costs, target)`. Playing it is: meet the costs, place it on a target. Nothing else.** Strategic play must stay this simple. Cards that demand **arbitrary input are verboten.**
+**A card is `(costs, target)`. Playing it is: meet the costs, place it on a target. Nothing else.** The costs include an **action cost**: 1 action at base for most cards, 2 or 3 for some, or a base that depends on the simulation state or the tree, plus 1 for a reach; a player spends exactly three actions a round (the author's ruling, 2026-12-29; `Hyades_presentation.md` §5 WP5; a variable action cost is fixed at lock, R-PS25). Strategic play must stay this simple. Cards that demand **arbitrary input are verboten.**
 
 - **Forbidden:** free-numeric input ("send *how many* ships?"), freeform coordinates, "choose any N of M," sliders, or any choice whose option set is not small, finite, and enumerable from the theater state.
 This is not only ergonomic; it is the precondition for §6–§7 (deterministic value, Monte-Carlo balance).
+
+**Every card is describable in one sentence: player, verb, target** (`Hyades_presentation.md` rule S3, RATIFIED). A card whose effect cannot be stated that way fails this contract as well as the presentation's.
 
 ### 1.1 `RATIFIED` · The closed list of target kinds (R-C1, the author's ruling)
 
@@ -37,13 +39,24 @@ Three consequences, stated so they are not re-argued:
 - **The card fixes the count**, never the player — a player-chosen count is the free-numeric input §1 forbids.
 - **A hull class is one hull type, and the canonical referent is `sim::HullType`.** Size × family (Limited/Medium/General × Systems/Contact/Offensive), with **Contact Vehicle and Contact Unit distinct**, so the list is the ten types of `Hyades_vehicle_roles.md` §3: LSV, MSV, GSV; LCV, LCU, GCV, GCU; LOU, ROU, GOU. There is no Medium Contact hull, and the Medium Offensive hull is the Rapid (ROU). A target names one type, never a family or a size. **A ship role is a `Role`** (`sim::Role`).
 
-What is built: `cards::Target` implements **null** (`Target::None`) and **empire** (`Target::Player`). The other six kinds have no engine representation yet, and the wire widths for all eight are **R-NET4**'s to set (netcode §4.2).
+What is built: `cards::Target` implements **null** (`Target::None`) and **empire** (`Target::Player`). The other six kinds have no engine representation yet, and the wire widths for all eight are set by **R-NET4** (ratified 2026-12-29): `target_kind` 3 bits and `target_ref` 29 bits per card (netcode §4.2).
+
+### 1.2 `RATIFIED` · Legality is checked twice (`Hyades_presentation.md` §5 WP5)
+
+| Check | Against | If it fails |
+|---|---|---|
+| **At lock** | the state when planning ends | an unmodified client refuses to lock the card; a seat that sends one is ejected (R-PS19, netcode §5.1) |
+| **At step start** | the state when that card's card step opens | the card fails visibly (`CardFailed`): its actions are spent, its minerals are not, and nothing else changes — ordinary play |
+
+- The lock check reads each card's action cost, which is then fixed (R-PS25), and confirms the costs total exactly three. Tree design guarantees that a set totaling three is always available (R-PS24), and a balance or card test may assert it. It takes a player's cards in order and assumes the player's own earlier cards succeed (their costs and node unlocks), and nothing about opponents or the simulation. All locked cards must be affordable together at lock.
+- **Minerals are deducted when a card takes effect, not at lock.** Between lock and effect, Doctrine holds the minerals of locked cards against the player's own autopilot and releases them if the card fails; how a reservation degrades is the Doctrine spec's to define (`Hyades_standing_layer_and_observation.md`).
+- *Engine today:* one card per seat per round, applied in seat order, affordability checked once and deducted at play (`src/sim.rs`, `apply_orders`). The two checks and the deduction at effect are not built.
 
 ---
 
 ## 2. What a card does — an instant global order, executed at light-speed
 
-A properly designed card **issues an instant, global order**: the moment it resolves, that directive is your empire's standing intent everywhere at once. What is **not** instant is the order's *consequences in the theater* — because the simulation is **relativistic**.
+A properly designed card **issues an instant, global order**: the moment it resolves — the simulation time at which its card step opens (`Hyades_presentation.md` §5 WP5) — that directive is your empire's standing intent everywhere at once. What is **not** instant is the order's *consequences in the theater* — because the simulation is **relativistic**.
 
 - **The outcome is an autopilot order**, set instantly. Named order families: **production, expansion, trade, research**, plus **combat/posture, synthesis, fortification** (§5).
 - **Effects propagate at light-speed via event-based scheduling.** When an observation at one place must produce a response at another **N light-years away, the response is queued N years in the future** — nothing outruns light. A scan result must *reach* a production center before it can build; a reaction to a detected fleet is scheduled by the distance to the responder. The simulation is a **discrete-event schedule whose every causal edge carries a light-travel delay.**
@@ -56,9 +69,10 @@ A properly designed card **issues an instant, global order**: the moment it reso
 
 ## 3. Replay & scaling
 
-Some cards are **singletons** (played once, ever); others may be **played again — at most once per round — for additional effect.** The marginal effect is **diminishing, snowballing, or constant**, and which one depends on the **tree, the whole-game strategy, the node depth, and the theater state** (so the same scaling tag can behave differently in different games).
+Some cards are **singletons** (played once, ever); others may be **played again — once per round unless the card states a higher limit — for additional effect.** The marginal effect is **diminishing, snowballing, or constant**, and which one depends on the **tree, the whole-game strategy, the node depth, and the theater state** (so the same scaling tag can behave differently in different games).
 
-- `replay` ∈ {`singleton`, `once_per_round`}; `scaling` ∈ {`diminishing`, `snowballing`, `constant`, `contextual`, `n/a`}.
+- **Each card sets how many times it may be played in one round** (R-PS21, RATIFIED, the author's ruling of 2026-12-30). The default is once; a higher limit is a balance choice stated on the card. Each play takes its own card position and pays its own cost, and three actions a round cap any card at three plays. The lock check (§1.2) counts them.
+- `replay` ∈ {`singleton`, `per_round(n)`}, `n` ∈ {1, 2, 3}, default 1 (this replaces `once_per_round`); `scaling` ∈ {`diminishing`, `snowballing`, `constant`, `contextual`, `n/a`}.
 - Pattern (per the example, §4): a shallow card may be a **singleton**, with its **repeatable / escalating** versions appearing **deeper in the tree** ("additional acceleration upgrades in deeper trees"). **R-C3:** the house rules for which trees default to which scaling.
 
 ---
@@ -86,7 +100,24 @@ Cards set **orders**; the theater **executes** them in real time. Each order fam
 | **Synthesis** | pop-Band-IV conversion targets, wastage handling | output each round once a pop-Band-IV forge exists |
 | **Fortification** | per-hex hardening | builds up `over_time` |
 
-**R-C5:** the precedence algebra — when two orders touch the same state (e.g., two expansion biases, or a card vs. The Compass), how do they compose (override / sum / most-recent / weighted)? This is load-bearing for determinism.
+### 5.1 `RATIFIED` · How writes to the same state combine (R-C5, the author's ruling of 2026-12-30)
+
+The rule attaches to the **kind of write** a card makes, and an order family inherits it from its writes. All cards in one card step read the same pre-step state (R-PS9, `Hyades_presentation.md` §5 WP5) and combine by this table:
+
+| Kind of write | Rule | In the engine today |
+|---|---|---|
+| Scale a rate | multiply the factors | `GrowthRate`, `BiosphereRegen`, `WriteWorks` |
+| Add to a count | sum, then apply the limit once | `SurveyVehicles` |
+| Raise a floor | take the largest | `MissileSentries`, the `ArmedFrontier` reserve |
+| Shares of a total | add weights, then normalize (`Hyades_industry.md` §6.1) | the works allocation and color mix |
+| Unlock, reveal or switch on | union | `UnlockDesign`, `DiscloseScans`, the `ArmedFrontier` switches |
+| Set a value outright | the player's later card replaces the earlier one | `ReinvestBias`, `SuperSupply`, `WriteDesignBill` |
+
+- **A card sets a value outright only for its own player.** A player has at most one card in a step, so two set writes never meet in one step.
+- **A card may change another empire's value, as an exception, and that change is always relative**: a factor or an addition, never a set value. Relative changes from several seats combine without canceling one another out, and without reading seat index.
+- **Different kinds of write on one value** (*proposed*; it follows from the two rules above but the author has not ruled on it): start from the last value set, or the base value if none was; multiply by every factor; add every addition; then apply floors and limits. The factors and additions are stored apart from the set value, so a player who later sets the value again does not erase a rival's relative change.
+- Floating-point products and sums accumulate in `CardId` order, never play order, so the last bits do not depend on the seats (`Hyades_industry.md` §6.5).
+- *Not built:* the engine applies cards one after another in seat order (#442). `DiscloseScans` must publish the scans as they stood before the step; applied in sequence, one disclosure can pass on what another delivered in the same step.
 
 ---
 
@@ -95,7 +126,7 @@ Cards set **orders**; the theater **executes** them in real time. Each order fam
 Every card has a **deterministic value function** `V(card, target, theater_state)` over its finite legal targets, and the engine can compute the **argmax target** — *where the card's value is largest.* The player may pick a different target for whole-game-strategy reasons, but the value itself is **deterministic**.
 
 - **`value_model`** (per card) names the quantity `V` measures (e.g., Δ projected output, Δ expected combat losses avoided, Δ counter-coverage) and how the best target is found (argmax over the finite set).
-- **Determinism coexists with yomi.** Determinism is in **resolution**, not **information**: orders are still **hidden and simultaneous** (cmd's meso layer), so you are betting on the opponent's concealed order. The engine's argmax assumes a *believed* opponent state; the real game is choosing well under that uncertainty. So `V` being deterministic does **not** collapse the bluff. **R-C6:** the theater-state vector `V` reads from, and whether `V` is exact or an estimator.
+- **Determinism coexists with yomi.** Determinism is in **resolution**, not **information**: orders are still **hidden and simultaneous** until transmission (cmd's meso layer; after transmission every card is public, `Hyades_presentation.md` S5), so you are betting on the opponent's concealed order. The engine's argmax assumes a *believed* opponent state; the real game is choosing well under that uncertainty. So `V` being deterministic does **not** collapse the bluff. **R-C6:** the theater-state vector `V` reads from, and whether `V` is exact or an estimator.
 
 ---
 
@@ -115,7 +146,7 @@ To author the full list and run §7, these must be specified — most belong in 
 1. **Hull / class taxonomy + stats** — so "all new hulls," class restrictions, and acceleration are well-defined (Banks-style naming still open). *(blocks R-C4 and most Technology/Warfare/Production cards.)*
 2. **Production model** — build rates, the pop→class gating table (R-P2), foundry output, the mobile-dock exception.
 3. **Counter-graph numbers** — the weapon/defense/acceleration interaction matrix, so combat resolves deterministically and `V` for combat cards is computable (sim §5).
-4. **Autopilot order semantics + precedence** (R-C5) and **realization curves** (R-C2) per family.
+4. **Autopilot order semantics** (precedence is settled, §5.1) and **realization curves** (R-C2) per family.
 5. **Trade / diplomacy resolution** — how lanes, partner-K lift, and pacts resolve each round (R-A3).
 6. **The `V` inputs** — the theater-state vector, and the **MC autopilot policy** (R-C6, R-C7).
 7. **Synthesis logistics** — supply-chain transit vs. abstract adjacency (R-M5), wastage handling.
@@ -125,7 +156,7 @@ Until 1–4 exist, cards beyond round 1 can be *named and slotted* (saga beats) 
 ---
 
 ## 9. Ratification points
-- ~~**[R-C1](https://github.com/dwindlehop-pixel/hyades-4x/issues/148)** closed list of legal `target_rule` kinds~~ — **resolved (§1.1)** · **[R-C2](https://github.com/dwindlehop-pixel/hyades-4x/issues/149)** realization curves per order family · **[R-C3](https://github.com/dwindlehop-pixel/hyades-4x/issues/150)** scaling house-rules per tree · **[R-C4](https://github.com/dwindlehop-pixel/hyades-4x/issues/151)** lock the engine-efficiency example (magnitude/class/singleton) once hulls exist · **[R-C5](https://github.com/dwindlehop-pixel/hyades-4x/issues/152)** order precedence algebra · **[R-C6](https://github.com/dwindlehop-pixel/hyades-4x/issues/153)** `V` state-vector + exact-vs-estimator · **[R-C7](https://github.com/dwindlehop-pixel/hyades-4x/issues/154)** balance metrics + thresholds
+- ~~**[R-C1](https://github.com/dwindlehop-pixel/hyades-4x/issues/148)** closed list of legal `target_rule` kinds~~ — **resolved (§1.1)** · **[R-C2](https://github.com/dwindlehop-pixel/hyades-4x/issues/149)** realization curves per order family · **[R-C3](https://github.com/dwindlehop-pixel/hyades-4x/issues/150)** scaling house-rules per tree · **[R-C4](https://github.com/dwindlehop-pixel/hyades-4x/issues/151)** lock the engine-efficiency example (magnitude/class/singleton) once hulls exist · ~~**[R-C5](https://github.com/dwindlehop-pixel/hyades-4x/issues/152)** order precedence algebra~~ — **resolved (§5.1)** · **[R-C6](https://github.com/dwindlehop-pixel/hyades-4x/issues/153)** `V` state-vector + exact-vs-estimator · **[R-C7](https://github.com/dwindlehop-pixel/hyades-4x/issues/154)** balance metrics + thresholds
 
 ---
 

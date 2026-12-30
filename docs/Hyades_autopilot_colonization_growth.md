@@ -403,6 +403,16 @@ The mechanism generalises: **a score of the form `value / cost` is a rate, true
 in steady state, and says nothing about the years spent saving for an indivisible
 purchase.**
 
+**5.9a `RATIFIED` — demand is this hauler's share of its center** (T-99, the
+author's ruling of 2026-12-01). The demand side of `min(supply, demand)` is
+`fabrication_rate / (n + 1)`, where `n` is the haulers in role `Freighter`
+whose destination is the center (`Simulation::haulers_bound`, a census kept on
+every role and destination write) and the `+ 1` is the hauler being built. It
+was the center's whole fabrication rate, which is an upper bound per hauler. No
+new constant. Of three readings of demand measured, this one scored highest:
+composite +3.44% ± 0.57, 8/8 seeds, with General hauler orders 757 → 124 and
+hauler spend −58% at unchanged freight delivered (appendix §D.69).
+
 **5.10 `OPEN` — R-AC9: "nearest production center" under light-lag** — true
 nearest or nearest-known. Today true nearest, which is a design law #15 concern
 of the same family as T-34.
@@ -460,6 +470,21 @@ Monte-Carlo-tuned magnitude moves.** **T-88.** Before it, shrinking the tick did
 not integrate the same economy more finely, it ran a fifty-times-faster one.
 
 **If a knob's doc comment says `1/cycle`, changing the cycle changes the knob.**
+
+**6.2a `RATIFIED` — a population band crossing is an event, not a tick
+discovery** (T-95, the author's ruling of 2026-12-01). After each economy step
+the engine solves the closed-form logistic (§6.3) for the time the population
+reaches the next band edge between it and `K`,
+`t = ln(E·(K − x) / (x·(K − E))) / r` with `r = growth_rate /
+rate_reference_years` per year, and raises `BandCrossing` there if it falls
+before the next tick. The crossing advances the economy (the `$` faucet, the
+center's own mining, growth) by the years since the last step and asks a
+waiting decision; the tick then advances the remainder of its cycle, so an
+interval with no crossing is advanced by exactly `cycle_years`. At most one
+crossing per center per interval. Measured neutral on the tree composite at
+`cycle_years = 5` (+0.29 ± 0.41, 8 seeds) for about 2% more events; it does
+**not** make a 10-yr tick affordable, which costs 8.6% composite with or
+without it (appendix §D.68). **`cycle_years` stays 5.**
 
 **6.3 `RATIFIED` — population growth is the closed-form logistic, not an Euler
 step.**

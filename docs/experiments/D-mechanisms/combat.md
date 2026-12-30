@@ -1029,3 +1029,86 @@ paths outside bit-identity.
 
 **Cost:** determinism target 43.1 s debug, one run, against ~43 s before the
 change (one run each; not resolved).
+
+## D.70 T-140 — the sentry ratio and the launch threshold, swept
+
+*Supports technology §9 (R-TECH24) and warfare §8.22 (R-WAR44). Bed: the
+R-WAR47 card bed. Three seats: seat 0 plays the missile card (`TIER0[13]`),
+seat 1 plays the first Warfare card (`TIER0[15]`), and seat 2 plays nothing.
+Cards are played at the first barrier (200 yr) through `apply_orders`. The
+horizon is 800 yr, with seeds 1, 7, 42, 31337, 2, 3, 5 and 11, and `κ = 3`
+throughout. Each arm is a scratch build of `main` at `2d39a7a` that never
+landed: it sets the ratio the card writes, or a multiplier `m` in
+`launches_into` (`rounds > m · capacity`). Figures are paired per-seed %
+changes, mean ± standard error over 8 seeds, and all are estimates. "cy" is
+colony-years and "wy" is work-years.*
+
+**The ratio, against `ρ = 0`.** At `ρ = 0` the card is played but no sentry is
+ordered.
+
+| `ρ` | sentries ordered | sentries lost | rounds | seat 0 cy | seat 0 wy | seat 1 cy | seat 1 wy |
+|---|---|---|---|---|---|---|---|
+| 1e-6 | 138 | 5 | 68 | −2.86 ± 0.61 (0/8) | +10.1 ± 14.2 | −0.15 ± 0.25 | +1.8 ± 2.8 |
+| 3e-6 | 551 | 12 | 208 | −2.39 ± 0.61 (1/8) | +11.6 ± 7.7 | +0.12 ± 0.18 | +3.6 ± 3.0 |
+| **1e-5 (shipped)** | 2,186 | 21 | 411 | **−2.29 ± 0.61 (1/8)** | +9.5 ± 11.1 | +0.04 ± 0.48 | +5.8 ± 4.3 |
+| 3e-5 | 6,798 | 49 | 832 | −2.93 ± 0.72 (0/8) | +15.2 ± 16.1 | −0.33 ± 0.19 | +6.3 ± 4.1 |
+| 1e-4 | 17,414 | 85 | 1,882 | −3.73 ± 0.70 (0/8) | +3.9 ± 12.1 | −0.19 ± 0.20 | +4.7 ± 4.5 |
+| 3e-4 | 42,370 | 138 | 1,741 | −5.82 ± 0.56 (0/8) | +12.7 ± 13.1 | −0.19 ± 0.17 | +4.8 ± 4.2 |
+| 1e-3 | 99,512 | 98 | 568 | −8.38 ± 1.11 (0/8) | +23.7 ± 15.8 | −0.11 ± 0.12 | −1.1 ± 3.8 |
+
+The tree composite of seat 0 (the geometric mean of cy and wy) lies within one
+standard error of the shipped arm at every ratio, because wy's standard error
+is 8–16%.
+
+**The launch threshold, against `m = 1` at `ρ = 1e-5`.** At `m = 0`, a post
+fires at every target.
+
+| `m` | rounds | sentries lost | seat 0 composite |
+|---|---|---|---|
+| 0 | 1,604 | 0 | −0.55 ± 1.23 |
+| 0.5 | 514 | 21 | +0.20 ± 0.26 |
+| 2 | 121 | 26 | −1.58 ± 0.84 (2/8) |
+| 4 | 54 | 29 | −0.74 ± 1.21 |
+
+Seat 0's colony-years are −2.25 to −2.39% against `ρ = 0` at every `m`, the
+same as at `m = 1`.
+
+**What the sentries do, and what the Warfare seat takes.** Census at `ρ = 0`
+and `ρ = 1e-5`, with seat 1's card played and with it removed:
+
+- Removing seat 1's card moves seat 0's stock +14.43 ± 5.22% (cy −10.68 ±
+  1.52, wy +49.8 ± 14.7). The Warfare seat costs the missile seat work-years,
+  and its presence raises the missile seat's colony-years.
+- Seat 1 strikes **none** of seat 0's colony ships (`HullWrecked` with role
+  `Colonizer`, by seat 1: 0 on every seed) and makes no `PicketIntercept`.
+  Seat 0's colony launches are 1,834 / 1,838 / 1,837 per run at `ρ = 0`, at
+  `ρ = 1e-5`, and without seat 1's card. Contested foundings are 553 / 553 /
+  568.
+- Seat 1 wrecks **4,708–7,195** of seat 0's hulls per run at `ρ = 0`, and
+  nearly all of them are logged in role `Reserve`. A hull under fire withdraws
+  and re-roles before it is wrecked (the R-WAR47 trap). Sentries at `ρ = 1e-5`
+  cut that to 3,849–6,382: **−24.8% ± 3.3, 8/8 seeds**. Seat 0's missiles
+  wreck 11.4 of seat 1's hulls per run, and seat 1 builds 216 pickets against
+  128 at `ρ = 0`.
+
+**Reading.** These are inferences, stated after the measurements.
+
+- Sentries measurably protect hulls: one in four losses is avoided at the
+  shipped ratio.
+- What they cost is also measured: 2.3–2.9% of the holder's colony-years at
+  any ratio from 1e-6 to 3e-5, rising to 8.4% at 1e-3. That flat floor does
+  not scale with the sentries ordered (138 against 6,798), so it is not the
+  sentries' price. Its cause is not established. The candidates are a fixed
+  cost of having any sentry Design in the production policy, and seat 1's
+  extra pickets. Ablating each would settle it (T-186).
+- Whether the protected hulls are worth that floor is a work-years question,
+  and work-years do not resolve at 8 seeds. The standard error is 8–16%,
+  against a point estimate of +9.5%.
+
+My confidence that no ratio in the swept range beats 1e-5 on the composite is
+moderate. A work-years standard error under 3%, which would take roughly 100
+seeds, would change it.
+
+**Decision taken.** `ρ = 1e-5`, `m = 1` and `κ = 3` stay as they are. No arm
+beat them, and the ratio did not move, so `κ`'s plateau (§D.24) needs no
+re-check. R-TECH24 and R-WAR44 stay open, with this measurement attached.

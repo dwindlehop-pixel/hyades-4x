@@ -231,7 +231,7 @@ fn growth_rate(t: &[f64], x: &[f64], start: f64) -> Option<f64> {
     let my = pts.iter().map(|p| p.1).sum::<f64>() / n;
     let sxx: f64 = pts.iter().map(|p| (p.0 - mt).powi(2)).sum();
     let sxy: f64 = pts.iter().map(|p| (p.0 - mt) * (p.1 - my)).sum();
-    (sxx > 0.0).then(|| sxy / sxx)
+    (sxx > 0.0).then_some(sxy / sxx)
 }
 
 /// Warfare's contrast for seat 0 at each sample, `w` uniform over the others.

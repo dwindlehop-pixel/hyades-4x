@@ -2861,7 +2861,7 @@ a placeholder (R-WAR44).
 | step | rule |
 |---|---|
 | launch | at a missile Design's discharge (its period is the reload, 1 day): a burst of 4 rounds per tube, nearest target first; each round's mass leaves the hold |
-| hold fire | a target is fired on only if the post's ready rounds plus those flying at it exceed the point-defense capacity believed around it (`Standing::launches_into`); a hull that holds fire on everything stops firing until a hull near it moves |
+| hold fire | a target is fired on only if the post's ready rounds plus those flying at it exceed the point-defense capacity believed around it (`Standing::launches_into`) — a threshold of exactly the capacity, swept ×0 to ×4 with no better arm (T-140, appendix §D.70); a hull that holds fire on everything stops firing until a hull near it moves |
 | flight | constant proper acceleration from the launch Δv, `x(t) = Δv·t + (√(1 + (a·t)²) − 1)/a`; reach is `x` at burnout |
 | arrival | a miss if the target is gone or has left the reach; else point defense, then the warhead through the beam's own damage, wreck and fleet-decision path |
 | point defense | decided when the round enters the widest point-defense range (`EventKind::MissileEnters`): each defender has it inside its own range for `range / speed`; killing it takes `⌈structure / (power · period)⌉` discharges shared over its mounts, one round at a time; the defender that finishes soonest commits its mounts for that interval, if it finishes before impact, and its discharges in that interval deliver nothing at hulls. The round is stopped if that defender is still there at impact |
