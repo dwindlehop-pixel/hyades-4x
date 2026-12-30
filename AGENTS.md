@@ -28,7 +28,16 @@ relay-only seats, the relay-load rules and the host's kick after the start; the 
 amendments to netcode; read its §9 before treating netcode §10 as the
 plan.
 
-**`docs/Hyades_industry.md` (Rev 1)** is the newest spec and the one that
+**`docs/Hyades_presentation.md` (Rev 6)** is the author's spec for what
+players and spectators see: one presentation for both, the only secret being
+cards locked and not yet transmitted, three card steps per round in the order
+each player chose, a viewer-controlled playback at a default of 2.5 yr/s, and a
+standing indicator over the six tree stocks. **Read its §1 before changing
+anything displayed, logged or revealed**, and its §10 before building on its
+round structure: five of its rulings conflict with ratified decisions in the
+sessions, interface, netcode and command-cards specs, and those are open.
+
+**`docs/Hyades_industry.md` (Rev 1)** is the newest economic spec and the one that
 **amends the planet model**: `K = min(hab, bio_max)` — infrastructure leaves the
 carrying-capacity minimum and becomes an industrial stock that mines and
 fabricates. Read §1 before touching anything economic, because it invalidates two

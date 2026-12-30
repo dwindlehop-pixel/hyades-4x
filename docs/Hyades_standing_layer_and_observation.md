@@ -12,8 +12,7 @@ and amends `Hyades_command_cards.md` (cmd §), `Hyades_galaxy_and_autopilot.md`
 
 ## 0. The six structural changes
 
-1. **Every card is a tree card.** The First Principles class (The Compass, The
-   Pattern) and the Common Acts class (The Open Hand, Open Skies, The Aegis)
+1. **Every card is a tree card.** The First Principles class (The Pattern) and the Common Acts class (The Open Hand, Open Skies, The Aegis)
    are deleted. Doctrine and Design become *state written by tree cards*, not
    cards themselves.
 2. **Tier 0 is ungated.** All six mouths are open from game start; their cards
@@ -66,9 +65,9 @@ more weight than it did.
 
 *Supersedes:* galaxy §8's derived 11-card round-1 list, which becomes 18
 tier-0 cards (3 slants × 6 trees) plus tier-1 reaches, and nothing else.
-Galaxy §6's autopilot table lists The Compass as the round-1 override for
-Explore/Expand/Build and The Pattern for Exterminate/defend; all four rows now
-take tree-card overrides.
+Galaxy §6's autopilot table listed First Principles cards as the round-1
+overrides for Explore/Expand/Build and The Pattern for Exterminate/defend; all
+four rows now take tree-card overrides.
 
 ---
 
@@ -279,6 +278,16 @@ mechanism with a separate enforcement point, and neither subsumes the other.
 **Politics has nothing to write to (R-O27).** The `Doctrine` struct has no
 diplomatic fields — no trade lanes, partners, or pact state. Same gap as
 galaxy §6's R-A3.
+
+**Doctrine holds minerals for locked cards (RATIFIED, `Hyades_presentation.md`
+§5 WP5).** Between a card's lock and its card step the simulation runs for up to
+two card steps, and the player's own autopilot builds from the same stockpiles,
+so the minerals of locked cards are held against the autopilot and released if
+the card fails; Doctrine can hold minerals for future use, including for new
+cards. A reservation that the game state makes fail sends its card to the
+step-start check. **What "degrade gracefully" means, and how it is tested, is
+this spec's to define and is OPEN** — the presentation spec defers it here, and
+nothing in `Doctrine` reserves minerals today.
 
 ---
 
@@ -1164,7 +1173,7 @@ is why exotic synthesis is pair production (§9.6).
 | Claim | Status |
 |---|---|
 | galaxy §8 — the 11-card round-1 list | **superseded** by 18 tier-0 cards + tier-1 reaches |
-| galaxy §6 — Compass/Pattern as round-1 overrides (4 rows) | **superseded**; tree cards take those rows |
+| galaxy §6 — First Principles cards as round-1 overrides (4 rows) | **superseded**; tree cards take those rows |
 | cmd §5 — "the yomi tell is the cards themselves" | **amended**: the tell is the fleet and the drawdown, lagged and scoped |
 | sim §5 — is the counter-graph a DAG or does it carry cycles? | **answered**: ladder at turn 0, player-authored cycles thereafter (R-O48) |
 | roles §4.1 — Scout eligible only for Contact hulls | **superseded** by permissive eligibility (R-O44) |
@@ -1172,7 +1181,7 @@ is why exotic synthesis is pair production (§9.6).
 | Opening-space rev 1 §7.1 — neighbor count carries no variation | **amended**: true of the count, false of adjacency share |
 | Opening-space rev 2 — the `3/n` selectivity ladder and gate-card predicate | **superseded** by E3 |
 | Common Act symmetry work (R-O7, R-O14, R-O15, R-O20) | **moot** — the class is deleted |
-| R-O1, R-O2 (Compass/Pattern menus), R-O18 (two-gate predicate) | **moot** — no such cards |
+| R-O1, R-O2 (First Principles menus), R-O18 (two-gate predicate) | **moot** — no such cards |
 | R-O26 (Doctrine/Design concealment asymmetry) | **resolved** by §6.2's acceleration model |
 | R-O35 (which Magenta tree flips to Doctrine-lean), R-O36, R-O46 | **withdrawn** — lean is magnitude, not count |
 | R-V8 (Vehicle⇄Unit toggle) | **resolved**: roster-add, then free toggle (R-O45) |

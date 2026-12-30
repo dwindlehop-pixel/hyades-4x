@@ -64,6 +64,8 @@ win-condition is holding what you already took).
 
 The **simulation is the micro** (target acquisition, defense, formation, repositioning, encirclement, retreat); the player reads it to run the **yomi engine** and pulls **macro** levers. Hyades is a **digital board game** (Inis / 878 Vikings line), **not a CCG** — it borrows the *strategic vocabulary* (archetypes, tempo, combo) but **no card-game machinery** (no traps, no deck-building, no hand/card-advantage, no filler). The card test: **inject a spatial verb that reshapes board state at empire scale** — **War Sun is the gold standard**; abstract threshold "cards" are banned. Two layers of agency: a **standing layer** (doctrine + design, §2) and a **played layer** (build a board-object · a consequential cross-player act · unlock/play a tree node). **There is no free action and no free probe:** three a round, and reaching a not-yet-unlocked node costs **base + 1** and **unlocks it** (§5) — so every play is a real commitment and every turn carries real opportunity cost. Cards **tell the civilization's story**; descending a tree authors it and the theater renders it.
 
+**Cards in a round** (`Hyades_presentation.md` §5 WP5, RATIFIED). A player spends **exactly three actions** a round (the author's ruling, 2026-12-29). Most cards have a base cost of **1 action**; some cost **2 or 3** for balance, and a card's base cost may depend on the simulation state or the tree. A reach adds 1 (base + 1, §0). So a round holds one, two or three cards. The player chooses them **and their order** and locks all of them together; the order is the chronological order of their effect, and the engine never reorders it. A player's own cards may build on each other: card 1 can reach a node and card 2 play from it in the same round. A card step is a card position: step *k* applies each player's *k*-th card, whatever it costs (R-PS23). An action cost is fixed at lock (R-PS25). **Requirement on every tree (R-PS24, RATIFIED):** in every state a player can reach, legal and affordable cards totaling exactly three actions are available to lock, so there is no voluntary pass.
+
 ---
 
 ## 2. Production & fleet design — the counter-as-yomi engine *(carried — condensed)*
@@ -111,6 +113,8 @@ land-grab whose win-condition is holding what you already took), and
 Production is back-loaded *and* Proactive (no shallow rush, but its late game
 is still about acting, not answering).
 
+**The six trees, not the 120+ cards, are a first-time viewer's vocabulary** (`Hyades_presentation.md` §5 WP4, RATIFIED).
+
 **Depth is tuned independently per tree:** a tree too strong in playtest gets **deeper** (more lead time to its win), one too weak gets **shallower**. Branching fills the trees, leaves room for cross-tree combos, gives each branch a **distinct board signature** (the yomi tell), and lets each path tell its own story.
 
 ---
@@ -119,11 +123,11 @@ is still about acting, not answering).
 
 **Accessed vs unlocked.** Within each tree a node is **unlocked** (you've descended into it; its cards cost normal price) or **accessed** (its parent is unlocked but it is not — the frontier). **The accessed frontier is every child of an unlocked node** — and because the tree branches, that includes the **sibling branches at equivalent depth** you passed over, not just the next node down. The six **mouths are accessed at game start.**
 
-**One act — reaching a node unlocks it.** To play a card from an accessed node, pay its **base cost + 1** (the +1 once **per node, not per card**). That play **unlocks** the node: thereafter its cards are base cost and **its** children become the new frontier. There is **no separate, reversible "splash"** — every reach is a real, permanent commitment, and you can never reach a node whose parent isn't unlocked, so you only ever advance one step past your frontier.
+**One act — reaching a node unlocks it.** To play a card from an accessed node, pay its **base cost + 1** (the +1 once **per node, not per card**). That play **unlocks** the node: thereafter its cards are base cost and **its** children become the new frontier. **A card that fails at the start of its card step** spends its actions, including the +1 for reaching its node, but not its minerals; its node stays locked, and a later card of the same player that depends on that node fails too (`Hyades_presentation.md` §5 WP5, RATIFIED). That leaves no free probe: a failed reach still costs actions. There is **no separate, reversible "splash"** — every reach is a real, permanent commitment, and you can never reach a node whose parent isn't unlocked, so you only ever advance one step past your frontier.
 
 **The clock is intrinsic to the cost.** Three actions a round, and a reach costs **base + 1**, so you can open **about one new node a round** — no separate cap needed. A win-object sits **4–10 nodes deep**, so a full descent is **~4–10 rounds**; across a 30–45-minute game you take only **one or two trees to full depth**, plus shallow reaches elsewhere. *(This is the corrected arithmetic behind the retired "bank an action" line — there is no banking and no free probe; reaching costs an action and commits.)*
 
-**Routing rule:** peaceful presence is free (co-locate, pass, scout, escort; **trade in minerals/supers is deliberately frictionless**). A **consequential act on another player's hex/assets/population** requires a node **deep enough for that act**, and the act's **method selects the tree** (force → Warfare; settle-into/assimilate → Politics; seize value → Production; raid/steal → a **cross-tree** card on two trees). **Everything manifests immediately** in the theater — no hidden commitment.
+**Routing rule:** peaceful presence is free (co-locate, pass, scout, escort; **trade in minerals/supers is deliberately frictionless**). A **consequential act on another player's hex/assets/population** requires a node **deep enough for that act**, and the act's **method selects the tree** (force → Warfare; settle-into/assimilate → Politics; seize value → Production; raid/steal → a **cross-tree** card on two trees). **Everything manifests** in the theater at the card's own card step — no hidden commitment past transmission. *(Amended by `Hyades_presentation.md` §5 WP5: a card is hidden from lock until transmission, then takes effect at its card step, up to two card steps — about 100–200 simulated years at the default speed, an estimate — after transmission.)*
 
 **The yomi tell is the cards themselves.** *(**Amended** by
 `Hyades_standing_layer_and_observation.md` §6.5: the tell is the **fleet and the
@@ -137,6 +141,8 @@ so a feint costs something — stands.)* Because every reach commits, there is n
 ---
 
 ## 6. The trees — archetype blends + win-objectives *(table ratified; objects are placeholders)*
+
+Each objective's quantity — the stock a tree accrues and the standing indicator reads — is defined in `Hyades_trees_and_card_value.md` §2.3: colony-years (Expansion), relative colony-years (Warfare), work-years (Growth), fleet-years in volume (Production), capability-years (Technology), own plus earned share (Politics). See `Hyades_presentation.md` WP2 and R-PS14.
 
 **Win-objective** = the condition that wins (skilled play); the **object** in parentheses is a placeholder Strange Matter board-piece at the deepest leaf, telegraphing it. Objectives are ratified; objects are first-pass.
 
@@ -188,7 +194,7 @@ Absent by design: Concentrate Fire, Encircle, Run Them Down, Picket — those ar
 - **[R-2](https://github.com/dwindlehop-pixel/hyades-4x/issues/156) · The action economy & branching** (§4–5) — *resolved:* **splash and unlock are one act** — reaching a node costs **base + 1** and unlocks it (no reversible probe; zero distinction, to fuel the yomi engine); the +1 is **per node, not per card**; the clock is **intrinsic to the cost** (~one new node/round); **depth (4–10) and branching are per-tree balance knobs** shaped by the tree's branching class (front-loaded/back-loaded); a deep proactive-flavored node is allowed but **trades value for tempo**; the win-object carries the tree's stated Identity (§0 rev 9). **Still open:** the **combo-strength target** (single-tree play must be losing) and the **actual per-tree depth/branch numbers** — playtest outputs (R-5).
 - **[R-3](https://github.com/dwindlehop-pixel/hyades-4x/issues/157) · How far folded into doctrine** (§7) — Settle/Pioneer/Develop/Prospect → standing doctrine; defense as a board-object (Citadel). Confirm the abstraction, and ship-class **naming**.
 - **[R-4](https://github.com/dwindlehop-pixel/hyades-4x/issues/158) · Where backbone + production live** (§2–3) — migrate these how-it-works premises into the sim model?
-- **[R-5](https://github.com/dwindlehop-pixel/hyades-4x/issues/159) · The full clock math** — three actions, one unlock/round, depth 4–10, ≈3 cards/node, and win-object build times must net out to a **first elimination ~10–20 min** and a **full game 30–45**. The first thing the sims (sim §5) should pin.
+- **[R-5](https://github.com/dwindlehop-pixel/hyades-4x/issues/159) · The full clock math** — three actions, one unlock/round, depth 4–10, ≈3 cards/node, and win-object build times must net out to a **first elimination ~10–20 min** and a **full game 30–45**. The first thing the sims (sim §5) should pin. The presentation's planning, highlight and run durations and the round count (R-PS2, `Hyades_presentation.md` §5 WP5) feed this arithmetic.
 - **[R-6](https://github.com/dwindlehop-pixel/hyades-4x/issues/160) · Sim-model line** — the peaceful-default + consequential-act-not-routing rule wants one line in sim §0a/§3.
 
 ---

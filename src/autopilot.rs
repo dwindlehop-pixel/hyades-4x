@@ -187,8 +187,8 @@ pub struct Doctrine {
     pub colonizer_policy: ColonizerPolicy,
 
     // --- Exploit / Growth (the build cycle, autopilot-doc §6) ---
-    /// Base productivity step per build cycle. `0.20` is the doctrine value The
-    /// Compass retunes (autopilot-doc §6, R-AC11).
+    /// Base productivity step per build cycle. `0.20` is the doctrine value a
+    /// card may retune (autopilot-doc §6, R-AC11).
     pub productivity_step: f64,
     /// Logistic growth rate `r` for population toward `K` per cycle.
     ///
