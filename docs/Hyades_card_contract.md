@@ -69,10 +69,10 @@ A properly designed card **issues an instant, global order**: the moment it reso
 
 ## 3. Replay & scaling
 
-Some cards are **singletons** (played once, ever); others may be **played again — at most once per round — for additional effect.** The marginal effect is **diminishing, snowballing, or constant**, and which one depends on the **tree, the whole-game strategy, the node depth, and the theater state** (so the same scaling tag can behave differently in different games).
+Some cards are **singletons** (played once, ever); others may be **played again — once per round unless the card states a higher limit — for additional effect.** The marginal effect is **diminishing, snowballing, or constant**, and which one depends on the **tree, the whole-game strategy, the node depth, and the theater state** (so the same scaling tag can behave differently in different games).
 
-- *Open (R-PS21):* whether one `once_per_round` card may be played twice in a round, with two of the player's three actions.
-- `replay` ∈ {`singleton`, `once_per_round`}; `scaling` ∈ {`diminishing`, `snowballing`, `constant`, `contextual`, `n/a`}.
+- **Each card sets how many times it may be played in one round** (R-PS21, RATIFIED, the author's ruling of 2026-12-30). The default is once; a higher limit is a balance choice stated on the card. Each play takes its own card position and pays its own cost, and three actions a round cap any card at three plays. The lock check (§1.2) counts them.
+- `replay` ∈ {`singleton`, `per_round(n)`}, `n` ∈ {1, 2, 3}, default 1 (this replaces `once_per_round`); `scaling` ∈ {`diminishing`, `snowballing`, `constant`, `contextual`, `n/a`}.
 - Pattern (per the example, §4): a shallow card may be a **singleton**, with its **repeatable / escalating** versions appearing **deeper in the tree** ("additional acceleration upgrades in deeper trees"). **R-C3:** the house rules for which trees default to which scaling.
 
 ---

@@ -694,7 +694,7 @@ Each code is a GitHub issue labeled `decision: needs ratification` and `spec: pr
 | R-PS18 | [#427](https://github.com/dwindlehop-pixel/hyades-4x/issues/427) | ~~The simulated length of a card step, pinned in simulation years in the genesis ruleset, and its relation to `years_per_round`~~ — resolved: four phases of 100 yr, a card at the start of the first three (WP5); tuned later by #457 | — |
 | R-PS19 | [#428](https://github.com/dwindlehop-pixel/hyades-4x/issues/428) | ~~What the verification policy does with a card illegal at lock~~ — resolved: the first one ejects the seat to the autopilot (net §5.1) | — |
 | R-PS20 | [#429](https://github.com/dwindlehop-pixel/hyades-4x/issues/429) | Transport and rate limits for the audience layer | WP6 |
-| R-PS21 | [#430](https://github.com/dwindlehop-pixel/hyades-4x/issues/430) | May one `once_per_round` card be played twice in a round, with two of the player's three actions? | WP5, contract §3 |
+| R-PS21 | [#430](https://github.com/dwindlehop-pixel/hyades-4x/issues/430) | ~~May one `once_per_round` card be played twice in a round?~~ — resolved: each card sets its limit, once by default (contract §3) | — |
 | R-PS23 | [#453](https://github.com/dwindlehop-pixel/hyades-4x/issues/453) | ~~How card steps map to a card that costs two or three actions~~ — resolved: a step is a card position (WP5) | — |
 | R-PS24 | [#454](https://github.com/dwindlehop-pixel/hyades-4x/issues/454) | ~~What fills actions that no legal card fills~~ — resolved: tree design guarantees three actions are always available (WP5) | — |
 | R-PS25 | [#455](https://github.com/dwindlehop-pixel/hyades-4x/issues/455) | ~~When a state- or tree-dependent card cost is read~~ — resolved: fixed at lock (WP5) | — |
