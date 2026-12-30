@@ -100,7 +100,24 @@ Cards set **orders**; the theater **executes** them in real time. Each order fam
 | **Synthesis** | pop-Band-IV conversion targets, wastage handling | output each round once a pop-Band-IV forge exists |
 | **Fortification** | per-hex hardening | builds up `over_time` |
 
-**R-C5:** the precedence algebra — when two orders touch the same state (e.g., two expansion biases, or a card vs. a Doctrine write), how do they compose (override / sum / most-recent / weighted)? This is load-bearing for determinism. **Its same-step case is constrained (R-PS9, RATIFIED; `Hyades_presentation.md` §5 WP5):** two players' cards in one card step read the same pre-step state and combine by one rule per order family, and that rule may not use seat index, so it must be commutative and associative (the result does not depend on the order or grouping of the cards). R-C5 still owes the rule for each family.
+### 5.1 `RATIFIED` · How writes to the same state combine (R-C5, the author's ruling of 2026-12-30)
+
+The rule attaches to the **kind of write** a card makes, and an order family inherits it from its writes. All cards in one card step read the same pre-step state (R-PS9, `Hyades_presentation.md` §5 WP5) and combine by this table:
+
+| Kind of write | Rule | In the engine today |
+|---|---|---|
+| Scale a rate | multiply the factors | `GrowthRate`, `BiosphereRegen`, `WriteWorks` |
+| Add to a count | sum, then apply the limit once | `SurveyVehicles` |
+| Raise a floor | take the largest | `MissileSentries`, the `ArmedFrontier` reserve |
+| Shares of a total | add weights, then normalize (`Hyades_industry.md` §6.1) | the works allocation and color mix |
+| Unlock, reveal or switch on | union | `UnlockDesign`, `DiscloseScans`, the `ArmedFrontier` switches |
+| Set a value outright | the player's later card replaces the earlier one | `ReinvestBias`, `SuperSupply`, `WriteDesignBill` |
+
+- **A card sets a value outright only for its own player.** A player has at most one card in a step, so two set writes never meet in one step.
+- **A card may change another empire's value, as an exception, and that change is always relative**: a factor or an addition, never a set value. Relative changes from several seats combine without canceling one another out, and without reading seat index.
+- **Different kinds of write on one value** (*proposed*; it follows from the two rules above but the author has not ruled on it): start from the last value set, or the base value if none was; multiply by every factor; add every addition; then apply floors and limits. The factors and additions are stored apart from the set value, so a player who later sets the value again does not erase a rival's relative change.
+- Floating-point products and sums accumulate in `CardId` order, never play order, so the last bits do not depend on the seats (`Hyades_industry.md` §6.5).
+- *Not built:* the engine applies cards one after another in seat order (#442). `DiscloseScans` must publish the scans as they stood before the step; applied in sequence, one disclosure can pass on what another delivered in the same step.
 
 ---
 
@@ -129,7 +146,7 @@ To author the full list and run §7, these must be specified — most belong in 
 1. **Hull / class taxonomy + stats** — so "all new hulls," class restrictions, and acceleration are well-defined (Banks-style naming still open). *(blocks R-C4 and most Technology/Warfare/Production cards.)*
 2. **Production model** — build rates, the pop→class gating table (R-P2), foundry output, the mobile-dock exception.
 3. **Counter-graph numbers** — the weapon/defense/acceleration interaction matrix, so combat resolves deterministically and `V` for combat cards is computable (sim §5).
-4. **Autopilot order semantics + precedence** (R-C5) and **realization curves** (R-C2) per family.
+4. **Autopilot order semantics** (precedence is settled, §5.1) and **realization curves** (R-C2) per family.
 5. **Trade / diplomacy resolution** — how lanes, partner-K lift, and pacts resolve each round (R-A3).
 6. **The `V` inputs** — the theater-state vector, and the **MC autopilot policy** (R-C6, R-C7).
 7. **Synthesis logistics** — supply-chain transit vs. abstract adjacency (R-M5), wastage handling.
@@ -139,7 +156,7 @@ Until 1–4 exist, cards beyond round 1 can be *named and slotted* (saga beats) 
 ---
 
 ## 9. Ratification points
-- ~~**[R-C1](https://github.com/dwindlehop-pixel/hyades-4x/issues/148)** closed list of legal `target_rule` kinds~~ — **resolved (§1.1)** · **[R-C2](https://github.com/dwindlehop-pixel/hyades-4x/issues/149)** realization curves per order family · **[R-C3](https://github.com/dwindlehop-pixel/hyades-4x/issues/150)** scaling house-rules per tree · **[R-C4](https://github.com/dwindlehop-pixel/hyades-4x/issues/151)** lock the engine-efficiency example (magnitude/class/singleton) once hulls exist · **[R-C5](https://github.com/dwindlehop-pixel/hyades-4x/issues/152)** order precedence algebra · **[R-C6](https://github.com/dwindlehop-pixel/hyades-4x/issues/153)** `V` state-vector + exact-vs-estimator · **[R-C7](https://github.com/dwindlehop-pixel/hyades-4x/issues/154)** balance metrics + thresholds
+- ~~**[R-C1](https://github.com/dwindlehop-pixel/hyades-4x/issues/148)** closed list of legal `target_rule` kinds~~ — **resolved (§1.1)** · **[R-C2](https://github.com/dwindlehop-pixel/hyades-4x/issues/149)** realization curves per order family · **[R-C3](https://github.com/dwindlehop-pixel/hyades-4x/issues/150)** scaling house-rules per tree · **[R-C4](https://github.com/dwindlehop-pixel/hyades-4x/issues/151)** lock the engine-efficiency example (magnitude/class/singleton) once hulls exist · ~~**[R-C5](https://github.com/dwindlehop-pixel/hyades-4x/issues/152)** order precedence algebra~~ — **resolved (§5.1)** · **[R-C6](https://github.com/dwindlehop-pixel/hyades-4x/issues/153)** `V` state-vector + exact-vs-estimator · **[R-C7](https://github.com/dwindlehop-pixel/hyades-4x/issues/154)** balance metrics + thresholds
 
 ---
 

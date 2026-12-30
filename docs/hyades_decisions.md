@@ -62,7 +62,6 @@ the issue.
 | R-C2 | [#149](https://github.com/dwindlehop-pixel/hyades-4x/issues/149) | Realization curves per order family |
 | R-C3 | [#150](https://github.com/dwindlehop-pixel/hyades-4x/issues/150) | Scaling house-rules per tree |
 | R-C4 | [#151](https://github.com/dwindlehop-pixel/hyades-4x/issues/151) | Lock the engine-efficiency example (magnitude, class, singleton) once hulls exist |
-| R-C5 | [#152](https://github.com/dwindlehop-pixel/hyades-4x/issues/152) | Order precedence algebra: one rule per order family, commutative and associative across the cards of a step (R-PS9) |
 | R-C6 | [#153](https://github.com/dwindlehop-pixel/hyades-4x/issues/153) | The V state-vector, and exact versus estimator |
 | R-C7 | [#154](https://github.com/dwindlehop-pixel/hyades-4x/issues/154) | Balance metrics and thresholds |
 

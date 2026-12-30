@@ -213,8 +213,9 @@ This is a game-design element, not a visual effect.
   order family** (R-PS9, RATIFIED, the author's ruling of 2026-12-30). Every card
   in the step reads the state as it stood before the step, and the family's rule
   (sum, override and so on) combines their writes. The rule never reads seat
-  index, so permuting the seats does not change the outcome. Which rule each
-  family uses is **R-C5** (OPEN, contract §5).
+  index, so permuting the seats does not change the outcome. The rules are in
+  contract §5.1 (R-C5, RATIFIED); a card that changes another empire's value
+  changes it by a factor or an addition, never by setting it.
 - All cards in a step are highlighted **at once**, each at its own target, with
   a list the viewer can select from. A step in which a player has no card is
   shown as such: a player whose one card costs three actions has a card in step
@@ -637,7 +638,7 @@ have the same result.
    WP5 requires that all cards in a step apply together with no seat first.
    **Resolved (R-PS9, RATIFIED):** cards in a step read the same pre-step state
    and combine by a rule per order family, which does not use seat index (WP5).
-   The rule for each family is R-C5 (OPEN).
+   The rules are in contract §5.1 (R-C5, RATIFIED).
 6. **The two legality failures need different handling.** Net §5.1 turns every
    illegal order into a pass. A card that is illegal at lock cannot come from an
    unmodified client, so it should trigger the verification policy (**R-PS19**,
@@ -684,7 +685,7 @@ Each code is a GitHub issue labeled `decision: needs ratification` and `spec: pr
 | R-PS6 | [#420](https://github.com/dwindlehop-pixel/hyades-4x/issues/420) | Minimum text size | WP4 |
 | R-PS7 | [#421](https://github.com/dwindlehop-pixel/hyades-4x/issues/421) | Standing indicator: weights, acceptable agreement and compute cost | WP2 |
 | R-PS8 | [#422](https://github.com/dwindlehop-pixel/hyades-4x/issues/422) | Commitments that a quorum can open | §7.2 items 1, 4 |
-| R-PS9 | [#423](https://github.com/dwindlehop-pixel/hyades-4x/issues/423) | ~~Conflict rule for cards in the same step~~ — resolved: combine per order family from the same pre-step state (WP5); each family's rule is R-C5 | — |
+| R-PS9 | [#423](https://github.com/dwindlehop-pixel/hyades-4x/issues/423) | ~~Conflict rule for cards in the same step~~ — resolved: combine per order family from the same pre-step state (WP5); the rules are in contract §5.1 (R-C5) | — |
 | R-PS14 | [#424](https://github.com/dwindlehop-pixel/hyades-4x/issues/424) | Warfare's negative stock in the score; Technology and Politics until built | WP2 |
 | R-PS16 | [#425](https://github.com/dwindlehop-pixel/hyades-4x/issues/425) | Players' time allowance before a timeout vote | WP5, net §5.2 |
 | R-PS17 | [#426](https://github.com/dwindlehop-pixel/hyades-4x/issues/426) | Display order of empires that score 0 | WP2 |
