@@ -327,8 +327,10 @@ C-2, resolved 2026-12-30).*
   `viewer/src/app.rs`; RATIFIED, the author's ruling of 2026-12-30), whatever
   its length and zoom, framed on its `focus` when it has one. A file opens
   paused; a demo opens playing (§2). The rate menu multiplies the default by
-  ×1/256 to ×256 in steps of 4. At the default the `beams` and `sentries`
-  demos, 3 years long, end after 1.2 s (exact; appendix §D.71.9).
+  ×1/256 to ×256 in steps of 4. Opening a replay sets the menu to ×1, except
+  that the `beams` and `sentries` demos open at **×1/64** (0.039 yr/s;
+  RATIFIED, the author's ruling of 2026-12-30): they are 3 years long, and
+  last 77 s at that rate against 1.2 s at the default (appendix §D.71.9).
 - **Frame pacing** (ruling 31; T-173): the page draws at most
   `targetFps` frames a second — **60, or 30 where the primary pointer is
   coarse** (`(pointer: coarse)`, a phone or tablet), or as the link's `fps=30`

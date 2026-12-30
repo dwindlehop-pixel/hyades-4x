@@ -292,7 +292,8 @@ there. 2.5 yr/s is the engine's throughput floor (`AGENTS.md` §7, T-24), a lowe
 bound on how fast the engine must simulate, and the ruling stands on its own. At
 the default, each phase of a round covers 100 years in 40 s (exact). All
 durations in this document assume the default. **A live match, a replay and a
-demo all open at it** (the author's ruling of 2026-12-30, §10 C-2).
+demo all open at it** (the author's ruling of 2026-12-30, §10 C-2), except the
+two 3-year fight demos, which open at ×1/64 of it (interface §4).
 
 **Fast forward is how an advanced player buys planning time, and the default is
 for a first-time player (RATIFIED, the author's ruling of 2026-12-30).**
@@ -710,7 +711,7 @@ elsewhere. Neither side is edited to match the other until the author rules.
 | # | This spec | Other spec | Settled by |
 |---|---|---|---|
 | ~~C-1~~ | ~~Rounds of 123–195 s, 9–22 per match; card steps of 50–100 simulated years~~ | ~~Sessions §4.3.1: a 180 s floor per round and 10 barriers; the engine's 400-year round~~ | **Resolved by the author (R-PS18, 2026-12-30):** four phases of 100 yr keep the 400-year round and 10 barriers; a round is 223–235 s (estimate), above the 180 s floor |
-| ~~C-2~~ | ~~Default playback 2.5 yr/s for every viewer (R-PS4)~~ | ~~Interface §4: a replay opens at a rate that plays it through in 60 s or slower (*placeholder*), bounded by `OPENING_SCREEN_SPEED` (*proposed*)~~ | **Resolved by the author (2026-12-30):** 2.5 yr/s everywhere; interface §4's opening rule is retired. Built (#458) |
+| ~~C-2~~ | ~~Default playback 2.5 yr/s for every viewer (R-PS4)~~ | ~~Interface §4: a replay opens at a rate that plays it through in 60 s or slower (*placeholder*), bounded by `OPENING_SCREEN_SPEED` (*proposed*)~~ | **Resolved by the author (2026-12-30):** 2.5 yr/s everywhere; interface §4's opening rule is retired. Built (#458). The author's exception of the same day: the 3-year demos `beams` and `sentries` open with the rate menu at ×1/64 |
 | C-3 | R-PS8 shares: N − 1 frames per seat per round | Sessions §4.3.1 rule 1: two events per seat per round (ruling 10) | R-PS8 (e.g. shares ride inside the `COMMIT` event) |
 | ~~C-4~~ | ~~R-NET4 fix: `target_ref` 16 bits~~ | ~~Net §4.2: an 18-seat empire set is an 18-bit mask~~ | **Resolved by the author (R-NET4, 2026-12-29):** 10 + 3 + 29 bits per card; the 18-bit mask fits (net §4.2) |
 | ~~C-5~~ | ~~Up to three cards per round~~ | ~~Cmd §1: three actions per round~~ | **Resolved by the author (2026-12-29):** exactly three actions per round; a card costs 1 action at base, some 2 or 3, some state- or tree-dependent; one to three cards a round (WP5). The engine still plays one card per seat per round |

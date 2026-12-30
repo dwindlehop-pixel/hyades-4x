@@ -790,4 +790,5 @@ The durations are exact (span ÷ 2.5); the motions are estimates from one run of
 one window each, and glyph positions are rounded to the tactical mode's pixel.
 `beams` and `sentries` record 3 years, so each ends 1.2 s after it starts, and
 `palette`'s densely recorded first year passes in 0.4 s. At the menu's ×1/64
-(0.039 yr/s) the two 3-year demos last 77 s.
+(0.039 yr/s) the two 3-year demos last 77 s; the author chose that opening for
+them on 2026-12-30.
