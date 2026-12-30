@@ -314,15 +314,12 @@ match. The engine's rate in the browser is not measured (sessions §6).
   agree on round boundaries and on nothing finer.
 - Playback changes presentation. It never changes the simulation or any other
   client.
-- **Slow must go far enough to show a fight.** A fight lasting 0.1 year takes
-  about 2 frames at the default speed and 60 frames per second (estimate). The
-  replay records a fight's frames 0.02 yr apart (interface §3), so drawing one
-  recorded fight frame per displayed frame is 1.2 yr/s, about 2 times slower
-  than the default. Rev 6 stated the bound as one 0.0005-year combat tick per
-  frame (0.03 yr/s, 83 times slower than the default); 0.0005 yr is the arena's
-  integration step, and the simulation fires on discharge events (warfare
-  §8.19.7), so the bound is restated against the replay's frame spacing. Whether
-  slow playback must reach 0.03 yr/s regardless is part of **R-PS2**.
+- **Slow playback reaches 0.03 simulated years per second** (RATIFIED, the
+  author's ruling of 2026-12-30, part of R-PS2), 83 times slower than the
+  default. A fight lasting 0.1 year takes about 2 frames at the default speed and
+  60 frames per second, and 3.3 s at 0.03 yr/s (estimates). The replay records a
+  fight's frames 0.02 yr apart (interface §3), so at 0.03 yr/s the viewer draws
+  40 frames for each recorded one (exact), interpolated by interface §4's curve.
 - **A slow viewer costs nothing extra (RATIFIED).** Slow or reverse playback
   sends no extra packets and uses no extra CPU time for simulation.
 - **Playback reads stored states.** The simulation never runs backward
@@ -683,7 +680,7 @@ Each code is a GitHub issue labeled `decision: needs ratification` and `spec: pr
 | Code | Issue | Decision | Blocks |
 |---|---|---|---|
 | R-PS1 | [#418](https://github.com/dwindlehop-pixel/hyades-4x/issues/418) | The author's definition of suspense | Q1 |
-| R-PS2 | [#419](https://github.com/dwindlehop-pixel/hyades-4x/issues/419) | Planning and highlight durations; how slow playback must go (the run per phase is set by R-PS18) | WP5, WP7, cmd R-5 |
+| R-PS2 | [#419](https://github.com/dwindlehop-pixel/hyades-4x/issues/419) | Planning and highlight durations (the run per phase is set by R-PS18; slow playback reaches 0.03 yr/s, WP5) | WP5, WP7, cmd R-5 |
 | R-PS6 | [#420](https://github.com/dwindlehop-pixel/hyades-4x/issues/420) | Minimum text size | WP4 |
 | R-PS7 | [#421](https://github.com/dwindlehop-pixel/hyades-4x/issues/421) | Standing indicator: weights, acceptable agreement and compute cost | WP2 |
 | R-PS8 | [#422](https://github.com/dwindlehop-pixel/hyades-4x/issues/422) | Commitments that a quorum can open | §7.2 items 1, 4 |

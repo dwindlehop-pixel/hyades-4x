@@ -154,7 +154,7 @@ the issue.
 | Code | Issue | Question |
 |---|---|---|
 | R-PS1 | [#418](https://github.com/dwindlehop-pixel/hyades-4x/issues/418) | The author's definition of suspense (Q1) |
-| R-PS2 | [#419](https://github.com/dwindlehop-pixel/hyades-4x/issues/419) | Planning and highlight durations, and how slow playback must go (*placeholders*: 45 s, 6–10 s) |
+| R-PS2 | [#419](https://github.com/dwindlehop-pixel/hyades-4x/issues/419) | Planning and highlight durations (*placeholders*: 45 s, 6–10 s) |
 | R-PS6 | [#420](https://github.com/dwindlehop-pixel/hyades-4x/issues/420) | Minimum layer-1 text height at 360p and phone size |
 | R-PS7 | [#421](https://github.com/dwindlehop-pixel/hyades-4x/issues/421) | Standing indicator: weights `a`, `b`, acceptable rank agreement and compute cost |
 | R-PS8 | [#422](https://github.com/dwindlehop-pixel/hyades-4x/issues/422) | Commitments a quorum can open without their owner (encrypted shares) |

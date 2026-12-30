@@ -306,8 +306,9 @@ match is **2.5 simulated years per second**, each viewer's controls affect that
 viewer alone, and there is no shared playback clock. The controls are skip to
 the end of the current round's presentation (not built), fast and slow forward,
 and fast and slow reverse (built, as the signed rate below). Slow playback must
-reach a fight's recorded frames: one 0.02-yr frame per displayed frame at 60
-frames a second is 1.2 yr/s (exact); whether it must go slower is R-PS2. The
+reach **0.03 yr/s**, 40 displayed frames per recorded 0.02-yr fight frame at 60
+frames a second (exact). *Not built:* at a 2.5 yr/s opening rate the menu's
+slowest entry, ×1/16, is 0.16 yr/s (#458). The
 default governs a replay or demo opened from the menu as well (presentation §10
 C-2, resolved 2026-12-30).*
 
