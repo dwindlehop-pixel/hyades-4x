@@ -324,7 +324,7 @@ C-2, resolved 2026-12-30).*
   the earlier frame's.
 - A replay opens at its start, at **2.5 yr/s** (RATIFIED, the author's ruling
   of 2026-12-30), framed on its `focus` when it has one. A file opens paused; a
-  demo opens playing (§2). The rate menu runs ×1/16 to ×256. **Not built:** the
+  demo opens playing (§2). The rate menu runs ×1/16 to ×256. **Not built** ([#458](https://github.com/dwindlehop-pixel/hyades-4x/issues/458)): the
   viewer still opens by the retired rule, `OPENING_PLAY_SECONDS` and
   `OPENING_SCREEN_SPEED` in `viewer/src/app.rs` (appendix §D.71.9, which also
   gives what 2.5 yr/s does to the two demos that open framed on a fight).

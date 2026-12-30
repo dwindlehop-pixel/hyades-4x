@@ -68,6 +68,7 @@ issue covering a staged plan whose stages are tracked inside it.
 | Code | Issue | Title |
 |---|---|---|
 | — | [#433](https://github.com/dwindlehop-pixel/hyades-4x/issues/433) | Legality checked at lock and at step start (WP5) |
+| — | [#458](https://github.com/dwindlehop-pixel/hyades-4x/issues/458) | Open every replay and demo at 2.5 simulated years per second (presentation §10 C-2) |
 | T-186 | [#414](https://github.com/dwindlehop-pixel/hyades-4x/issues/414) | Any sentry costs its holder ~2.5% of colony-years, independent of how many |
 | T-147 | [#32](https://github.com/dwindlehop-pixel/hyades-4x/issues/32) | Bring the card-free spread between empires to about 20 colonies |
 | T-146 | [#33](https://github.com/dwindlehop-pixel/hyades-4x/issues/33) | Make the hex presentation-only; give color its own spacing |
