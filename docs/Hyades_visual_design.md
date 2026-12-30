@@ -495,7 +495,7 @@ the LSV's, the LCV's and LCU's, the ROU, and the LOU's least round. **The
 order is not met.** The round 9 forms were placed in their tiers with
 `roundness.py`, whose area estimate overstates the `η` of thin parts (a plate
 0.024 thick reads 0.489 against 0.294 exact); measured on the forms' meshes,
-whose area is within 5% on the same plates, the order fails, with the
+whose area is within 6% on the same plates, the order fails, with the
 `Unnamed` LSV (0.388) below every LCV form (§D.72.4, *the roundness estimator*). The
 clay's values sit below the engine's, because plates, bells and struts add
 surface; the order is held, not the values.

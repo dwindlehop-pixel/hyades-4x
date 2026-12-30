@@ -1241,7 +1241,7 @@ estimator against the exact `η`:
 | 0.1 | 0.772 | 0.726 | — |
 
 The mesh reads a cylinder of radius 0.2 and length 0.8 at 0.825 against 0.832
-exact. Its error is under 5% on every probe; the estimator's reaches +66%. So
+exact. Its error is under 6% on every probe (5.1% on the plates); the estimator's reaches +66%. So
 every tier solved since round 7 was solved on a measurement that favors sails,
 fins, wings and plates. Measured on the round 9 forms' meshes (surface nets,
 then simplified to the zoom 1 budget; `viewer/examples/hull_census`, one run,
