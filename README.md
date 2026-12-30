@@ -79,6 +79,11 @@ which installs Playwright from npm to drive the runner's Chrome.
 | `balance` | `tests/balance.rs` (tuned combat) and `coverage_trace` |
 | `viewer` | builds the site, drives the wasm module over every replay, opens the page in headless Chrome |
 
+A change to documents alone (`*.md`, `docs/`, `LICENSE`) runs none of these. A
+change to the viewer alone (`viewer/`, `web/`) runs `lint` and `viewer`, which
+then also runs the viewer crate's own tests. Every other path runs everything.
+`scripts/ci_scope.sh` holds the rule.
+
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds and tests
 the same site on every push to `main` and deploys it to GitHub Pages (the
 repository's Pages source must be set to "GitHub Actions").

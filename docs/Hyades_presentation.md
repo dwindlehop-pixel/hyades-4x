@@ -148,7 +148,7 @@ Checked against the repository at `b1d6387`.
 | **G5** | Up to 18 empires act in each card step, and nothing helps a viewer find the activity. | Open. WP6. |
 | **G6** | A target of ~120 cards (ceiling 360, cmd §4) is too many for a newcomer to know. | Open. WP4. |
 | **G7** | An eliminated player has no match left. | **Closed, not a problem.** The player starts another match, as in Fortnite. |
-| **G8** | Planning time, card-step time and round count are unset (cmd R-5). The engine has a placeholder cadence today — the first barrier at 200 yr and one every 400 yr (`SimConfig::years_to_first_round`, `years_per_round`), so 10 barriers in 4,000 yr (exact count). | Budget in WP5; see §10 C-1. |
+| **G8** | Planning and highlight times are unset (cmd R-5). The engine has a placeholder cadence today — the first barrier at 200 yr and one every 400 yr (`SimConfig::years_to_first_round`, `years_per_round`), so 10 barriers in 4,000 yr (exact count). | Phase lengths ratified in WP5 (R-PS18); planning and highlight are R-PS2. |
 
 ---
 
@@ -185,7 +185,7 @@ that playback can run at any speed, forward or backward.
 across the determinism seeds, and the player and spectator streams for one
 match differ in nothing except the local player's own hidden new cards.
 
-### WP5. Three card steps per round *(Q1, Q2, Q5, Q6)*
+### WP5. Three card steps in a four-phase round *(Q1, Q2, Q5, Q6)*
 
 This is a game-design element, not a visual effect.
 
@@ -200,15 +200,22 @@ This is a game-design element, not a visual effect.
    highlighted at once. The simulation then runs, and the board changes.
 4. **Card step 2.** The same, for second cards.
 5. **Card step 3.** The same, for third cards.
-6. Planning opens again.
+6. **Phase 4.** The simulation runs on with no new card.
+7. Planning opens again.
 
 **Requirements (RATIFIED)**
 
 - **Card order is the chronological order of effect on the simulation state.**
   The player sets it. The engine must not reorder it.
 - All cards in one step take effect at the same simulation time. No seat acts
-  first (sim §4, no initiative). The rule that resolves a conflict between two
-  cards in one step without using seat index is **R-PS9** (OPEN).
+  first (sim §4, no initiative).
+- **Two cards in one step that write the same state combine by a rule stated per
+  order family** (R-PS9, RATIFIED, the author's ruling of 2026-12-30). Every card
+  in the step reads the state as it stood before the step, and the family's rule
+  (sum, override and so on) combines their writes. The rule never reads seat
+  index, so permuting the seats does not change the outcome. The rules are in
+  contract §5.1 (R-C5, RATIFIED); a card that changes another empire's value
+  changes it by a factor or an addition, never by setting it.
 - All cards in a step are highlighted **at once**, each at its own target, with
   a list the viewer can select from. A step in which a player has no card is
   shown as such: a player whose one card costs three actions has a card in step
@@ -232,32 +239,50 @@ This is a game-design element, not a visual effect.
   simulation state or the tree is read once, at lock, and later changes do not
   alter it.
 
-**Time budget.** Available seconds per card step are
-`(match seconds ÷ rounds − planning) ÷ 3`. With 45 s of planning (*placeholder*):
+**Four phases per round (RATIFIED, R-PS18, the author's ruling of 2026-12-30).**
+The card steps stand at the start of the round, and lengths are in simulated
+years from the round barrier:
 
-| Rounds | 8 | 10 | 12 | 15 | 20 |
-|---|---|---|---|---|---|
-| 30 min match | 60 s | 45 s | 35 s | 25 s | 15 s |
-| 45 min match | 98 s | 75 s | 60 s | 45 s | 30 s |
+| Phase | Starts at | Then the simulation runs |
+|---|---|---|
+| 1. Every player's first card | 0 yr | 100 yr |
+| 2. Every player's second card | 100 yr | 100 yr |
+| 3. Every player's third card | 200 yr | 100 yr |
+| 4. No card | 300 yr | 100 yr, then planning opens |
 
-*These are upper bounds for the stated round count.* A win-object is 4–10 nodes
-deep at about one node per round (cmd §5), so a match needs at least 4–10
-rounds (bound).
+- A round is 400 simulated years, the engine's `years_per_round`. The phase
+  lengths are pinned in the genesis ruleset (net §5 P2) and never derived from
+  wall time or playback speed.
+- **Why (the author):** predicting an opponent should matter at the level of one
+  step. A player sure of a strong first card counters it early, at the expense of
+  their own plan. A player who expects the simulation state to blunt that card
+  delays the counter by a step, or by as many as three, to pursue their win
+  condition.
+- These are starting values. They are tuned by a Monte Carlo sweep after the
+  first draft of the trees
+  ([#457](https://github.com/dwindlehop-pixel/hyades-4x/issues/457)).
+- The engine does not have card steps yet
+  ([#432](https://github.com/dwindlehop-pixel/hyades-4x/issues/432)).
 
-**Working values** *(all placeholders, **R-PS2**, OPEN)*
+**Durations at the default speed.** 100 simulated years are 40 s (exact, at
+2.5 yr/s). Planning and highlight are *placeholders* (**R-PS2**, OPEN), so every
+row that contains them is an estimate.
 
-| Part | Range |
+| Part | Duration |
 |---|---|
 | Planning | 45 s |
-| Highlight, per step | 6–10 s |
-| Simulation run, per step | 20–40 s |
-| One card step | 26–50 s |
-| Three card steps | 78–150 s |
-| Whole round | 123–195 s |
-| Rounds in a 30–45 min match | 9–22 |
+| Highlight, per card step | 6–10 s |
+| Simulation run, per phase | 40 s |
+| One card step | 46–50 s |
+| Three card steps | 138–150 s |
+| Phase 4 | 40 s |
+| The round's presentation, all four phases | 178–190 s |
+| Whole round | 223–235 s |
+| Rounds in a 30–45 min match | 7–12 |
 
-These conflict with the sessions spec's ratified 180 s floor per round and with
-the engine's 400-year round; see §10 C-1.
+Ten rounds take 37–39 min (estimate). A win-object is 4–10 nodes deep at about
+one node per round (cmd §5), so a match needs at least 4–10 rounds (bound). The
+earlier working values are in appendix §D.71.8.
 
 **Playback speed is the viewer's choice (RATIFIED)**
 
@@ -265,10 +290,15 @@ The default playback speed is **2.5 simulated years per second** (the author's
 ruling, R-PS4, Rev 4 → 5). Rev 6 attributed the figure to `galaxy.rs`; it is not
 there. 2.5 yr/s is the engine's throughput floor (`AGENTS.md` §7, T-24), a lower
 bound on how fast the engine must simulate, and the ruling stands on its own. At
-the default, a card step covers 50–100 years and a match covers about
-2,200–4,150 years (estimates from the R-PS2 placeholders: 150–300 simulated
-years per round over 30–45 min of 123–195 s rounds; Rev 6 gave 2,100–3,900, which
-does not reproduce). All durations in this document assume the default.
+the default, each phase of a round covers 100 years in 40 s (exact). All
+durations in this document assume the default. **A live match, a replay and a
+demo all open at it** (the author's ruling of 2026-12-30, §10 C-2).
+
+**Fast forward is how an advanced player buys planning time, and the default is
+for a first-time player (RATIFIED, the author's ruling of 2026-12-30).**
+*Consequence, not a ruling:* a client can play forward no faster than its engine
+simulates, so an engine at the 2.5 yr/s floor leaves no fast forward in a live
+match. The engine's rate in the browser is not measured (sessions §6).
 
 | Control | Effect |
 |---|---|
@@ -284,15 +314,12 @@ does not reproduce). All durations in this document assume the default.
   agree on round boundaries and on nothing finer.
 - Playback changes presentation. It never changes the simulation or any other
   client.
-- **Slow must go far enough to show a fight.** A fight lasting 0.1 year takes
-  about 2 frames at the default speed and 60 frames per second (estimate). The
-  replay records a fight's frames 0.02 yr apart (interface §3), so drawing one
-  recorded fight frame per displayed frame is 1.2 yr/s, about 2 times slower
-  than the default. Rev 6 stated the bound as one 0.0005-year combat tick per
-  frame (0.03 yr/s, 83 times slower than the default); 0.0005 yr is the arena's
-  integration step, and the simulation fires on discharge events (warfare
-  §8.19.7), so the bound is restated against the replay's frame spacing. Whether
-  slow playback must reach 0.03 yr/s regardless is part of **R-PS2**.
+- **Slow playback reaches 0.03 simulated years per second** (RATIFIED, the
+  author's ruling of 2026-12-30, part of R-PS2), 83 times slower than the
+  default. A fight lasting 0.1 year takes about 2 frames at the default speed and
+  60 frames per second, and 3.3 s at 0.03 yr/s (estimates). The replay records a
+  fight's frames 0.02 yr apart (interface §3), so at 0.03 yr/s the viewer draws
+  40 frames for each recorded one (exact), interpolated by interface §4's curve.
 - **A slow viewer costs nothing extra (RATIFIED).** Slow or reverse playback
   sends no extra packets and uses no extra CPU time for simulation.
 - **Playback reads stored states.** The simulation never runs backward
@@ -304,13 +331,15 @@ does not reproduce). All durations in this document assume the default.
 - A player who finishes early can start planning the next round at once. Cards
   for that round are still transmitted only when every seat has locked or timed
   out.
-- **R-PS16 (OPEN), players' time allowance.** This applies to seated players,
-  never to spectators. A player still watching must not be timed out early by
-  players who skipped. *Recommendation:* no client votes to time out a seat
-  until the default presentation plus planning time, 123–195 s (estimate from
-  R-PS2 placeholders), has passed since that client received the round's cards.
-  Slow or reverse viewing uses the player's own allowance and does not extend
-  it. Show the time left and how many seats have locked.
+- **Players' time allowance is a fixed limit set per lobby** (R-PS16, RATIFIED,
+  the author's ruling of 2026-12-30). The host picks the limit before the match,
+  every client uses it, and it does not change during the match. No client votes
+  to time out a seat before the limit has passed. It applies to seated players,
+  never to spectators. The limit may be shorter than the default presentation
+  plus planning, 223–235 s (estimate); such a lobby requires its players to skip
+  or fast forward. Slow or reverse viewing does not extend it. Show the time left
+  and how many seats have locked. The transport has the setting, `patience_s` in
+  the room link (netcode §5.2).
 
 **Legality is checked twice (RATIFIED)**
 
@@ -341,7 +370,7 @@ not at lock.
 
 **Doctrine can hold minerals for future use, including for new cards
 (RATIFIED).** Between lock and step 3 the simulation runs for two card steps,
-about 100–200 years at the default speed (estimate), and the player's own
+200 simulated years (exact, from the phase table), and the player's own
 autopilot builds from the same stockpiles.
 
 - The minerals of locked cards are held against the player's own autopilot, and
@@ -498,8 +527,8 @@ Clip length follows from card-step length:
 
 | Clip | Contents | Length *(estimate from WP5 values)* |
 |---|---|---|
-| One card | 5 s of lead-in, highlight, simulation run | 31–55 s |
-| One round | All three card steps | 78–150 s |
+| One card | 5 s of lead-in, highlight, simulation run | 51–55 s |
+| One round | All three card steps, without phase 4 | 138–150 s |
 | Elimination or win-object | Selected steps from several rounds | Set per event, up to 180 s (bound) |
 
 The 180 s bound is the upload limit of the short-video platforms clips are made
@@ -508,8 +537,8 @@ for (appendix §D.71.1).
 - Clip lengths assume the default speed. The person making or watching a clip
   can use any playback control.
 - Store a match as engine version, seeds and signed frames. With one commit, one
-  reveal and one checkpoint per seat per round, 18 seats over 9–22 rounds need
-  70–171 kB (estimate, `144 × N × 3 × R` bytes, the sessions §5.4 formula;
+  reveal and one checkpoint per seat per round, 18 seats over 7–12 rounds need
+  54–93 kB (estimate, `144 × N × 3 × R` bytes, the sessions §5.4 formula;
   excluding the share frames in §7).
 - A clip link opens the client at that moment, in spectator mode.
 
@@ -583,16 +612,17 @@ have the same result.
      client knows which cards they were.
 2. **Three cards do not fit one reveal.** Three cards and a salt need 37 bytes
    (exact). The payload holds 32, and one frame is allowed per seat, round and
-   kind. **Fix (R-NET4, OPEN):** cut `target_ref` from 32 to 16 bits. Three
-   cards and the salt then need 31 bytes (exact) and fit one frame. An 18-seat
-   galaxy keeps 61 hexes (exact, `src/galaxy.rs`), and 16 bits can number a map
-   up to radius 147 (bound). The commit is one hash over all three cards in
-   order, so cards and order lock together (RATIFIED). **A set of empires does
-   not fit in 16 bits** at 18 seats (an 18-bit mask, net §4.2); see §10 C-4.
+   kind. **Fix (R-NET4, RATIFIED 2026-12-29):** bit-pack each card as
+   `card_id` 10 bits, `target_kind` 3 bits and `target_ref` 29 bits. Three
+   cards need 126 bits (exact), and with the 16-byte salt they fit one 32-byte
+   frame (net §4.2). An 18-seat set of empires (an 18-bit mask) fits in 29
+   bits, so §10 C-4 is settled. Rev 6's 16-bit `target_ref` is not adopted.
+   The commit is one hash over all three cards in order, so cards and order
+   lock together (RATIFIED).
 3. **A modified client can finish the round early.** All cards are public on
    transmission, so a client can compute the round's end at once and plan during
-   the 78–150 s that others spend watching. With 45 s of planning, that is
-   2.7–4.3 times as long to plan (estimate). It learns no hidden card.
+   the 178–190 s that others spend watching. With 45 s of planning, that is
+   5.0–5.2 times as long to plan (estimate). It learns no hidden card.
    **Resolved by the playback controls (WP5, RATIFIED).** The same lead is open
    to everyone, and using it is a choice.
 4. **The wreck point is predictable.** `sim_seed` is public from the start of
@@ -605,13 +635,14 @@ have the same result.
    computable from the moment it exists.
 5. **Seat order gives priority.** Net §5 applies orders in seat-index order.
    WP5 requires that all cards in a step apply together with no seat first.
-   **Fix (R-PS9, OPEN):** resolve conflicts by a stated rule that does not use
-   seat index.
+   **Resolved (R-PS9, RATIFIED):** cards in a step read the same pre-step state
+   and combine by a rule per order family, which does not use seat index (WP5).
+   The rules are in contract §5.1 (R-C5, RATIFIED).
 6. **The two legality failures need different handling.** Net §5.1 turns every
    illegal order into a pass. A card that is illegal at lock cannot come from an
-   unmodified client, so it should trigger the verification policy (**R-PS19**,
-   OPEN: with which action). A card that becomes illegal by its step is ordinary
-   play and must not. Opponents cannot see a card at lock, so each client runs
+   unmodified client, so the first one ejects the seat, which goes to the
+   autopilot (**R-PS19**, RATIFIED, net §5.1). A card that becomes illegal by its
+   step is ordinary play and does not. Opponents cannot see a card at lock, so each client runs
    the lock check on transmission, against the stored lock-time state. It must
    use the same own-earlier-cards rule as the lock check in WP5. Otherwise it
    would flag legal sequences as cheating.
@@ -649,24 +680,24 @@ Each code is a GitHub issue labeled `decision: needs ratification` and `spec: pr
 | Code | Issue | Decision | Blocks |
 |---|---|---|---|
 | R-PS1 | [#418](https://github.com/dwindlehop-pixel/hyades-4x/issues/418) | The author's definition of suspense | Q1 |
-| R-PS2 | [#419](https://github.com/dwindlehop-pixel/hyades-4x/issues/419) | Planning, highlight and run durations; rounds per match; how slow playback must go | WP5, WP7, cmd R-5 |
+| R-PS2 | [#419](https://github.com/dwindlehop-pixel/hyades-4x/issues/419) | Planning and highlight durations (the run per phase is set by R-PS18; slow playback reaches 0.03 yr/s, WP5) | WP5, WP7, cmd R-5 |
 | R-PS6 | [#420](https://github.com/dwindlehop-pixel/hyades-4x/issues/420) | Minimum text size | WP4 |
 | R-PS7 | [#421](https://github.com/dwindlehop-pixel/hyades-4x/issues/421) | Standing indicator: weights, acceptable agreement and compute cost | WP2 |
 | R-PS8 | [#422](https://github.com/dwindlehop-pixel/hyades-4x/issues/422) | Commitments that a quorum can open | §7.2 items 1, 4 |
-| R-PS9 | [#423](https://github.com/dwindlehop-pixel/hyades-4x/issues/423) | Conflict rule for cards in the same step | WP5, net §5 |
+| R-PS9 | [#423](https://github.com/dwindlehop-pixel/hyades-4x/issues/423) | ~~Conflict rule for cards in the same step~~ — resolved: combine per order family from the same pre-step state (WP5); the rules are in contract §5.1 (R-C5) | — |
 | R-PS14 | [#424](https://github.com/dwindlehop-pixel/hyades-4x/issues/424) | Warfare's negative stock in the score; Technology and Politics until built | WP2 |
-| R-PS16 | [#425](https://github.com/dwindlehop-pixel/hyades-4x/issues/425) | Players' time allowance before a timeout vote | WP5, net §5.2 |
+| R-PS16 | [#425](https://github.com/dwindlehop-pixel/hyades-4x/issues/425) | ~~Players' time allowance before a timeout vote~~ — resolved: a fixed limit the host sets per lobby (WP5) | — |
 | R-PS17 | [#426](https://github.com/dwindlehop-pixel/hyades-4x/issues/426) | Display order of empires that score 0 | WP2 |
-| R-PS18 | [#427](https://github.com/dwindlehop-pixel/hyades-4x/issues/427) | The simulated length of a card step, pinned in simulation years in the genesis ruleset, and its relation to `years_per_round` | WP5, §10 C-1 |
-| R-PS19 | [#428](https://github.com/dwindlehop-pixel/hyades-4x/issues/428) | What the verification policy does with a card illegal at lock | §7.2 item 6 |
+| R-PS18 | [#427](https://github.com/dwindlehop-pixel/hyades-4x/issues/427) | ~~The simulated length of a card step, pinned in simulation years in the genesis ruleset, and its relation to `years_per_round`~~ — resolved: four phases of 100 yr, a card at the start of the first three (WP5); tuned later by #457 | — |
+| R-PS19 | [#428](https://github.com/dwindlehop-pixel/hyades-4x/issues/428) | ~~What the verification policy does with a card illegal at lock~~ — resolved: the first one ejects the seat to the autopilot (net §5.1) | — |
 | R-PS20 | [#429](https://github.com/dwindlehop-pixel/hyades-4x/issues/429) | Transport and rate limits for the audience layer | WP6 |
-| R-PS21 | [#430](https://github.com/dwindlehop-pixel/hyades-4x/issues/430) | May one `once_per_round` card be played twice in a round, with two of the player's three actions? | WP5, contract §3 |
+| R-PS21 | [#430](https://github.com/dwindlehop-pixel/hyades-4x/issues/430) | ~~May one `once_per_round` card be played twice in a round?~~ — resolved: each card sets its limit, once by default (contract §3) | — |
 | R-PS23 | [#453](https://github.com/dwindlehop-pixel/hyades-4x/issues/453) | ~~How card steps map to a card that costs two or three actions~~ — resolved: a step is a card position (WP5) | — |
 | R-PS24 | [#454](https://github.com/dwindlehop-pixel/hyades-4x/issues/454) | ~~What fills actions that no legal card fills~~ — resolved: tree design guarantees three actions are always available (WP5) | — |
 | R-PS25 | [#455](https://github.com/dwindlehop-pixel/hyades-4x/issues/455) | ~~When a state- or tree-dependent card cost is read~~ — resolved: fixed at lock (WP5) | — |
 | R-PS22 | [#431](https://github.com/dwindlehop-pixel/hyades-4x/issues/431) | Which seed a hull's wreck point is drawn from under a per-round seed | §7.2 item 4 |
 
-R-PS18 to R-PS22 were found while adding Rev 6 to `docs/`; the author has not
+R-PS20 and R-PS22 were found while adding Rev 6 to `docs/`; the author has not
 yet confirmed them as codes.
 
 ---
@@ -678,8 +709,8 @@ elsewhere. Neither side is edited to match the other until the author rules.
 
 | # | This spec | Other spec | Settled by |
 |---|---|---|---|
-| C-1 | Rounds of 123–195 s, 9–22 per match (*placeholders*); card steps of 50–100 simulated years | Sessions §4.3.1: a 180 s floor per round (ruling 10, magnitude *placeholder*) and 10 barriers; the engine's 400-year round | R-PS2, R-PS18 |
-| C-2 | Default playback 2.5 yr/s for every viewer (R-PS4) | Interface §4: a replay opens at a rate that plays it through in 60 s or slower (*placeholder*), bounded by `OPENING_SCREEN_SPEED` (*proposed*) | the author: which rule governs a live match and which a demo or replay. *Recommendation:* 2.5 yr/s for a live match; interface §4's rule for a replay or demo opened from the menu |
+| ~~C-1~~ | ~~Rounds of 123–195 s, 9–22 per match; card steps of 50–100 simulated years~~ | ~~Sessions §4.3.1: a 180 s floor per round and 10 barriers; the engine's 400-year round~~ | **Resolved by the author (R-PS18, 2026-12-30):** four phases of 100 yr keep the 400-year round and 10 barriers; a round is 223–235 s (estimate), above the 180 s floor |
+| ~~C-2~~ | ~~Default playback 2.5 yr/s for every viewer (R-PS4)~~ | ~~Interface §4: a replay opens at a rate that plays it through in 60 s or slower (*placeholder*), bounded by `OPENING_SCREEN_SPEED` (*proposed*)~~ | **Resolved by the author (2026-12-30):** 2.5 yr/s everywhere; interface §4's opening rule is retired. The viewer still opens by the old rule |
 | C-3 | R-PS8 shares: N − 1 frames per seat per round | Sessions §4.3.1 rule 1: two events per seat per round (ruling 10) | R-PS8 (e.g. shares ride inside the `COMMIT` event) |
-| C-4 | R-NET4 fix: `target_ref` 16 bits | Net §4.2: an 18-seat empire set is an 18-bit mask | R-NET4 |
+| ~~C-4~~ | ~~R-NET4 fix: `target_ref` 16 bits~~ | ~~Net §4.2: an 18-seat empire set is an 18-bit mask~~ | **Resolved by the author (R-NET4, 2026-12-29):** 10 + 3 + 29 bits per card; the 18-bit mask fits (net §4.2) |
 | ~~C-5~~ | ~~Up to three cards per round~~ | ~~Cmd §1: three actions per round~~ | **Resolved by the author (2026-12-29):** exactly three actions per round; a card costs 1 action at base, some 2 or 3, some state- or tree-dependent; one to three cards a round (WP5). The engine still plays one card per seat per round |

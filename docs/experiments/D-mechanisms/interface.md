@@ -743,3 +743,35 @@ warfare spec's terms (`EngagementStarted`/`EngagementResolved`/`ShipWrecked`/
 `ShipEscaped` → `EncounterBegan`/`EncounterEnded`/`HullWrecked`/`HullWithdrew`);
 the evidence, history and arithmetic moved here; R-PS14 was narrowed by citing
 trees §2.3; R-PS18–R-PS22 and five cross-spec conflicts (spec §10) were recorded.
+
+### D.71.8 The round's working values before R-PS18
+
+Superseded on 2026-12-30 by the author's four-phase round (spec §5 WP5). Rev 6
+derived the simulated length of a card step from wall time: a run of 20–40 s per
+step, a card step of 26–50 s, three steps in 78–150 s, a round of 123–195 s, and
+9–22 rounds in a 30–45 min match (all estimates from placeholders). At 2.5 yr/s
+that is 50–100 simulated years per step and 150–300 per round. Its budget formula
+was `(match seconds ÷ rounds − planning) ÷ 3` seconds per card step.
+
+What it was wrong about: it filled the whole round with card steps, so it had no
+phase without a card, and it disagreed with the 400-year round and with the 180 s
+floor in sessions §4.3.1. The ruling fixes the length in simulated years, and wall
+time follows from it: 100 yr ÷ 2.5 yr/s = 40 s per phase; 4 × 40 s + 3 × (6–10 s)
+of highlight = 178–190 s; plus 45 s of planning = 223–235 s.
+
+### D.71.9 The replay's opening rate before the C-2 ruling
+
+Superseded on 2026-12-30 by the author's ruling that a live match, a replay and a
+demo all open at 2.5 yr/s (spec §10 C-2). Interface §4 opened a replay at a rate
+that played it through in 60 seconds (*placeholder*), or slower, so that a hull at
+light speed crossed no more than `OPENING_SCREEN_SPEED` = 240 screen pixels a
+second at the opening zoom (T-184, *proposed*): 4 pixels a frame at 60 frames a
+second. Before T-184 `palette` and `forge` opened on a fight at 10 and 13 yr/s;
+T-184 lowered them to 0.070 and 0.30 yr/s (§D.65).
+
+What the ruling does to those two demos, from the zooms in §D.65 (3,450 and 789
+pixels a light year): at 2.5 yr/s a hull at light speed crosses 144 and 33 pixels
+a frame at 60 frames a second (upper bounds, since no hull flies faster). Played
+whole, they last about 4 and 5.2 minutes (estimates, from 60 s at 10 and 13
+yr/s), and a 4,000-year match lasts 26.7 minutes (exact). How many pixels a frame
+the hulls in those two fights cross at 2.5 yr/s is not measured.
