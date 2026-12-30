@@ -772,7 +772,7 @@ T-184 lowered them to 0.070 and 0.30 yr/s (§D.65).
 What the ruling does to those two demos, from the zooms in §D.65 (3,450 and 789
 pixels a light year): at 2.5 yr/s a hull at light speed crosses 144 and 33 pixels
 a frame at 60 frames a second (upper bounds, since no hull flies faster). Played
-whole, they last 4 and 5.3 minutes (exact, from 600 and 800 years), and a 4,000-year match lasts 26.7 minutes (exact). 
+whole, they last 4 and 5.3 minutes (exact, from 600 and 800 years), and a 4,000-year match lasts 26.7 minutes (exact).
 Measured once the rate was built (#458): a scratch script, not landed, ran each
 full demo through the shipped modules and played it from its start for 10 s of
 wall time, or to its end, at 60 frames a second and the opening zoom (960 × 600),
