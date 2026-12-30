@@ -8,7 +8,7 @@ for the author's review.
 
 **This spec carries ratified and open decisions only** (`AGENTS.md` §6). The
 measurements behind it — the values the author's draft reported and this
-revision's checks against the engine — are in `docs/experiments/` §D.68.
+revision's checks against the engine — are in `docs/experiments/` §D.72.
 
 **This spec is the source of every value the implementation needs.** The
 author's draft was made with a visual lab (a data file, an editor and
@@ -28,6 +28,10 @@ family, listed in §11; each links its issue.
 found rather than specified" (ruling 4). It does not change the tactical mode
 (interface §6). Everything an interface ruling already decides binds this
 spec; §1.2 lists the rulings it builds on and how each one constrains it.
+**What is displayed, and when, is governed by `Hyades_presentation.md`**
+(interface ruling 41): this spec decides how a thing looks, never whether or
+when a viewer sees it. §1.3 lists the presentation rules that bind it, and
+§13 the presentation's marks that still need a look.
 
 **The goal it serves.** A playable prototype soon, so that the fun of the
 design and the visual feedback of a fight can be judged and iterated on by
@@ -48,11 +52,11 @@ recommendation (§11).
 
 | draft said | repository says | resolution |
 |---|---|---|
-| values live in the author's lab (a data file, an editor and analysis scripts) | the lab is not in the repository | **RATIFIED (the author, 2026-12-01): the lab files stay outside the repository.** This spec states every value; the implementation writes them fresh into the viewer crate (§9.1). A dotted name such as `ships.scale` names a field of that new data module. The numbers the lab measured are reported in §D.68 and are re-measured by the repository's own tests (§8), not imported |
+| values live in the author's lab (a data file, an editor and analysis scripts) | the lab is not in the repository | **RATIFIED (the author, 2026-12-01): the lab files stay outside the repository.** This spec states every value; the implementation writes them fresh into the viewer crate (§9.1). A dotted name such as `ships.scale` names a field of that new data module. The numbers the lab measured are reported in §D.72 and are re-measured by the repository's own tests (§8), not imported |
 | tests in `viewer/tests/design.rs` (ruling 12) | the viewer crate has `viewer/tests/contract.rs` only | `design.rs` is to be written, test-first (§8, §10) |
-| engine numbers "at commit `db3ed2b`" | `HullType::geometry` and `hull_radius` give the same `η`, `τ` and `r` at `2520a1b` (re-run, §D.68) | cited at `2520a1b`; the table (§5.1) adds dry mass, which since T-96 includes the drive and differs from the shell cost |
+| engine numbers "at commit `db3ed2b`" | `HullType::geometry` and `hull_radius` give the same `η`, `τ` and `r` at `2520a1b` (re-run, §D.72) | cited at `2520a1b`; the table (§5.1) adds dry mass, which since T-96 includes the drive and differs from the shell cost |
 | MSV 2 turrets, GSV 6 turrets (§6.1) | a Systems hull's reserved payload fraction is 0 (`HullType::geometry`), so `design_loadout` gives every Systems hull zero beams and zero tubes, at every size | **Systems hulls carry no hardpoints.** A Systems hull is unarmed by the ratified geometry (`Hyades_mineral_cost_curve.md` §2.3). Removed from §6.1 |
-| one hardpoint is one weapon | the engine counts mounts slot-organically (design law #2): LCV, LCU and LOU 1, ROU 12, GCV and GCU 317, GOU 440 (§D.68) | a hardpoint is a **drawn group** of mounts, not one mount (§6.1, R-VD25) |
+| one hardpoint is one weapon | the engine counts mounts slot-organically (design law #2): LCV, LCU and LOU 1, ROU 12, GCV and GCU 317, GOU 440 (§D.72) | a hardpoint is a **drawn group** of mounts, not one mount (§6.1, R-VD25) |
 | drones as a module; "drones need a General hull" | the engine builds two weapon families, beam and missile (`combat::Loadout`); warfare §8.17 specifies pulse and torpedo; nothing specifies drones | drones are proposed future Design content, not drawn in the prototype (R-VD10) |
 | four drive technologies (fusion torch, bond-energy rocket, magnetoplasma, countermass keel) | the engine has one drive quantity, specific thrust, scaled by one per-empire factor `f` (Technology §8, T-136, nothing built) | the four looks are proposed Design content with no engine quantity behind them (§7, R-VD10). The prototype draws one exhaust whose length follows the replay's `accel` and whose side follows `burn` |
 | liveries for self, mutual defense, trading partner, non-aggression, neutral, enemy, total war | politics §7.1 RATIFIED a stance enum per ordered pair: `Unknown`, `Neutral`, `TradePartner`, `Mercenary`, `Client`/`Patron`, `Rival`, `Foe`; the engine today knows `Relation::{Enemy, Neutral}` only (T-11) | **RATIFIED (R-VD23):** the ratified stance enum, in three groups (§4.1). The two new neutral permutations are OPEN (R-VD28) |
@@ -62,6 +66,13 @@ recommendation (§11).
 | zoom 1: "wrecks stay dark where they drifted" | ruling 22: a wreck fades to a pinpoint after 250 ms of wall time; a wreck coasts (warfare §8.19) | a wreck's model goes dark and fades to a pinpoint over 250 ms, and the pinpoint follows the coasting wreck (§12.2) |
 | zoom 2 strength bar: relative costs Limited 1, Medium 4, General 16 | ruling 17: magnitudes are Band readings. The engine's shell costs are 0.02, 0.10, 1.0 kt (1 : 5 : 50) | the bar reads the engine's cost-ladder Band of the armed hulls' summed cost (§12.3) |
 | zoom 1: General : Limited length ratio "about 6" | equal-volume radius ratio GSV : LSV 6.74, GOU : LOU 6.77 (§5.1) | corrected |
+| zoom 1 entry: "the view follows the battle until the player pans, and zooms out when the sides would not fit" | presentation S10 (interface ruling 41): the view moves only on the viewer's action unless the viewer has turned on a follow option | entering zoom 1 frames the encounter once, as part of the viewer's action; following it and zooming out are a **follow option, off by default** (§12.1) |
+| the livery shows the **viewing seat's** stance (§4.1) | presentation S4, S5, Q7: a spectator has no seat and chooses whose plan to follow | a livery shows the stance of the empire whose view the viewer has chosen; a seated player's default is their own seat. The spectator's default is **OPEN (R-VD30)** |
+| owner by seat color on counts and rings (R-VD22's recommendation); stance by livery color; tier by light color at zoom 2 | presentation WP4: every color is paired with a shape | each of the three needs a shape beside its color: the owner's seat mark (§4.4's division and charge) beside the count (R-VD22), a mark per stance group (R-VD30), a tier mark at zoom 2 (R-VD21). Mineral arcs keep a fixed order, so position pairs with color (§12.3) |
+| display flicker "at random 1/14 s steps", a sweep "about every 3 s", twinkles and flocks on their own periods | presentation WP5 (accept): the state shown at a simulation time is the same whichever way playback reached it | a mark that shows simulation state is a function of simulation time; a decorative cycle shows no state, carries nothing from one frame to the next, and draws its random steps from a hash of the hull and the step (§1.3) |
+| "zoom 1 · engagement" | warfare §8.19 (T-133): there are no engagements; the presentation stream says `EncounterBegan`, `EncounterEnded` | the level is **zoom 1 · encounter**; *engagement range* stays, as the engine's name for reach (`combat::engagement_range_ly`) |
+| a fight at zoom 1 read at whatever rate the replay opens at | presentation WP5: default 2.5 yr/s, slow playback to 0.03 yr/s; a 0.1-year fight is about 2 frames at the default | zoom 1 is watched at slow playback; a fight ping offers it from the encounter's start (WP6, §12.2) |
+| — | presentation S2, WP4, WP6: standing, win-objects, next event, tree icons and colors, card highlights, light fronts and pings are drawn | none has a look yet; §13 lists them as **OPEN (R-VD31)** |
 | §3.5 (Variant K), §5.4 (the ten hulls), §5.5 (hull files), §9, §10, §12.4 | absent from the draft | Variant K is removed (the author, 2026-12-01; R-VD20 closed). §5.4 is written here (§5.3–§5.4); §5.5, §9 and §10 are written as open sections or plans; §12.4 is marked missing, and the zoom-3 half of R-VD22 waits on the author's text |
 
 ---
@@ -119,6 +130,33 @@ specify (R-VD27).
 | 29 | counts count hulls on their primary role; hulls heading home are counted apart in the retreat color |
 | 30, 31, 32, 34 | clusters follow the zoom; 30 or 60 frames a second; paths as ratified |
 | 36, 37 | both modes draw only in the palette; the juicy background is `ink` |
+| 41, 42 | what is displayed, logged and revealed is the presentation spec's (§1.3); a spectator is the player client with order entry removed |
+
+### 1.3 From the presentation spec
+
+`docs/Hyades_presentation.md` (Rev 6, with the rulings of 2026-12-29 and
+2026-12-30). Each binds this spec as stated:
+
+| rule | what it requires here |
+|---|---|
+| S1 | no mark depends on a result not yet presented to that viewer: a model, light, ring, exhaust or label reads the state at the viewer's clock |
+| S2 | the standing, any win-object under construction and what happens next stay on screen at every zoom level (§13) |
+| S9 | every viewer may see everything the simulation has done; a livery is a view of a public stance table and hides nothing (§4.1) |
+| S10 | no level moves the view on its own; following an encounter is a follow option, off by default (§12.1) |
+| S4, S5, Q7 | a spectator sees the same models as a player; with no seat of its own it chooses whose view to take (§4.1, R-VD30) |
+| WP4 | three layers cover the highlight and the run, and layer 1 is drawn at every zoom level (§13); every color is paired with a shape; layer-1 text meets R-PS6's minimum (OPEN), which sets the smallest label in §12 |
+| WP5 | default playback 2.5 yr/s and slow playback to 0.03 yr/s (RATIFIED); playback reads stored states; the state shown at a simulation time is the same whichever way playback reached it |
+| WP6 | activity pings on the board and at the screen edge, grouped by location with a count; a fight ping stays until the round ends and, selected, moves the view there and offers slow playback from the encounter's start (§12.2, §13) |
+
+**Time in an animated mark.** A mark that shows simulation state (exhaust,
+beams, hits, damage, a wreck's fade, a hull's position in its flock) is a
+function of the simulation time the viewer's clock shows. A decorative cycle
+(the display's sweep and flicker, a light's twinkle, the apex storm, a flock's
+idle motion) shows no state; it may run on wall time, carries nothing from one
+frame to the next, and takes any random step from a hash of the hull and the
+step's index. So rewinding, seeking and replaying to one simulation time give
+the same state. The wreck fade's 250 ms of wall time (ruling 22) is read from
+the clock in the same way (interface §6.6).
 
 ---
 
@@ -142,7 +180,7 @@ bins, one of them for pairs with a near-neutral color), and a pair's harmony
 is the log-ratio of the share of Wada's co-occurring pairs in its cell to the
 share of all pairs in it (a log-ratio: the logarithm of one share over
 another; positive means Wada placed that relation together more often than
-chance would). The table and its range are in §D.68.1. No confidence interval
+chance would). The table and its range are in §D.72.1. No confidence interval
 has been computed for it, so a harmony difference smaller than the table's
 spread between cells is not used to choose between two colors. Building it
 needs Wada's 159 colors and his combination lists as data in the repository,
@@ -274,10 +312,21 @@ group, each stance gets a different **permutation** of its set.
 
 **The liveries show the stance enum politics §7.1 RATIFIED, in three groups
 — RATIFIED (R-VD23, the author's decision, 2026-12-01).** `Self` is not a
-stance; it is the viewing seat's own hulls. The livery shows the **viewing
-seat's** stance toward the owner, `stance[viewer][owner]` — stance is not
+stance; it is the viewing empire's own hulls. The livery shows the **viewing
+empire's** stance toward the owner, `stance[view][owner]` — stance is not
 symmetric (politics §7.1), and a display relative to the viewer is what §4.3
-already specifies. The engine knows two stances today
+already specifies.
+
+**The viewing empire** is the empire whose view the viewer has chosen. A
+seated player's default is their own seat. Any viewer may choose another
+empire: the stance table is public (presentation S9), so the choice reveals
+nothing, and a spectator choosing whose plan to follow (Q7) takes that
+empire's view. **OPEN (R-VD30):** a spectator's default before choosing, and
+the shape each stance group pairs with its colors (presentation WP4).
+*Recommendation:* until a spectator chooses, every hull wears the `Neutral`
+livery and the owner reads from its seat mark (§12.1); the stance groups pair
+with a frame round the seat mark — a circle for allied, a square for neutral,
+a triangle for hostile. The engine knows two stances today
 (`Relation::{Enemy, Neutral}`, T-133; the rest is T-11).
 
 | group | stances | arrangement |
@@ -367,7 +416,7 @@ from the replay.
   | CU | the tower's or sail's flat sides | a band near the top | the leading faces | the dish |
   | OU | the dorsal armor (top and upper facets) | a chevron band across the nose | the chines (sides) | fin tips, the flare's face |
 
-  Shares of the hull's surface the draft reported are in §D.68.2
+  Shares of the hull's surface the draft reported are in §D.72.2
   (*estimates*); the meshes' own shares are re-measured by §8's tests.
 - **Trim and accent elsewhere:** nozzle collars and weapon tips take their
   livery colors directly.
@@ -375,8 +424,9 @@ from the replay.
   normals by 1.2% of the body radius plus 1.5 × the panel relief, blended at
   alpha 0.72 without writing depth (the hull hides the display's far side).
   Effects at zoom 0: a projection sweep crossing the hull about every 3 s;
-  brief flicker (12% dimming at random 1/14 s steps); a rim that brightens
-  where the display is seen edge-on. No scanlines.
+  brief flicker (12% dimming at 1/14 s steps, each step's dimming drawn from a
+  hash of the hull and the step, §1.3); a rim that brightens where the display
+  is seen edge-on. No scanlines.
 - **Dark livery colors** (Dull Violet Black, Vandyke Brown, Vandyke Red) still
   show projector light in the rim and sweep, at least 0.22 in each channel.
 - **Lights are physical:** engine glows, muzzles and running lights never
@@ -394,7 +444,9 @@ authored at 256 px, shown at 32 px with nearest filtering, as one square panel
 on each flank (its side 0.34 to 0.45 of the local radius by kind). StarCraft
 II's club icons follow similar limits (255 × 255; Blizzard, Patch 2.1
 preview). A decal reads at zoom 0 only: at zoom 1 a Limited hull is 12 px long
-(§12.2), so the seat cue there is not the decal (R-VD22).
+(§12.2), so the seat cue there is not the decal on the hull but the decal's
+division and charge drawn as a **seat mark** beside the cluster's label
+(R-VD22, §12.1).
 
 ---
 
@@ -404,7 +456,7 @@ preview). A decal reads at zoom 0 only: at zoom 1 a Limited hull is 12 px long
 
 From `docs/Hyades_mineral_cost_curve.md` §2.3 and `src/sim.rs`
 `HullType::geometry` / `hull_radius`, re-run at `2520a1b`
-(`examples/volume_ladder`, §D.68.3). LCU and GCU share LCV's and GCV's
+(`examples/volume_ladder`, §D.72.3). LCU and GCU share LCV's and GCV's
 geometry. These are engine values, not estimates.
 
 | hull | family | size | shell cost (share of a General hull) | dry mass, kt (shell + drive) | `η` | `t/r` | `r` | shell cost / V | beam mounts or tubes |
@@ -420,7 +472,7 @@ geometry. These are engine values, not estimates.
 
 `η` (shape efficiency) = surface area of the equal-volume sphere ÷ surface
 area; `r` is the equal-volume radius in hull units; `τ = (t/r)·r` is the shell
-thickness. Mounts are what `design_loadout` gives the hull (§D.68.3); whether a
+thickness. Mounts are what `design_loadout` gives the hull (§D.72.3); whether a
 Design on it is armed is the Design's.
 
 ### 5.2 Roundness is a design cue, not a constraint — RATIFIED (the author, 2026-12-01)
@@ -435,7 +487,7 @@ hull is the rounder, so a General hull of any family is rounder than any
 Limited hull (the GOU, 0.93, against the LCV, 0.75). The purpose is to
 give a designer cues, not to bound the design space. Every clay form in the
 study follows the engine's order when measured
-(`docs/visual/silhouettes/roundness.py`, §8, §D.68.4): the ten `Unnamed`
+(`docs/visual/silhouettes/roundness.py`, §8, §D.72.4): the ten `Unnamed`
 forms (the author, 2026-12-02, after the clay GCU read as the least round
 hull) and the eleven named Designs, each **held to its hull's `η`** (the
 author, 2026-12-03). The forms fall in eight tiers, one per distinct `η`: the
@@ -488,7 +540,7 @@ principles from them, never a shape, a name, a color scheme or a silhouette.
   describes that game's ship silhouettes; nothing here is drawn from them.
 - **What neither source has: the budget.** Zoom 1 draws a Limited hull 12 px
   long and a General hull 31 px, in 196–1,452 triangles (the draft's
-  estimate, §D.68.2), many at once. Detail that needs a close camera does not exist at
+  estimate, §D.72.2), many at once. Detail that needs a close camera does not exist at
   zoom 1. So every cue below is assigned to the zoom at which it is visible.
 
 **The principles** (each a *placeholder* rule until R-VD16 and R-VD26 are
@@ -509,7 +561,7 @@ ratified):
    a mass that breaks the disk from that axis: the GCU's upright wing, the
    MSV's side pod.
    **A mass that tells a Design apart breaks the outline along at least two
-   of the three axes** (*placeholder*, from §D.68.4): a tall element also
+   of the three axes** (*placeholder*, from §D.72.4): a tall element also
    reaches forward, aft or sideways, and a flat element also bends. A mass
    that extends along one axis only disappears when seen along that axis: in
    the first draft, Watchfire's terraces and Vigil's tower vanished from
@@ -640,7 +692,7 @@ because the touch points are the same and its primary mass is fuller:
 | LOU | 0.64 | 8 | a narrow wedge, the least round |
 
 The family table of lineages and the ten per-hull rulesets this section
-held until 2026-12-03 are in §D.68.4, with why they were replaced.
+held until 2026-12-03 are in §D.72.4, with why they were replaced.
 
 #### 5.3.2 Adding a named Design — OPEN (R-VD26)
 
@@ -880,9 +932,9 @@ Write these as tests in `viewer/tests/design.rs` (ruling 12), before the
 renderer they test, using the viewer's own OKLab conversion
 (`viewer/src/color.rs`) and the Machado et al. deuteranopia matrix at
 severity 1.0. Limits are *placeholders*. The tests assert the **limits**; the
-middle column is what the author's draft reported (§D.68.2), kept so a reader
+middle column is what the author's draft reported (§D.72.2), kept so a reader
 can see whether the repository's values differ. The values the tests measure
-on first run are recorded in §D.68, and the reported column is not a golden.
+on first run are recorded in §D.72, and the reported column is not a golden.
 
 | check | draft's reported value | limit |
 |---|---|---|
@@ -910,7 +962,7 @@ Added by this revision, each against the engine:
 | every named `Class` has its own part list, and its row in §5.4 has a character, a massing, a gesture and its mount points and hardware | required |
 | every detail that distinguishes a Design meets §5.3 principle 4 at its hull's zoom 1 size | required |
 | no view of one hull matches any view of another at zoom 1 length, over 40 directions, each turned onto its long axis, under 4 reflections (§5.3 principle 1; `docs/visual/silhouettes/compare.py`) | ≥ 8% of the larger mask differs (*placeholder*) |
-| the same, with every view scaled to fill one 24 px frame (`compare.py <threshold> shape`) | ≥ 15% of the larger mask differs (the author's target, 2026-12-02; met by the round 6 volumes, §D.68.4) |
+| the same, with every view scaled to fill one 24 px frame (`compare.py <threshold> shape`) | ≥ 15% of the larger mask differs (the author's target, 2026-12-02; met by the round 6 volumes, §D.72.4) |
 | every form's measured roundness, the ten `Unnamed` forms and every named Design at its hull's `η`, follows §5.1's `η` order (`docs/visual/silhouettes/roundness.py`) | required (the author, 2026-12-02, and 2026-12-03 for the Designs): forms of unequal `η` at least 0.01 apart, forms of equal `η` within 0.02 (both *placeholders*) |
 | every form is one body: every voxel of its clay form joined to every other across faces (`docs/visual/silhouettes/connected.py`) | required (the author, 2026-12-03) |
 | every model's triangle count at zoom 1 is within its stage's budget (§5.3 principle 9) | ≤ the stage's budget (*placeholder*) |
@@ -960,6 +1012,12 @@ damage, flags and cargo. It does **not** carry:
 A per-viewer livery is computed from the stance table in the viewer, so
 nothing per-viewer enters the replay.
 
+The presentation's event stream (presentation WP1; #435, #436, #437) carries
+what §12 and §13 draw from events: `EncounterBegan` and `EncounterEnded` (fight
+pings, the zoom 1 entry), `HullWrecked` and `HullWithdrew` (wrecks, the retreat
+color), `CardPresented` and `CardFailed` (a card's highlight at its target),
+`DoctrineInformed` (light fronts) and the `WinObject*` events.
+
 ---
 
 ## 10. Implementation order
@@ -975,7 +1033,7 @@ step is a GitHub issue (§11, last table).
    step 1.
 4. **Low-poly hull meshes** for the ten hulls' `Unnamed` forms and the named
    Designs, from the hull files (§5.4, §5.5), with the geometry checks of §8.
-5. **Zoom 1, the engagement view** (§12.2): flat-shaded meshes on WebGL2,
+5. **Zoom 1, the encounter view** (§12.2): flat-shaded meshes on WebGL2,
    size by class, flocks, beams, exhaust by `accel` and `burn`, wrecks per
    ruling 22. **This is the playable prototype.**
 6. **Zoom 2, the hex view** (§12.3), replacing the juicy mode's dot clusters
@@ -1009,13 +1067,15 @@ step is a GitHub issue (§11, last table).
 | [R-VD19](https://github.com/dwindlehop-pixel/hyades-4x/issues/392) | The GSV iris: blades, opening, interior | not specified in the draft | the author's text |
 | ~~[R-VD20](https://github.com/dwindlehop-pixel/hyades-4x/issues/393)~~ | ~~Variant K (composites and alloys)~~ — **resolved**: removed from the spec | — | ratified by the author, 2026-12-01 |
 | [R-VD21](https://github.com/dwindlehop-pixel/hyades-4x/issues/394) | Zoom levels: bounds, class steps, flock ladder, light shapes, strength bar, knot form (§12) | §12 | the author's play of the zoom 1 prototype on the demo games |
-| [R-VD22](https://github.com/dwindlehop-pixel/hyades-4x/issues/395) | Owner identity at zooms 1–3 under ruling 27; how zoom 3 marks a contested flow; §12.4 | seat color on counts and cluster rings (recommended) | the author's ruling, and the text of §12.4 |
+| [R-VD22](https://github.com/dwindlehop-pixel/hyades-4x/issues/395) | Owner identity at zooms 1–3 under ruling 27 and presentation WP4 (a color paired with a shape); how zoom 3 marks a contested flow; §12.4 | seat color on counts and cluster rings, with the seat mark (§4.4's division and charge) beside the count (recommended) | the author's ruling, R-PS6's text size for the mark, and the text of §12.4 |
 | ~~[R-VD23](https://github.com/dwindlehop-pixel/hyades-4x/issues/396)~~ | ~~Which stances the liveries show, and in which group (§4.1)~~ — **resolved**: the ratified stance enum in three groups (§4.1) | — | ratified by the author, 2026-12-01 |
 | [R-VD28](https://github.com/dwindlehop-pixel/hyades-4x/issues/411) | The neutral permutations for `Unknown` and `Mercenary`, and which draft permutation each allied and hostile stance takes (§4.1) | draft row order, placeholder | two permutations of the neutral set with no slot in common that pass §8's ΔE check, then the author's review |
 | [R-VD24](https://github.com/dwindlehop-pixel/hyades-4x/issues/397) | One set of material colors for both modes (§3.1, ruling 36) | two proposals | the author's choice on the palette editor (`web/palette.html`) |
 | [R-VD25](https://github.com/dwindlehop-pixel/hyades-4x/issues/398) | A hardpoint as a drawn group of mounts (§6.1) | mounts divided evenly | the author's review at zoom 1 |
 | [R-VD26](https://github.com/dwindlehop-pixel/hyades-4x/issues/399) | A Design as a composition (character, massing, gesture, contrast) inside its family's touch points and its hull's roundness tier, with distinct mounts and hardware (principle 8, the author, 2026-12-01); the progression budget by stage (principle 9); the rules for adding a named Design (§5.3.2); the Designs of §5.4 | §5.3, §5.3.2, §5.4 | the author's review of the Lineup at zoom 1 |
 | [R-VD29](https://github.com/dwindlehop-pixel/hyades-4x/issues/412) | The Design names: the naming convention (§5.3.3) and the proposed names (§5.4), which rename the engine's `Class` variants | engine's landform names (R-O42b) | the author's choice |
+| [R-VD30](https://github.com/dwindlehop-pixel/hyades-4x/issues/461) | Liveries under the presentation rules: a spectator's viewing empire before it chooses one, and the shape each stance group pairs with its colors (§4.1) | `Neutral` livery for all until chosen; circle, square, triangle frames (recommended) | the author's ruling |
+| [R-VD31](https://github.com/dwindlehop-pixel/hyades-4x/issues/462) | The look of the presentation's marks at each zoom level: tree icons and colors, a card's highlight at its target, light fronts, pings, win-objects (§13) | not specified | the author's review on the zoom 1 prototype; R-PS6 for text size, R-PS2 for the highlight's length |
 | [R-VD27](https://github.com/dwindlehop-pixel/hyades-4x/issues/400) | How a hull's role is conveyed by animation (§1.1). A per-Design live signature as a required mark was proposed and rejected by the author (2026-12-01) | not specified | the author's review at zoom 1, once the replay carries each hull's activity (§9.2) |
 
 Codes R-VD2, R-VD3, R-VD12 and R-VD14 do not appear in the draft; they are not
@@ -1029,7 +1089,7 @@ reused.
 | 2. Replay fields for plating and stance | [#402](https://github.com/dwindlehop-pixel/hyades-4x/issues/402) |
 | 3. `viewer/tests/design.rs` | [#403](https://github.com/dwindlehop-pixel/hyades-4x/issues/403) |
 | 4. Low-poly hull meshes | [#404](https://github.com/dwindlehop-pixel/hyades-4x/issues/404) |
-| 5. Zoom 1, the engagement view (the prototype) | [#405](https://github.com/dwindlehop-pixel/hyades-4x/issues/405) |
+| 5. Zoom 1, the encounter view (the prototype) | [#405](https://github.com/dwindlehop-pixel/hyades-4x/issues/405) |
 | 6. Zoom 2, the hex view | [#406](https://github.com/dwindlehop-pixel/hyades-4x/issues/406) |
 | 7. Zoom 0, the inspection view | [#407](https://github.com/dwindlehop-pixel/hyades-4x/issues/407) |
 | 8. Zoom 3, the whole map | [#408](https://github.com/dwindlehop-pixel/hyades-4x/issues/408) |
@@ -1062,7 +1122,7 @@ a level's bound jumps to the next.
 | level | shows | scale (px per ly) | on entry |
 |---|---|---|---|
 | zoom 0 · inspection | one hull, close | — | selecting a hull at zoom 1 |
-| zoom 1 · engagement | one battle, both sides | 1,500 – 150,000 | from zoom 2 at the pointer: the nearest pair of armed clusters of different owners within 0.05 ly, framed so both fit with 120 px around each; the view follows the battle until the player pans, and zooms out when the sides would not fit |
+| zoom 1 · encounter | one fight, both sides | 1,500 – 150,000 | from zoom 2 at the pointer, or by selecting a fight ping (presentation WP6): the nearest pair of armed clusters of different owners within 0.05 ly, framed once so both fit with 120 px around each. With the follow option on (off by default, presentation S10), the view follows the fight and zooms out when the sides would not fit; otherwise it stays where the viewer left it |
 | zoom 2 · hexes | one or two hexes, every hull a light | 0.9 – 250 | from zoom 3: two hexes (121.2 ly across flats each, galaxy §1) span the screen's shorter side; from zoom 1: 40 px/ly |
 | zoom 3 · the whole map | the whole map | fixed: the map fits the screen | — |
 
@@ -1079,13 +1139,23 @@ Band reading); ruling 18 (armed hulls stay prominent); rulings 29 and 30
 (a hex's work-years); ruling 27 (a stack's owner reads under attack); ruling
 22 (wrecks).
 
-**Owner identity** (R-VD22). The livery says the viewer's stance toward the
-owner; two seats with one stance look the same. Ruling 27 needs the owner.
+**Owner identity** (R-VD22). The livery says the viewing empire's stance
+toward the owner; two seats with one stance look the same. Ruling 27 needs the
+owner, and presentation WP4 pairs every color with a shape.
 *Recommendation:* at zooms 1 and 2 a cluster's count label and its ring are in
 the owner's seat color (interface §6.2's seats, which ruling 19 keeps clear of
-the materials), and the models and lights keep the livery and material.
+the materials), with the owner's seat mark (§4.4's division and charge) beside
+the count, framed by its stance group's shape (R-VD30); the models and lights
+keep the livery and material. The mark's size waits on R-PS6's minimum text
+height (OPEN).
 
-### 12.2 Zoom 1 · engagement — the prototype
+### 12.2 Zoom 1 · encounter — the prototype
+
+**Playback.** At the default 2.5 yr/s a 0.1-year fight is about 2 frames at
+60 frames a second (presentation WP5, estimate); at the slowest playback, 0.03
+yr/s, it is 3.3 s. Zoom 1 is therefore read at slow playback: a fight ping
+offers it from the encounter's start (WP6), and everything below that shows
+state is drawn from simulation time (§1.3).
 
 - **Models** are the hull's parts at low poly (§5.4): 196–1,452 triangles
   (the draft's estimate), every face one flat color: plating in the hull's material,
@@ -1130,7 +1200,8 @@ the materials), and the models and lights keep the livery and material.
   star (the Systems and Offensive light colors are 0.107 apart in OKLab, as
   reported in the draft, too close to tell apart at this size, so shape carries the type);
   **color** by plating material, so tier reads as hue family (basic C/M/Y,
-  super R/G/B, apex Platinum). Until the replay carries the bill (§9.2), the
+  super R/G/B, apex Platinum). Presentation WP4 pairs every color with a
+  shape, so tier also needs a shape at this size (**OPEN, R-VD21**). Until the replay carries the bill (§9.2), the
   draft's placeholder: a seat's General hulls take its archetype's super, its
   GCU and GOU Platinum, the rest the basic of that super.
 - **Strength**: under each cluster its exact hull count and a bar whose
@@ -1139,8 +1210,10 @@ the materials), and the models and lights keep the livery and material.
   placed first.
 - **Crewed hulls twinkle** (the windows' twinkle, sped up to a 6 s period);
   the uncrewed GOU burns steady.
-- **Worlds**: a disc sized by population, an owner ring, mineral arcs (cyan,
-  magenta, yellow) past 4 px/ly; freight routes in the owner's color.
+- **Worlds**: a disc sized by population, an owner ring with the owner's seat
+  mark, mineral arcs past 4 px/ly in a fixed order clockwise from the top
+  (cyan, magenta, yellow), so an arc's position pairs with its color; freight
+  routes in the owner's color.
 
 ### 12.4 Zoom 3 · the whole map — MISSING (R-VD22)
 
@@ -1160,6 +1233,27 @@ on a hex edge is marked, but has no §12.4. It waits on the author's text.
 | zoom 0 weapons | zoom 1 weapon boxes; zoom 2 armed lights bright and inward; zoom 3 knots count armed hulls only |
 | zoom 1 flock depth | zoom 2 sunflower size and count; zoom 3 knot size |
 | zoom 2 freight lights on a route | zoom 3 flows on hex edges |
+
+---
+
+## 13. The presentation's marks — OPEN (R-VD31)
+
+Presentation WP4's layers and WP6's pings put marks on the board that the
+zoom levels must carry. Which marks appear, and when, is the presentation
+spec's (RATIFIED there); how each looks at each level is open here. Every one
+is drawn only once its event is presented (S1), in `Palette` colors (ruling 36)
+clear of the material colors (ruling 19's limit), and with a shape beside its
+color (WP4).
+
+| mark | presentation source | what this spec must give it | status |
+|---|---|---|---|
+| tree icon and color, six of each | WP4 layer 1 | six icons that read at the smallest label size, six colors clear of the materials and the seat colors | OPEN (R-VD31) |
+| a card's highlight at its target | WP5, WP4 layer 1 | a mark at a world, hex or empire that reads at zooms 1–3 for the highlight's length | OPEN (R-VD31); the length is R-PS2 (OPEN) |
+| light front and arrival times | WP4 layer 2, Q4 | an expanding front from the event's place, at each zoom level | OPEN (R-VD31) |
+| activity ping, on the board and at the screen edge | WP6 | a mark per kind, grouped by location with a count; a fight ping held until the round ends | OPEN (R-VD31) |
+| win-object under construction | S2, WP4 | visible at every zoom level until completed or destroyed | OPEN (R-VD31); win-objects are not in the engine yet (#437) |
+| standing and what happens next | S2, WP2 | screen furniture beside the board, not a board mark; this spec gives only its colors | OPEN (R-VD31); the score is R-PS7, R-PS14, R-PS17 (OPEN) |
+| audience markers | WP6 | a fixed set of marks, off by default | OPEN (R-VD31); transport is R-PS20 (OPEN) |
 
 ---
 

@@ -1,4 +1,4 @@
-# Silhouette sheet (experiments §D.68.4): each model in five views at 4x its zoom 1 size.
+# Silhouette sheet (experiments §D.72.4): each model in five views at 4x its zoom 1 size.
 # Usage: python3 sheet.py volumes.py out.png [label]
 import numpy as np, sys, importlib.util
 from PIL import Image, ImageDraw, ImageFont

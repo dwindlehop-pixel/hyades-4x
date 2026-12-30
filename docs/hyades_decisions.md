@@ -170,7 +170,7 @@ the issue.
 | R-VD19 | [#392](https://github.com/dwindlehop-pixel/hyades-4x/issues/392) | The GSV iris |
 | R-VD20 | [#393](https://github.com/dwindlehop-pixel/hyades-4x/issues/393) | ~~Variant K (composites and alloys)~~ — resolved (removed from visual design) |
 | R-VD21 | [#394](https://github.com/dwindlehop-pixel/hyades-4x/issues/394) | Zoom levels: bounds, flock ladder, light shapes, strength bar, knots |
-| R-VD22 | [#395](https://github.com/dwindlehop-pixel/hyades-4x/issues/395) | Owner identity at zooms 1–3; zoom 3 (§12.4) |
+| R-VD22 | [#395](https://github.com/dwindlehop-pixel/hyades-4x/issues/395) | Owner identity at zooms 1–3, a color paired with a shape; zoom 3 (§12.4) |
 | R-VD23 | [#396](https://github.com/dwindlehop-pixel/hyades-4x/issues/396) | ~~Which stances the liveries show~~ — resolved (visual design §4.1: the ratified stance enum in three groups) |
 | R-VD24 | [#397](https://github.com/dwindlehop-pixel/hyades-4x/issues/397) | One set of material colors for both modes |
 | R-VD25 | [#398](https://github.com/dwindlehop-pixel/hyades-4x/issues/398) | A hardpoint as a drawn group of the engine's mounts |
@@ -178,6 +178,8 @@ the issue.
 | R-VD27 | [#400](https://github.com/dwindlehop-pixel/hyades-4x/issues/400) | How a hull's role is shown by animation |
 | R-VD28 | [#411](https://github.com/dwindlehop-pixel/hyades-4x/issues/411) | Neutral livery permutations for `Unknown` and `Mercenary` |
 | R-VD29 | [#412](https://github.com/dwindlehop-pixel/hyades-4x/issues/412) | Design names: a more evocative naming convention |
+| R-VD30 | [#461](https://github.com/dwindlehop-pixel/hyades-4x/issues/461) | Liveries under the presentation rules: a spectator's viewing empire, and a shape per stance group |
+| R-VD31 | [#462](https://github.com/dwindlehop-pixel/hyades-4x/issues/462) | The look of the presentation's marks at each zoom level |
 
 ### Presentation — [`Hyades_presentation.md`](Hyades_presentation.md) · `spec: presentation`
 

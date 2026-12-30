@@ -1,4 +1,4 @@
-# Clay renders (experiments §D.68.4): each volume shaded from a few angles so its form can be judged,
+# Clay renders (experiments §D.72.4): each volume shaded from a few angles so its form can be judged,
 # not only its outline. Usage: python3 clay.py OUT_DIR
 import numpy as np, sys, os, importlib.util
 from PIL import Image

@@ -1,4 +1,4 @@
-# Connected pieces of each clay form (experiments §D.68.4, §8 of the visual design spec): every form must be one
+# Connected pieces of each clay form (experiments §D.72.4, §8 of the visual design spec): every form must be one
 # body. Voxels are joined only across shared faces, so two parts touching at an edge or a corner count as apart.
 # Usage: python3 connected.py [models...]
 import sys, numpy as np, volumes as v

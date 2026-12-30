@@ -1,4 +1,4 @@
-# Roundness of the clay forms (experiments §D.68.4), against the engine's eta (§5.1 of the visual design spec).
+# Roundness of the clay forms (experiments §D.72.4), against the engine's eta (§5.1 of the visual design spec).
 # eta = surface area of the equal-volume sphere / surface area. Surface area is the coarea integral of the
 # gradient of the voxel mask smoothed by a 5-tap binomial kernel; a sphere reads 0.998 and a cylinder of
 # length 4.2 diameters reads 2% above its analytic value (printed below as the calibration).

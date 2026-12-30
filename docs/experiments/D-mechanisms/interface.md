@@ -601,7 +601,7 @@ moves a light by more than a few pixels a frame (`palette`'s ring fight, at
 14 pixels, is the largest seen).
 
 
-## D.68 The visual design draft: the author's lab and the engine
+## D.72 The visual design draft: the author's lab and the engine
 
 Supports `Hyades_visual_design.md` (Rev 1) §0, §2, §5.1, §6.1, §8 and §12.
 Two beds: the author's visual lab, which stays outside the repository (the
@@ -611,7 +611,7 @@ gave them and cannot be re-run from the repository; and the engine at
 the same quantities come from `viewer/tests/design.rs` once it is written
 (spec §8, §9.1) and are to be added here beside these.
 
-### D.68.1 Wada harmony (the lab, not re-run)
+### D.72.1 Wada harmony (the lab, not re-run)
 
 Pairs of Wada's 159 colors, binned by lightness gap (4 bins) and hue gap (5
 bins, one for pairs with a near-neutral color). Wada placed 1,106 of 12,561
@@ -621,7 +621,7 @@ lies between −0.30 and +0.13. No confidence interval was computed; the
 missing measurement is a resample of Wada's plates (a bootstrap: recomputing
 the table on plates drawn with replacement) giving each cell's spread.
 
-### D.68.2 The current proposal's checks and shares (the lab, not re-run)
+### D.72.2 The current proposal's checks and shares (the lab, not re-run)
 
 The values in the spec's §8 first table, as the draft reported them.
 Livery shares of a hull's surface: field 9–31%, stripe 0.8–5.8%, trim
@@ -634,7 +634,7 @@ reference solid's, worst |ratio − 1| 0.090 (GCU, 72 grid cells) and 0.091
 under 10⁻¹⁴ ly apart. Each is one measurement on one data file; no spread
 across files exists.
 
-### D.68.3 The engine's hulls (re-run at `2520a1b`)
+### D.72.3 The engine's hulls (re-run at `2520a1b`)
 
 `cargo run --release --example volume_ladder`, `SimConfig::new(1)`:
 
@@ -657,7 +657,7 @@ engine values, exact for this configuration. The draft's hardpoints gave the
 MSV 2 turrets and the GSV 6, which no Systems Design can fill; that is why the
 spec removes them (§0).
 
-### D.68.4 Silhouettes from every angle (2026-12-01)
+### D.72.4 Silhouettes from every angle (2026-12-01)
 
 **Question.** Can each named Design and each `Unnamed` form be told apart
 from any angle at zoom 1? The author raised the concern that a vertical
@@ -940,10 +940,10 @@ The data files below are round 7. The `shape` files are the size-free
 check. The roundness values are printed by
 `docs/visual/silhouettes/roundness.py`; no data file is kept for them.
 
-Data: [`data/D.68.4-silhouettes-08.tsv`](../../../data/D.68.4-silhouettes-08.tsv),
-[`data/D.68.4-silhouettes-15.tsv`](../../../data/D.68.4-silhouettes-15.tsv),
-[`data/D.68.4-silhouettes-shape-08.tsv`](../../../data/D.68.4-silhouettes-shape-08.tsv)
-and [`data/D.68.4-silhouettes-shape-15.tsv`](../../../data/D.68.4-silhouettes-shape-15.tsv) (repository root `data/`, documented in `data/README.md`) are
+Data: [`data/D.72.4-silhouettes-08.tsv`](../../../data/D.72.4-silhouettes-08.tsv),
+[`data/D.72.4-silhouettes-15.tsv`](../../../data/D.72.4-silhouettes-15.tsv),
+[`data/D.72.4-silhouettes-shape-08.tsv`](../../../data/D.72.4-silhouettes-shape-08.tsv)
+and [`data/D.72.4-silhouettes-shape-15.tsv`](../../../data/D.72.4-silhouettes-shape-15.tsv) (repository root `data/`, documented in `data/README.md`) are
 the final volumes at 8% and 15%. Columns: the pair, the smallest difference
 over all view pairs, the confusable share, and the largest difference among
 the three axis views.

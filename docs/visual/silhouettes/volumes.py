@@ -1,4 +1,4 @@
-# Silhouette study (visual design §5.3, experiments §D.68.4): every named Design and every
+# Silhouette study (visual design §5.3, experiments §D.72.4): every named Design and every
 # Unnamed form as coarse 3D volumes, x forward, y up, z starboard, longest extent about 1.
 # These are massing studies for the silhouette check, not the game's meshes (§5.5 is).
 import numpy as np
@@ -121,7 +121,7 @@ def fin(k, y, z0, z1, aft, fore, th=.012):  # a flat radiator fin on the k flank
 
 # ---------- the forms ----------
 # Each form is a function of b, the scale of its primary mass (body, wing thickness or wedge). B holds the b that puts
-# the form in its hull's roundness tier (§5.2, experiments §D.68.4), found by bisection with roundness.eta.
+# the form in its hull's roundness tier (§5.2, experiments §D.72.4), found by bisection with roundness.eta.
 FORM = {}
 def form(f): FORM[f.__name__] = f; return f
 # --- Systems ---

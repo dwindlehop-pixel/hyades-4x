@@ -1,4 +1,4 @@
-# Orientation-free silhouette comparison (experiments §D.68.4). Usage: python3 compare.py THRESHOLD [PX|true|shape] [out.tsv]
+# Orientation-free silhouette comparison (experiments §D.72.4). Usage: python3 compare.py THRESHOLD [PX|true|shape] [out.tsv]
 # Projects each model along 40 view directions, aligns each silhouette on its principal axis and
 # compares under 4 reflections. 'true' draws each hull at its zoom 1 length (12 / 19.2 / 30.7 px). 'shape' scales
 # every view to fill 24 px on its own, so it compares outlines with size removed, the way a thumbnail shows them.
