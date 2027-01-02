@@ -123,6 +123,18 @@ for (const entry of index) {
       }
     }
   }
+  // The round layer (presentation WP5): from the start, skip lands on a
+  // barrier, and there the cards panel names every seat's card or none.
+  hv.hv_seek_fraction(0);
+  if (hv.hv_skip_round() === 0) {
+    const cards = text(13).split("\n").filter(Boolean);
+    if (!cards[0]?.startsWith("Round 1") || cards.length !== Number(text(8).match(/(\d+) seats/)[1]) + 1) {
+      console.log(`FAIL ${entry.name}: skip to the first barrier shows ${JSON.stringify(cards)}`);
+      failures++;
+    } else if (cards.some((c) => c.includes("played"))) {
+      console.log(`${entry.name.padEnd(10)} round 1 at ${hv.hv_time().toFixed(1)} yr: ${cards.slice(1).join(" | ")}`);
+    }
+  }
   const med = (a) => a.sort((x, y) => x - y)[a.length >> 1].toFixed(1);
   console.log(`${entry.name.padEnd(10)} live ${liveMs.toFixed(0)} ms (${total} frames in ${pieces + 1} pieces, ${(sent / 1024).toFixed(0)} kB) · append ${appendMs.toFixed(0)} ms · render tactical ${med(times[0])} ms, juicy ${med(times[1])} ms · ${text(0)}`);
 }

@@ -4439,6 +4439,12 @@ impl Simulation {
     pub fn horizon_years(&self) -> f64 {
         self.config.horizon_years
     }
+    /// The round barriers' schedule: the first barrier's year and the years
+    /// between barriers (`SimConfig::years_to_first_round`,
+    /// `SimConfig::years_per_round`). `None` when the round layer is off.
+    pub fn round_schedule(&self) -> Option<(f64, f64)> {
+        (self.config.years_per_round > 0.0).then_some((self.config.years_to_first_round, self.config.years_per_round))
+    }
     #[inline]
     pub fn events_processed(&self) -> u64 {
         self.events_processed
@@ -4704,7 +4710,11 @@ impl Simulation {
         for &effect in c.effects {
             self.apply_one_write(p, c, effect, target);
         }
-        self.log.push(self.clock, LogEvent::CardPlayed { player: p as u32, card: c.id.0, round });
+        let target = match target {
+            Target::Player(t) => Some(t.0),
+            Target::None => None,
+        };
+        self.log.push(self.clock, LogEvent::CardPlayed { player: p as u32, card: c.id.0, round, target });
     }
 
     fn apply_one_write(&mut self, p: usize, c: &cards::Card, effect: CardEffect, target: Target) {

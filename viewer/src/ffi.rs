@@ -284,6 +284,19 @@ pub extern "C" fn hv_step(dir: i32) {
     })
 }
 
+/// **Skip to end** (presentation WP5): moves the clock to the next round
+/// barrier, the end of the current round's presentation, held inside what has
+/// arrived. Returns 0, or 1 when the replay has no barrier left to skip to.
+#[no_mangle]
+pub extern "C" fn hv_skip_round() -> i32 {
+    with(|v| {
+        let next = crate::rounds::Rounds::of(&v.replay).and_then(|r| r.next_barrier(v.timeline.t))?;
+        v.timeline.seek(next);
+        Some(0)
+    })
+    .unwrap_or(1)
+}
+
 #[no_mangle]
 pub extern "C" fn hv_time() -> f64 {
     with(|v| v.timeline.t)
@@ -427,6 +440,7 @@ pub extern "C" fn hv_palette_set() -> i32 {
 /// | 10 | every drawn hull glyph's screen position — see [`Viewer::drawn`] |
 /// | 11 | the role marks, for a legend: `role \t mark \t accent`, the mark nine `0`/`1` row-major |
 /// | 12 | the cargo stripes' colors, for a legend: `material \t color`, by in-game name |
+/// | 13 | the round's cards — see [`crate::rounds::round_cards`] |
 #[no_mangle]
 pub extern "C" fn hv_text(which: i32, first: i32, rows: usize) -> *const u8 {
     let s = match which {
@@ -450,6 +464,7 @@ pub extern "C" fn hv_text(which: i32, first: i32, rows: usize) -> *const u8 {
             5 => v.replay.categories.join("\n"),
             6 => crate::logview::kinds(&v.replay.events).join("\n"),
             8 => format!("{} · seed {} · {} seats", v.replay.meta.label, v.replay.meta.seed, v.replay.meta.seats),
+            13 => crate::rounds::round_cards(&v.replay, v.timeline.t),
             _ => String::new(),
         }),
     };

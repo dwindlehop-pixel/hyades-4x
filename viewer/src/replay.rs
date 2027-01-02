@@ -20,6 +20,10 @@ pub struct Meta {
     pub ground: String,
     /// Where the replay opens: `[x, y, radius]`, ly.
     pub focus: Option<[f64; 3]>,
+    /// The round barriers: the first one's year and the years between them.
+    /// `None` for a run with the round layer off, or a replay recorded before
+    /// the header carried it.
+    pub rounds: Option<[f64; 2]>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -290,6 +294,10 @@ impl Replay {
             ground: m.get("ground").and_then(Value::as_str).unwrap_or("").into(),
             focus: m.get("focus").map(Value::nums).and_then(|f| match f[..] {
                 [x, y, r] => Some([x, y, r]),
+                _ => None,
+            }),
+            rounds: m.get("rounds").map(Value::nums).and_then(|r| match r[..] {
+                [first, every] if every > 0.0 => Some([first, every]),
                 _ => None,
             }),
         };

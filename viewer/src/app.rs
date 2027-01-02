@@ -248,13 +248,15 @@ impl Viewer {
         self.selected
     }
 
-    /// One line: the clock, the frame, the rate, the level of detail, the mode.
+    /// One line: the clock, the round, the frame, the rate, the level of
+    /// detail, the mode.
     pub fn status(&self) -> String {
         let t = &self.timeline;
         format!(
-            "t {:.3} yr of {:.3} · frame {}/{}{} · {}{:.3} yr/s · {:?} · {:?}{}",
+            "t {:.3} yr of {:.3}{} · frame {}/{}{} · {}{:.3} yr/s · {:?} · {:?}{}",
             t.t,
             t.t1,
+            crate::rounds::Rounds::of(&self.replay).map_or(String::new(), |r| format!(" · {}", r.status(t.t))),
             self.replay.frame_at(t.t) + 1,
             self.replay.frames.len(),
             if self.replay.live { format!(" · simulated to {:.0} yr", t.ready) } else { String::new() },

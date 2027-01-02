@@ -132,11 +132,12 @@ RATIFIED (T-173 – T-178, the author's rulings):
 31. **The client targets 30 or 60 frames a second, by platform.** Game years
     per second do not change with the frame rate; frames per game year vary
     with the playback rate (§4).
-32. **A path is drawn only for a large stack, and only its next five years
-    ahead; a hull's past is drawn only while it is selected.** A path's color
-    shows the drive's acceleration, shifted toward blue where the drive gains
-    speed and toward red where it sheds it (§6.7). *Retires the routes of
-    T-152.*
+32. **Only the selected hull's path so far is drawn, and no path reaches
+    ahead of the clock** (the author's ruling of 2027-01-02, under
+    presentation S1: where a hull goes next is a result not yet presented). A
+    path's color shows the drive's acceleration, shifted toward blue where the
+    drive gains speed and toward red where it sheds it (§6.7). *Retires the
+    routes of T-152.*
 33. **Tactical mode antialiases, so a faint line can be thinner than a
     pixel** (§6.7).
 34. **The juicy mode shows the same paths, in its own style** (§7.1).
@@ -226,7 +227,7 @@ breaking it.
 | key | content |
 |---|---|
 | `format`, `version` | `"hyades-replay"`, `1`. A reader refuses another format or version |
-| `meta` | `label`, `seed`, `seats`, `planets`, `horizon_years`, `frame_years`, `hex_side_ly`, `hex_origin` `[x, y]` (ly), `ground`, and optionally `focus` `[x, y, radius]` (ly) — where a viewer opens |
+| `meta` | `label`, `seed`, `seats`, `planets`, `horizon_years`, `frame_years`, `hex_side_ly`, `hex_origin` `[x, y]` (ly), `ground`, optionally `focus` `[x, y, radius]` (ly) — where a viewer opens — and, when the round layer is on, `rounds` `[first, every]` (yr): the first round barrier's year and the years between barriers (`SimConfig::years_to_first_round`, `years_per_round`). A replay without `rounds` reads as a run with no rounds |
 | `seats` | per seat: `archetype` (its native super), `home` (world id) |
 | `enums` | `kind` (role), `hull` (the docs' codes, LSV … GOU), `design` (the class names, Meadow … Unnamed), `category` (log categories), `material` (the eight on the Exchange's books: Cyan, Magenta, Yellow, Red, Green, Blue, Apex, Ordnance) |
 | `planet_fields`, `planets` | static per world: `id, x, y, z, hab, bio_max, cyan, magenta, yellow, home` — Bands |
@@ -304,8 +305,8 @@ BUILT (`viewer/src/timeline.rs`), except where marked.
 *Amended by `Hyades_presentation.md` §5 WP5 (RATIFIED): the default playback speed of a live
 match is **2.5 simulated years per second**, each viewer's controls affect that
 viewer alone, and there is no shared playback clock. The controls are skip to
-the end of the current round's presentation (not built), fast and slow forward,
-and fast and slow reverse (built, as the signed rate below). Slow playback must
+the end of the current round's presentation (§4.1), fast and slow forward, and
+fast and slow reverse (the signed rate below). Slow playback must
 reach **0.03 yr/s**, 40 displayed frames per recorded 0.02-yr fight frame at 60
 frames a second (exact); the rate menu's slowest entry, ×1/256, is 0.0098 yr/s.
 The
@@ -340,6 +341,22 @@ C-2, resolved 2026-12-30).*
   second are the rate whatever the frame rate**, and frames per game year are
   `fps / |rate|`. The status line shows the measured frames in the last
   second against the target, and frames per game year while playing.
+
+### 4.1 Rounds (presentation WP5, S2, S3, WP7)
+
+Why each part exists, and the test that holds it. The engine has one card per
+seat per round barrier until card steps land (#432), so the viewer shows rounds
+and never a step or a phase.
+
+| What | Why | Test |
+|---|---|---|
+| The round and the years to the next barrier in the status line | S2: what happens next is always on screen | `rounds::tests::the_next_barrier_is_the_end_of_the_round_and_none_fires_past_the_run` |
+| Skip to end moves to the next barrier | WP5's skip to the end of the current round's presentation | the same test; `web/test/smoke.mjs`, skip on every demo |
+| The current round's cards, every seat, a seat with none shown as such | WP5: the step's cards as a list, an empty slot shown; S1: the next round's cards are not transmitted until its planning ends, so they are not listed | `rounds::tests::a_seat_with_no_card_at_the_barrier_reads_none` |
+| A card's sentence is player, card and target, rounds from 1 | S3. The tier-0 cards have no names (flavor text is the author's), so tree and slant name a card | `contract::the_viewer_reads_each_rounds_cards_as_player_card_and_target` |
+| `&t=<years>` opens a demo paused at that moment, and the panel copies the link | WP7: a clip link opens the client at its moment | `web/test/browser.mjs`, a link to a moment |
+| The viewer module's memory on the panel | WP5: report the memory that stored states use (R-UI6) | `web/test/browser.mjs`, the memory report |
+| Playing a run forward and back never moves the camera | S10; WP6's accept | `contract::playing_a_run_through_never_moves_the_camera` |
 
 ---
 
@@ -683,27 +700,24 @@ Proposed and built (T-152, the author's direction):
 
 ### 6.7 Paths — OPEN (R-UI4)
 
-RATIFIED that paths are drawn for large stacks only, five years ahead, with a
-hull's past only while it is selected, colored by the drive with a blue and a
+RATIFIED that the only path drawn is the selected hull's path so far, never
+ahead of the clock (ruling 32 as amended), colored by the drive with a blue and a
 red shift, and antialiased (rulings 32–34, T-174). The magnitudes are
 proposed, each a *placeholder* in `viewer/src/paths.rs`:
 
 | symbol | name | proposed value | what it does |
 |---|---|---|---|
-| `PATH_MIN_STACK` | a large stack | 5 hulls | a drawn stack of at least this many hulls that is not a wreck draws its lead hull's path ahead |
-| `PATH_AHEAD_YEARS` | how far ahead | 5 yr (ruling 32) | the path ahead runs from now to five years on, or to the hull's wreck if sooner |
-| `PATH_SAMPLES`, `PATH_PAST_SAMPLES` | samples | 64, 128 | instants sampled along a path ahead and along a selected hull's past |
-| `PATH_ALPHA` | opacity | 0.7 | a path's opacity at its hull; ahead it fades to 0 at its far end, the past to a quarter at the hull's first frame |
+| `PATH_SAMPLES` | samples | 128 | instants sampled along the selected hull's past |
+| `PATH_ALPHA`, `PATH_START_ALPHA` | opacity | 0.7, a quarter of it | the path's opacity at its hull, and at the hull's first frame, where it fades to |
 | `PATH_COAST` | the coasting gray | 0.45 | a coasting stretch is this share of the way from the ground to the text color |
 | `PATH_ACCEL_HALF` | half shift | 0.25 g | the acceleration at which a burning stretch is half way from the coasting gray to its shift |
 
-- **What is drawn**: the path ahead of every large stack, and for a selected
-  hull its past from its first frame and, if its stack drew none, its path
-  ahead. Small stacks and wrecks draw nothing.
+- **Only the path flown so far** (ruling 32): a path ahead showed a result not
+  yet presented (presentation S1). Tested by
+  `paths::tests::only_the_selection_draws_a_path_and_none_of_it_is_ahead`.
 - **Where**: the replay's own motion — the same Hermite curve between frames
   a hull is drawn on (§4; `Replay::track`), so a path and its hull cannot
-  disagree. A path ahead reads frames the clock has not reached; a replay is
-  recorded whole, so the future is in it.
+  disagree.
 - **Color** (`paths::drive_color`): each stretch takes its frame's drive —
   acceleration `a` (ly/yr²) and burn sign. Coasting is the gray; a burn gaining
   speed is moved toward BlueShift and one shedding it toward RedShift by
@@ -873,7 +887,7 @@ The site is one page, the game client, showing **one screen at a time**
 | **New game** | the relay test (T-169): make a link, open one, Open games, the room, the match, the relays and the log; saves the diagnostics and the match record (`docs/Hyades_sessions_discovery_and_security.md` §11) | `?view=new`, or a room link `#j=<payload>` |
 | **Replays** | the demo games, each run live in the browser when opened (§2), and "Open a replay file…" | `?view=replays` |
 | **Palette** | the palette sheet (§6.2) | `?view=palette` |
-| **Viewer** | one replay, with a back button to the menu (and Esc) | `?replay=<name>` |
+| **Viewer** | one replay, with a back button to the menu (and Esc) | `?replay=<name>`, and `&t=<years>` to open at a moment (§4.1) |
 
 The browser's back and forward buttons move between screens. The palette's
 settings ride in the link's hash on every screen (§6.2.1), so a tuned palette
