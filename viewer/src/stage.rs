@@ -4,7 +4,8 @@
 //! - **Still** ([`Stage::still`]): worlds, glow and hex lines, worked out when
 //!   the camera or the palette changes, and every sixteenth of a replay interval.
 //! - **The swarm** ([`Stage::swarm`]): every hull, packed once per replay
-//!   interval and moved by the renderer ([`crate::swarm`]).
+//!   interval and moved by the renderer ([`crate::swarm`]). While it plays,
+//!   the next interval's is packed a little each frame ([`Stage::next`]).
 //! - **Moving** ([`Stage::moving`]): the few lights worked out every frame —
 //!   the selected hull's path, wrecks, and the rings about hits.
 //!
@@ -15,7 +16,7 @@ use crate::camera::{Camera, Lod};
 use crate::juicy::{self, Light, Lights, Tween, PIXEL};
 use crate::palette::{Palette, Status};
 use crate::replay::View;
-use crate::swarm::{self, Motion, Swarm, TINTS};
+use crate::swarm::{self, Motion, Packing, Swarm, TINTS};
 use crate::tactical::{plan_hulls, Scene};
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -26,6 +27,9 @@ const CLOSE_MARGIN_PX: f64 = 200.0;
 /// it plays: a hex line brightens with the work-years in it, so it rises in
 /// steps of a sixteenth of the interval's.
 const STILL_STEPS: f64 = 16.0;
+/// The share of an interval in which the next one's hulls are read: the rest
+/// is left for what follows, and for the renderer to take the ships.
+const AHEAD_SHARE: f64 = 0.4;
 
 fn new_version() -> u32 {
     static NEXT: AtomicU32 = AtomicU32::new(1);
@@ -45,6 +49,9 @@ pub struct Stage {
     /// version holds.
     pub still_version: u32,
     pub swarm_version: u32,
+    /// The next interval's swarm while it is packed, and its version once done.
+    packing: Option<Packing>,
+    next_version: Option<u32>,
     still_for: Option<(f64, Camera, Palette)>,
     tween: Tween,
     /// Wall seconds ticked; at the last frame, and when the swarm's layout last
@@ -109,11 +116,16 @@ impl Stage {
         }
         if !self.swarm.covers(s.replay, t) {
             let was = before.map(|_| (&self.swarm, swarm::keep(self.wall - self.laid_wall)));
-            self.swarm = Swarm::pack(s.replay, s.view.frame, was);
-            self.swarm_version = new_version();
+            let ahead = self.packing.take().filter(|p| before.is_some() && p.swarm().covers(s.replay, t));
+            let version = self.next_version.take().filter(|_| ahead.is_some());
+            self.swarm = ahead.unwrap_or_else(|| Packing::new(s.replay, s.view.frame)).finish(s.replay, was);
+            self.swarm_version = version.unwrap_or_else(new_version);
             if before.is_some() {
                 self.laid_wall = self.wall;
             }
+        }
+        if let Some(b) = before.filter(|b| *b != t) {
+            self.pack_ahead(s, t - b);
         }
         let size = [s.camera.width, s.camera.height].map(|v| v / PIXEL);
         let spread = s.camera.lod() != Lod::Galaxy;
@@ -128,6 +140,36 @@ impl Stage {
             spread: spread as u8 as f32,
             trail: swarm::longest_trail(before.map_or(0.0, |b| t - b), s.camera.scale / PIXEL, size) as f32,
         };
+    }
+
+    /// **Packs the next interval a little further**: the one playing leads to,
+    /// `years` a frame, so that it is whole before the clock gets there.
+    fn pack_ahead(&mut self, s: &Scene, years: f64) {
+        let (now, last) = (s.view.frame, s.replay.frames.len() - 1);
+        let next = if years > 0.0 { now.checked_add(1) } else { now.checked_sub(1) };
+        // The last interval of a live run is not whole until its end arrives.
+        let whole = |i: &usize| i < &last || (i == &last && !s.replay.live);
+        let Some(next) = next.filter(whole) else { return };
+        if self.packing.as_ref().is_none_or(|p| p.frame() != next) {
+            (self.packing, self.next_version) = (Some(Packing::new(s.replay, next)), None);
+        }
+        let (Some(packing), None, true) = (&mut self.packing, self.next_version, self.swarm.span() > 0.0) else {
+            return;
+        };
+        // How far this interval's slide will have come when the next one starts.
+        let gone = self.swarm.share(s.view.t);
+        let ahead = self.swarm.span() * if years > 0.0 { 1.0 - gone } else { gone };
+        let keep = swarm::keep(self.wall - self.laid_wall + ahead / s.rate.max(f64::MIN_POSITIVE));
+        let share = (years.abs() / (AHEAD_SHARE * self.swarm.span())).min(1.0);
+        if packing.step(s.replay, share, Some((&self.swarm, keep))) {
+            self.next_version = Some(new_version());
+        }
+    }
+
+    /// The next interval's ships and their version, once they are packed, for a
+    /// renderer to take before it draws them.
+    pub fn next(&self) -> Option<(u32, &Swarm)> {
+        Some((self.next_version?, self.packing.as_ref()?.swarm()))
     }
 
     fn place_still(&mut self, s: &Scene) {
@@ -209,6 +251,13 @@ mod tests {
         v.camera.scale = 1.9;
         assert_eq!(v.camera.lod(), Lod::Galaxy);
         v
+    }
+
+    /// A third frame, ten years after the second and the same as it.
+    fn add_a_frame(v: &mut Viewer) {
+        let last = crate::replay::Frame { t: 20.0, ..v.replay.frames[1].clone() };
+        v.replay.frames.push(last);
+        v.timeline = crate::timeline::Timeline::new(0.0, 20.0, 1.0);
     }
 
     /// Plays `years` in one drawn frame of a sixtieth of a second.
@@ -300,14 +349,37 @@ mod tests {
         assert_eq!(swarm_lights(&v).len(), still, "nor a seek");
     }
 
+    /// Playing either way, the next interval is whole before the clock reaches
+    /// it, keeps its version when it is drawn, and holds what packing it at
+    /// once would.
+    #[test]
+    fn the_next_interval_is_packed_while_this_one_plays() {
+        let mut v = viewer();
+        add_a_frame(&mut v);
+        for (start, years, frame) in [(0.0, 0.2, 1), (19.9, -0.2, 0)] {
+            v.timeline.seek(start);
+            v.prepare_lights();
+            assert!(v.stage.next().is_none(), "a seek packs nothing ahead");
+            for _ in 0..30 {
+                play(&mut v, years);
+            }
+            let (version, swarm) = v.stage.next().expect("whole before the clock is there");
+            let ships = swarm.ships.clone();
+            let whole = Packing::new(&v.replay, frame).finish(&v.replay, Some((&v.stage.swarm, 0.0)));
+            assert_eq!(ships, whole.ships);
+            while v.replay.frame_at(v.timeline.t) != frame {
+                play(&mut v, years);
+            }
+            assert_eq!((v.stage.swarm_version, &v.stage.swarm.ships), (version, &ships));
+        }
+    }
+
     /// Below the system level hulls on one course open into a cluster, and when
     /// a replay frame changes who is in it every light slides to its new place.
     #[test]
     fn a_cluster_opens_at_the_sector_level_and_slides_when_it_changes() {
         let mut v = viewer();
-        let last = crate::replay::Frame { t: 20.0, ..v.replay.frames[1].clone() };
-        v.replay.frames.push(last);
-        v.timeline = crate::timeline::Timeline::new(0.0, 20.0, 1.0);
+        add_a_frame(&mut v);
         // Five more of hull 5 in the first frame, and eight more in the later
         // ones; none burns, so no plume is drawn.
         for (frame, more) in [(0, 5), (1, 8), (2, 8)] {

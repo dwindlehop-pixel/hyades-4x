@@ -179,28 +179,36 @@ fn layer_of(v: &Viewer, layer: i32) -> &[crate::juicy::Light] {
     }
 }
 
-/// The version of the still lights (0) or of the ships (1): new each time they
-/// are worked out.
+/// The version of the still lights (0), of the ships (1), or of the next
+/// interval's ships (2): new each time they are worked out. The next ones keep
+/// theirs when they become the ships drawn; 0 until they are packed.
 #[no_mangle]
 pub extern "C" fn hv_version(which: i32) -> u32 {
-    with(|v| if which == 0 { v.stage.still_version } else { v.stage.swarm_version })
-}
-
-/// **The swarm's ships** ([`crate::swarm::Ship`]), [`hv_ships_len`] of them:
-/// the whole list (`plumed` 0) or how many of its first may carry a plume
-/// (`plumed` 1). None at the system level, where layer 0 holds every hull.
-#[no_mangle]
-pub extern "C" fn hv_ships_ptr() -> *const u8 {
-    with(|v| Some(v.stage.swarm.ships.as_ptr() as *const u8)).unwrap_or(std::ptr::null())
-}
-
-#[no_mangle]
-pub extern "C" fn hv_ships_len(plumed: i32) -> usize {
-    with(|v| match plumed {
-        _ if !crate::stage::Stage::swarms(&v.camera) => 0,
-        1 => v.stage.swarm.plumed,
-        _ => v.stage.swarm.ships.len(),
+    with(|v| match which {
+        0 => v.stage.still_version,
+        1 => v.stage.swarm_version,
+        _ => v.stage.next().map_or(0, |(version, _)| version),
     })
+}
+
+/// **Ships** ([`crate::swarm::Ship`]), [`hv_ships_len`] of them: the ones drawn
+/// now (`next` 0) or the next interval's (1), of those the ones that may carry
+/// a plume (`part` 0) or the rest (1). None at the system level, where layer 0
+/// holds every hull.
+#[no_mangle]
+pub extern "C" fn hv_ships_ptr(next: i32, part: i32) -> *const u8 {
+    with(|v| Some(ships_of(v, next, part).as_ptr() as *const u8)).unwrap_or(std::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn hv_ships_len(next: i32, part: i32) -> usize {
+    with(|v| ships_of(v, next, part).len())
+}
+
+fn ships_of(v: &Viewer, next: i32, part: i32) -> &[crate::swarm::Ship] {
+    let swarm = if next == 0 { Some(&v.stage.swarm) } else { v.stage.next().map(|(_, swarm)| swarm) };
+    let drawn = swarm.filter(|_| crate::stage::Stage::swarms(&v.camera));
+    drawn.and_then(|s| s.ships.get(part as usize)).map_or(&[], Vec::as_slice)
 }
 
 /// The [`crate::swarm::Motion`] the ships are drawn with, as `f32`s.

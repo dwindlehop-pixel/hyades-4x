@@ -146,14 +146,25 @@ try {
     hv.hv_set_mode(1);
     const c = document.getElementById("view");
     const w = Math.max(1, c.clientWidth), h = Math.max(1, c.clientHeight);
+    let aheadDrawn = false;
     if (level) {
       const levels = ["System", "Sector", "Galaxy"], at = () => levels.findIndex((l) => window.hyades.text(0).includes(l));
       for (let i = 0; i < 99 && at() !== levels.indexOf(level); i++) hv.hv_zoom(w / 2, h / 2, at() < levels.indexOf(level) ? 0.8 : 1.25);
       // A frame's play at a speed that leaves trails.
       const rate = hv.hv_rate();
-      hv.hv_set_rate(rate * 64);
       hv.hv_play(1);
-      window.hyades.stage();
+      // Play drawn through a whole replay interval and into the next, whose
+      // ships are taken ahead; the first may start a moment before its end.
+      let now = window.hyades.stage().swarm.version, ahead = 0, crossed = 0;
+      for (let i = 0; i < 999; i++) {
+        hv.hv_tick(1 / 60);
+        const s = window.hyades.stage();
+        gpu.juicy(s, w, h, "check");
+        if (s.swarm.version !== now && ++crossed === 2) { aheadDrawn = s.swarm.version === ahead; break; }
+        now = s.swarm.version;
+        ahead = s.next.version;
+      }
+      hv.hv_set_rate(rate * 64);
       hv.hv_tick(1 / 60);
       hv.hv_play(0);
       hv.hv_set_rate(rate);
@@ -181,7 +192,7 @@ try {
       for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] < best[0] + best[1] + best[2]) best = [px[i], px[i + 1], px[i + 2]];
       return best;
     };
-    return { lights, ships, lit, mean: sum / d.length, p99: d[Math.floor(d.length * 0.99)], max: d[d.length - 1], dark: [darkest(cpu), darkest(g)] };
+    return { lights, ships, aheadDrawn, lit, mean: sum / d.length, p99: d[Math.floor(d.length * 0.99)], max: d[d.length - 1], dark: [darkest(cpu), darkest(g)] };
   }, [line, level]);
   const matches = (d) => !d.error && d.mean < 1.0 && d.p99 <= 4 && d.max <= 24;
   const diff = await compareJuicy(null);
@@ -193,10 +204,11 @@ try {
   check(matches(inked), "GPU juicy matches the CPU reference over a visible ink");
   check(!inked.error && inked.dark.every(([r, g, b]) => r > 20 && Math.abs(r - g) <= 2 && Math.abs(g - b) <= 2), "the juicy background is the palette's ink, a neutral, on both renderers");
   // Zoomed out, the graphics chip moves the ships (§7.3): still the same
-  // picture, a frame into playing.
+  // picture, played into a replay interval whose ships were taken ahead.
   for (const level of ["Sector", "Galaxy"]) {
     const d = await compareJuicy(null, level);
     console.log(`     ... at the ${level} level:`, JSON.stringify(d));
+    check(d.aheadDrawn, `the next interval's ships are packed while this one plays, ${level} level`);
     check(d.ships > 0 && matches(d), `GPU juicy matches the CPU reference with the ships on the GPU, ${level} level`);
   }
   await page.evaluate(() => { window.hyades.hv().hv_focus(); window.hyades.draw(); });

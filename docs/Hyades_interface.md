@@ -862,7 +862,9 @@ BUILT. **The juicy mode must hold the target frame rate (ruling 31) with every
 ship of a game on screen.** A 12-seat game has 126,826 ships on the map at year
 400 and 315,626 at year 900 (appendix §D.72). Work on the processor that is done
 for each ship each frame does not fit a phone's 33 ms frame at those counts, so
-at the Galaxy and Sector levels the graphics chip moves the ships.
+at the Galaxy and Sector levels the graphics chip moves the ships. The target
+binds each frame, not the average: work that falls due once per replay interval
+is spread over the frames before it, so that no single frame carries it all.
 
 Its tests:
 
@@ -872,7 +874,8 @@ Its tests:
   percentile of 4 or a maximum of 24 (§D.58.4).
 - **The ships** (`viewer/src/stage.rs`): each stands where the replay puts it; a
   wreck leaves the moving ships when it happens; a ship trails while it plays and
-  not after a seek or a pan; a cluster that changes slides to its new layout.
+  not after a seek or a pan; a cluster that changes slides to its new layout; the
+  next interval's ships are ready before the clock reaches it, playing either way.
 - **The ship count**: the largest that holds the target on the author's phone
   (§D.72).
 
