@@ -76,6 +76,13 @@ anything in that tree — *eliminate the value of collusion by making the
 simulation-state effects of collusion available without a confederate*. That is
 why Politics cards are **not opt-in**.
 
+**`docs/Hyades_provisional_cards.md` (Rev 1) is the card list.** Every card —
+the 18 in `TIER0` and a drafted tree of 11–13 cards for each of the six trees —
+is **Provisional**, an open decision under its own R-code (`R-CARD<n>`), and
+`cards::Status` records it in the engine. Its §1 is the cost model the drafts are
+priced to (R-CARD0): Design changes paid mostly per use, reactive cards paid
+mostly upfront. Read it before adding or changing a card.
+
 **There is one spec per tree, and each carries only ratified and open
 decisions.** `Hyades_autopilot_colonization_growth.md` (Expansion + Growth,
 Rev 4), `Hyades_production_tree.md`, `Hyades_technology_tree.md`,

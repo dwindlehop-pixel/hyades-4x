@@ -113,6 +113,8 @@ land-grab whose win-condition is holding what you already took), and
 Production is back-loaded *and* Proactive (no shallow rush, but its late game
 is still about acting, not answering).
 
+**The drafted trees** — nodes, cards and prices for all six, every card Provisional — are `Hyades_provisional_cards.md`.
+
 **The six trees, not the 120+ cards, are a first-time viewer's vocabulary** (`Hyades_presentation.md` §5 WP4, RATIFIED).
 
 **Depth is tuned independently per tree:** a tree too strong in playtest gets **deeper** (more lead time to its win), one too weak gets **shallower**. Branching fills the trees, leaves room for cross-tree combos, gives each branch a **distinct board signature** (the yomi tell), and lets each path tell its own story.

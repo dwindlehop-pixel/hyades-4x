@@ -65,6 +65,34 @@ the issue.
 | R-C6 | [#153](https://github.com/dwindlehop-pixel/hyades-4x/issues/153) | The V state-vector, and exact versus estimator |
 | R-C7 | [#154](https://github.com/dwindlehop-pixel/hyades-4x/issues/154) | Balance metrics and thresholds |
 
+### Provisional cards — [`Hyades_provisional_cards.md`](Hyades_provisional_cards.md) · [`spec: provisional cards`](https://github.com/dwindlehop-pixel/hyades-4x/issues?q=is%3Aissue+is%3Aopen+label%3A%22spec%3A+provisional+cards%22)
+
+Every card is Provisional under its own R-code. The drafted cards' codes
+(R-CARD19–R-CARD90) are reserved in the spec; their issues are opened after the
+draft is reviewed.
+
+| Code | Issue | Question |
+|---|---|---|
+| R-CARD0 | [#467](https://github.com/dwindlehop-pixel/hyades-4x/issues/467) | The card cost model: actions, upfront and per-use price |
+| R-CARD1 | [#468](https://github.com/dwindlehop-pixel/hyades-4x/issues/468) | Ratify tier-0 card `TIER0[0]` |
+| R-CARD2 | [#469](https://github.com/dwindlehop-pixel/hyades-4x/issues/469) | Ratify tier-0 card `TIER0[1]` |
+| R-CARD3 | [#470](https://github.com/dwindlehop-pixel/hyades-4x/issues/470) | Ratify tier-0 card `TIER0[2]` |
+| R-CARD4 | [#471](https://github.com/dwindlehop-pixel/hyades-4x/issues/471) | Ratify tier-0 card `TIER0[3]` |
+| R-CARD5 | [#472](https://github.com/dwindlehop-pixel/hyades-4x/issues/472) | Ratify tier-0 card `TIER0[4]` |
+| R-CARD6 | [#473](https://github.com/dwindlehop-pixel/hyades-4x/issues/473) | Ratify tier-0 card `TIER0[5]` |
+| R-CARD7 | [#474](https://github.com/dwindlehop-pixel/hyades-4x/issues/474) | Ratify tier-0 card `TIER0[6]` |
+| R-CARD8 | [#475](https://github.com/dwindlehop-pixel/hyades-4x/issues/475) | Ratify tier-0 card `TIER0[7]` |
+| R-CARD9 | [#476](https://github.com/dwindlehop-pixel/hyades-4x/issues/476) | Ratify tier-0 card `TIER0[8]` |
+| R-CARD10 | [#477](https://github.com/dwindlehop-pixel/hyades-4x/issues/477) | Ratify tier-0 card `TIER0[9]` |
+| R-CARD11 | [#478](https://github.com/dwindlehop-pixel/hyades-4x/issues/478) | Ratify tier-0 card `TIER0[10]` |
+| R-CARD12 | [#479](https://github.com/dwindlehop-pixel/hyades-4x/issues/479) | Ratify tier-0 card `TIER0[11]` |
+| R-CARD13 | [#480](https://github.com/dwindlehop-pixel/hyades-4x/issues/480) | Ratify tier-0 card `TIER0[12]` |
+| R-CARD14 | [#481](https://github.com/dwindlehop-pixel/hyades-4x/issues/481) | Ratify tier-0 card `TIER0[13]` |
+| R-CARD15 | [#482](https://github.com/dwindlehop-pixel/hyades-4x/issues/482) | Ratify tier-0 card `TIER0[14]` |
+| R-CARD16 | [#483](https://github.com/dwindlehop-pixel/hyades-4x/issues/483) | Ratify tier-0 card `TIER0[15]` |
+| R-CARD17 | [#484](https://github.com/dwindlehop-pixel/hyades-4x/issues/484) | Ratify tier-0 card `TIER0[16]` |
+| R-CARD18 | [#485](https://github.com/dwindlehop-pixel/hyades-4x/issues/485) | Ratify tier-0 card `TIER0[17]` |
+
 ### Command cards — [`Hyades_command_cards.md`](Hyades_command_cards.md) · [`spec: command cards`](https://github.com/dwindlehop-pixel/hyades-4x/issues?q=is%3Aissue+is%3Aopen+label%3A%22spec%3A+command+cards%22)
 
 | Code | Issue | Question |
