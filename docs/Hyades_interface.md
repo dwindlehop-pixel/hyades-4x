@@ -802,14 +802,13 @@ unchanged: there a glyph stands on its hull (ruling 16).
 **A cluster laid out afresh slides to its new layout** (T-184, the author's
 report: *"Every frame still produces a lot of janky displacement in the
 juicy view. Large changes without tweening animation"*; proposed, R-UI2). A
-cluster's layout is worked out every frame at the System level and once per
-replay interval at the Sector level, and a hull joining or leaving
+cluster's layout changes as hulls come and go, and a hull joining or leaving
 one, two clusters meeting, or a seat's cluster stepping aside for a rival's
 moves every dot in it at once. Each dot now belongs to one hull — in id
 order, so a hull keeps its dot while the cluster's membership holds — and
 the dot's offset from its hull eases toward the offset the layout gives it,
 closing by a factor of e every `TWEEN_SECONDS` = 0.12 s of wall time
-(`juicy::Tween`, `swarm::keep`). Offsets ease, not positions, so a pan or a zoom moves
+(`juicy::Tween`). Offsets ease, not positions, so a pan or a zoom moves
 every light at once and only a change of layout slides. A hull new to the
 frame starts at its place; **a seek, a step or a log row is not motion**:
 after the clock moves by anything but playing, every light is where its
@@ -819,11 +818,9 @@ or not (`hv_animating`).
 **A hull that moved leaves a trail** (T-184; proposed, R-UI2): a light that
 moved more than `TRAIL_MIN_PX` = 2 pixels since the last frame draws a
 fading line of light back to where it was drawn then, through this frame's
-camera, carrying `TRAIL_SHARE` = 1 times its own light — at the System level in
-at most `TRAIL_MAX_SAMPLES` = 24 lights, below it as one line — a frame-long exposure, so a fast hull reads
+camera, carrying `TRAIL_SHARE` = 1 times its own light — a frame-long exposure, so a fast hull reads
 as motion rather than as a dot that jumps. No trail is longer than half the
-frame's larger side, and at the System level a frame draws at most
-`TRAIL_MAX_LIGHTS` = 8,000 trail lights.
+frame's larger side.
 Appendix §D.65.
 
 ### 7.2 Style — OPEN (R-UI2)
@@ -835,36 +832,23 @@ games, and record each decision here as it is made.
 
 ### 7.3 On the GPU
 
-BUILT. The module prepares a **stage** (`viewer/src/stage.rs`) and the shell
-draws it with **WebGL2** (`web/gpu.js`). The stage has three parts, so a frame
-works out only what changed:
+BUILT. **The juicy mode must hold the target frame rate (ruling 31) with every
+ship of a game on screen.** A 12-seat game has 126,826 ships on the map at year
+400 and 315,626 at year 900 (appendix §D.72). Work on the processor that is done
+for each ship each frame does not fit a phone's 33 ms frame at those counts, so
+at the Galaxy and Sector levels the graphics chip moves the ships.
 
-| part | what | worked out |
-|---|---|---|
-| still | worlds, hex lines, territory glow | when the camera or the palette changes, and 16 times a replay interval, because a hex line brightens with its work-years |
-| swarm (`viewer/src/swarm.rs`) | every hull at the Galaxy and Sector levels, with its plume and trail | once per replay interval |
-| moving | the selected hull's path, wrecks, rings about hits; at the System level every hull on screen | every frame |
+Its tests:
 
-- **The swarm's ships are moved by the GPU.** Between two replay frames a hull
-  follows one cubic curve, so a ship is its position and velocity at the two
-  ends, 44 bytes, uploaded once. A vertex shader works out its place from the
-  camera and the clock, which are 10 numbers a frame.
-- **The still lights are kept as a picture**, drawn again only under a new
-  version number.
-- The bloom is the block average, the separable blur and the territory glow,
-  and a composite pass lays the tone curve over the ink. The constants come from
-  the module, so the two renderers share them; the ink moves with the live
-  editor, so the shell reads it every frame (`hv_juicy_ground`).
-
-**Tactical mode still works out every hull on the processor every frame**, so
-this changes the juicy mode's ship count and not tactical mode's. Ship counts and
-timings are in appendix §D.72.
-
-**The module's CPU renderer (`juicy::rasterize`) is the reference** and the
-fallback where a browser has no WebGL2 or no renderable half-float target;
-`Swarm::lights` is the vertex shaders' arithmetic there. The browser test renders
-one frame both ways at each level of detail and fails if they differ by more than
-a mean of 1 code, a 99th percentile of 4 or a maximum of 24 (§D.58.4).
+- **The picture**: the browser test renders one frame on the graphics chip and
+  with the module's CPU renderer, the reference and the fallback, at each level
+  of detail. It fails if they differ by more than a mean of 1 code, a 99th
+  percentile of 4 or a maximum of 24 (§D.58.4).
+- **The ships** (`viewer/src/stage.rs`): each stands where the replay puts it; a
+  wreck leaves the moving ships when it happens; a ship trails while it plays and
+  not after a seek or a pan; a cluster that changes slides to its new layout.
+- **The ship count**: the largest that holds the target on the author's phone
+  (§D.72).
 
 Tactical mode is rasterized by the module pixel for pixel; the GPU scales it
 up, nearest-neighbor.

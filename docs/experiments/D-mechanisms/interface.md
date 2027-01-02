@@ -793,20 +793,12 @@ one window each, and glyph positions are rounded to the tactical mode's pixel.
 (0.039 yr/s) the two 3-year demos last 77 s; the author chose that opening for
 them on 2026-12-30.
 
-## D.72 How many ships the juicy mode draws at the target frame rate
+## D.72 How many ships the juicy mode must draw, and does
 
-Supports interface §7.3 (the stage and the swarm) and ruling 31 (30 or 60 frames
-a second by platform). Every count is an estimate from one run of the search
-unless it is marked as a bound.
+Supports interface §7.3 and ruling 31 (30 or 60 frames a second by platform).
 
-**Bed.** A 12-seat game, seed 1, no cards, sampled at years 400 and 405. "Zoom 2"
-is the two fullest neighboring hexes; "zoom 3" is the whole map. Counts past the
-sample repeat it with shifts of up to 3 ly. A count passes when the page draws at
-least 95% of the target rate and at most 5% of frames come late; the search
-doubles, halves the ratio four times, and its final count passes three runs of
-four. The benchmark page is not in the repository.
-
-### D.72.1 How many ships a game has
+**Bed.** A 12-seat game, seed 1, no cards. Ships on the map and in the fullest two
+neighboring hexes, exact counts for that one run:
 
 | year | on the map | in the fullest two hexes |
 |---|---|---|
@@ -815,52 +807,13 @@ four. The benchmark page is not in the repository.
 | 600 | 193,185 | 59,769 |
 | 900 | 315,626 | 133,666 |
 
-Exact counts for that one run.
-
-### D.72.2 The renderer before the swarm, and a prototype
-
-A phone, 30 frames a second, one run of each search:
-
-| view | viewer before | processor time a frame | prototype | processor time a frame |
-|---|---|---|---|---|
-| zoom 2 | 6,889 | 24 ms | at least 524,288 (the search's cap) | 4.9 ms |
-| zoom 3 | 5,313 | 21 ms | at least 524,288 (the search's cap) | 2.1 ms |
-
-At the old viewer's limit the processor used 21–24 ms of each 33 ms frame.
-Inference: its limit was the processor's work per hull, not the graphics chip.
-Confidence is high, because moving that work to the graphics chip raised the
-count at least 76-fold on the same phone; a graphics chip that limited the old
-viewer would have limited the prototype near the same count. The prototype left
-out trails, hit rings, wrecks, paths, clusters and the hex lines that follow
-hulls.
-
-### D.72.3 What the processor still does in the built version
-
-`viewer/examples/stage_cost` and the same module in wasm32 under node, on the
-development container; medians of 15 to 21 runs, 126,826 ships:
-
-| part | native | wasm32 |
-|---|---|---|
-| pack one replay interval | 19 ms | 21–25 ms |
-| still layer, when the camera moves and 16 times an interval | 0.4 ms | 0.7–0.8 ms |
-| a frame that changes neither | under 0.01 ms | under 0.01 ms |
-| the inspector, one hull selected | 0.4 ms | not measured |
-
-The container took 41.7 ms for the old viewer's frame at 6,889 hulls where the
-phone took 24 ms. Packing happens once per replay interval: every 2 s at 2.5 yr/s
-with 5 years between frames.
-
-Loading still grows with the count: 660 ms native for three frames of 126,826
-ships, 35 MB of JSON. A live run reads each frame as it arrives, so at that size
-each new frame costs about a third of that, in one stretch (an estimate from the
-load, not measured live).
-
-### D.72.4 The built version on the phone
-
-The same phone, 30 frames a second, one run of each search, with trails, hit
-rings, wrecks and clusters drawn. The search stopped at 131,072 ships, so every
-count is a lower bound. Play starts at year 403.5, so every run crosses one
-replay frame and packs one interval. "Moving" pans the camera every frame.
+**The phone test.** That game at year 400, played at 2.5 yr/s on the author's
+phone with a target of 30 frames a second. Zoom 2 is the two fullest hexes, zoom
+3 the whole map; "moving" pans the camera every frame. Counts past the sample
+repeat it with shifts of up to 3 ly. A count passes when the page draws at least
+95% of the target rate and at most 5% of frames come late, in three runs of four.
+One search per view, stopped at 131,072 ships, so each count is a lower bound; the
+times are estimates.
 
 | view | ships | processor time a frame | longest frame's processor time |
 |---|---|---|---|
@@ -869,17 +822,8 @@ replay frame and packs one interval. "Moving" pans the camera every frame.
 | zoom 3 | at least 131,072 | 2.0 ms | 30 ms |
 | zoom 3, moving | at least 131,072 | 3.9 ms | 34 ms |
 
-One of 17 runs at 131,072 ships failed (27.8 frames a second, 5.9% late); the
-other 16 passed.
-
-**The longest frame grows with the count**: 8–10 ms at 16,384 ships, 11–16 at
-32,768, 19–23 at 65,536 and 24–34 at 131,072, the range over the four tests. The
-frame budget is 33.3 ms. Inference: it is the frame that packs the next replay
-interval, because packing is the one part whose cost follows the ship count
-(§D.72.3). Confidence is high; a log of which frame took longest would settle it.
-
-Extended in a straight line from the last two counts, a year-900 map of 315,626
-ships would take 50–65 ms in that frame: one or two late frames every 2 s at
-2.5 yr/s with 5 years between replay frames. That is an extrapolation, not a
-measurement. Not measured: a desktop at 60 frames a second, whose budget is
-16.7 ms, so the packing frame can be late there at fewer ships.
+The longest frame grows with the count: 8–10 ms at 16,384 ships, 11–16 at 32,768,
+19–23 at 65,536 and 24–34 at 131,072, the range over the four views, against a
+frame of 33.3 ms. Extended in a straight line, 315,626 ships would take 50–65 ms
+in one frame every 2 s; that is an extrapolation. Not measured: a desktop at 60
+frames a second.

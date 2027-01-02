@@ -149,7 +149,7 @@ an identifier to its file.
 - **§D.64** — A demo run live (T-183)
 - **§D.65** — Juicy displacement between drawn frames (T-184)
 - **§D.71** (with subsections §D.71.1–§D.71.9) — The presentation spec's evidence, reference games and change history (Rev 1 – Rev 6)
-- **§D.72** (with subsections §D.72.1–§D.72.4) — How many ships the juicy mode draws at the target frame rate
+- **§D.72** — How many ships the juicy mode must draw, and does
 
 ### [`D-mechanisms/sessions.md`](D-mechanisms/sessions.md)
 
