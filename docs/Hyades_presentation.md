@@ -263,10 +263,6 @@ years from the round barrier:
   ([#457](https://github.com/dwindlehop-pixel/hyades-4x/issues/457)).
 - The engine does not have card steps yet
   ([#432](https://github.com/dwindlehop-pixel/hyades-4x/issues/432)).
-- *Built in the viewer (interface §4.1):* the round and the years to the next
-  barrier in the status line, skip to end, the round's cards as a list with a
-  seat that played none shown as such, and a card's sentence of player, card
-  and target. Rounds only: one card per seat per barrier until #432.
 
 **Durations at the default speed.** 100 simulated years are 40 s (exact, at
 2.5 yr/s). Planning and highlight are *placeholders* (**R-PS2**, OPEN), so every
