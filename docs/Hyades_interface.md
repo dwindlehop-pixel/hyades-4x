@@ -740,8 +740,8 @@ proposed, each a *placeholder* in `viewer/src/paths.rs`:
 
 BUILT. **Every entity is a light** added into a linear high-dynamic-range
 buffer; bright light blooms into its neighbors; one tone curve brings the sum
-to display range. The lights come from the tactical plan (§6.1), so the two
-modes cannot disagree about where anything is.
+to display range. Both modes place a hull from the same two replay frames on
+the same curve, so they cannot disagree about where anything is.
 
 | entity | light |
 |---|---|
@@ -798,8 +798,12 @@ T-163): each seat's hulls in a place (§6.4) are a sunflower spiral of dots,
 one per hull, `CLUSTER_DOT_SPACING` = 2 hull radii apart, each a hull's light
 in the seat's color; past `CLUSTER_MAX_DOTS` = 64 the dots brighten instead.
 A lone hull is one dot where it stands, so losing a hull loses a dot.
-Clusters that would overlap on screen are one place; in a place each seat's
-hulls are one cluster, and where seats share it the clusters stand apart
+**What is one place differs by level of detail**: at the System level,
+clusters that would overlap on screen (§6.4); at the Sector level, hulls on one
+course, at the same position at both ends of the replay interval (proposed,
+R-UI2, §7.3). The System rule follows the zoom (ruling 30); the Sector rule does
+not, so clusters on neighboring courses can overlap there. In a place each
+seat's hulls are one cluster, and where seats share it the clusters stand apart
 around the place's middle, `CLUSTER_GAP` = 3 hull radii apart at their
 nearest. **A hit is a ring** of lights about the cluster in the hit color
 (`HIT_RING` = 1.2 each), not a flash over it, so the seat's color shows
@@ -812,7 +816,7 @@ unchanged: there a glyph stands on its hull (ruling 16).
 **A cluster laid out afresh slides to its new layout** (T-184, the author's
 report: *"Every frame still produces a lot of janky displacement in the
 juicy view. Large changes without tweening animation"*; proposed, R-UI2). A
-cluster's layout is worked out every frame, and a hull joining or leaving
+cluster's layout changes as hulls come and go, and a hull joining or leaving
 one, two clusters meeting, or a seat's cluster stepping aside for a rival's
 moves every dot in it at once. Each dot now belongs to one hull — in id
 order, so a hull keeps its dot while the cluster's membership holds — and
@@ -828,10 +832,9 @@ or not (`hv_animating`).
 **A hull that moved leaves a trail** (T-184; proposed, R-UI2): a light that
 moved more than `TRAIL_MIN_PX` = 2 pixels since the last frame draws a
 fading line of light back to where it was drawn then, through this frame's
-camera, carrying `TRAIL_SHARE` = 1 times its own light in at most
-`TRAIL_MAX_SAMPLES` = 24 lights — a frame-long exposure, so a fast hull reads
+camera, carrying `TRAIL_SHARE` = 1 times its own light — a frame-long exposure, so a fast hull reads
 as motion rather than as a dot that jumps. No trail is longer than half the
-frame's larger side, and a frame draws at most `TRAIL_MAX_LIGHTS` = 8,000.
+frame's larger side.
 Appendix §D.65.
 
 ### 7.2 Style — OPEN (R-UI2)
@@ -843,18 +846,23 @@ games, and record each decision here as it is made.
 
 ### 7.3 On the GPU
 
-BUILT. The module computes the **light list** (`juicy::lights`); the shell
-draws it with **WebGL2** (`web/gpu.js`): instanced additive quads into a
-half-float target, the block average, the separable blur, the territory glow
-into the bloom target, and a composite pass with the tone curve over the ink.
-The constants come from the module, so the two renderers share them; the ink
-moves with the live editor, so the shell reads it every frame
-(`hv_juicy_ground`).
+BUILT. **The juicy mode must hold the target frame rate (ruling 31) with every
+ship of a game on screen.** A 12-seat game has 126,826 ships on the map at year
+400 and 315,626 at year 900 (appendix §D.72). Work on the processor that is done
+for each ship each frame does not fit a phone's 33 ms frame at those counts, so
+at the Galaxy and Sector levels the graphics chip moves the ships.
 
-**The module's CPU renderer (`juicy::rasterize`) is the reference** and the
-fallback where a browser has no WebGL2 or no renderable half-float target. The
-browser test renders one frame both ways and fails if they differ by more than
-a mean of 1 code, a 99th percentile of 4 or a maximum of 24 (§D.58.4).
+Its tests:
+
+- **The picture**: the browser test renders one frame on the graphics chip and
+  with the module's CPU renderer, the reference and the fallback, at each level
+  of detail. It fails if they differ by more than a mean of 1 code, a 99th
+  percentile of 4 or a maximum of 24 (§D.58.4).
+- **The ships** (`viewer/src/stage.rs`): each stands where the replay puts it; a
+  wreck leaves the moving ships when it happens; a ship trails while it plays and
+  not after a seek or a pan; a cluster that changes slides to its new layout.
+- **The ship count**: the largest that holds the target on the author's phone
+  (§D.72).
 
 Tactical mode is rasterized by the module pixel for pixel; the GPU scales it
 up, nearest-neighbor.
@@ -994,7 +1002,7 @@ job runs the same build and tests on every pull request.
 | code | decision | status | what would settle it |
 |---|---|---|---|
 | **[R-UI1](https://github.com/dwindlehop-pixel/hyades-4x/issues/207)** | the tactical palette: the tone map's parameters, the role and seat assignments, the status colors, the glyph fill (§6.2) | OPEN — proposal built, live editor built, `PALETTE_STATUS = "proposed"`; the `palette` and `forge` replays show it in play (ruling 36, T-177) | the author's ratification on the live viewer: a settings line or link (§6.2.1); its values then replace the proposal and `PALETTE_STATUS` becomes `ratified` |
-| **[R-UI2](https://github.com/dwindlehop-pixel/hyades-4x/issues/208)** | juicy mode's style (§7.2), including its resolution on high-density screens | OPEN — first pass built; worlds dimmed at T-151 after the author found them illegible; hexes and the works trend added at T-159 with placeholder magnitudes (§7.1); paths added at T-175; the background is the palette's `ink` (ruling 37, T-179); clusters ease to a new layout and hulls trail at T-184 | the author's judgment against recorded games |
+| **[R-UI2](https://github.com/dwindlehop-pixel/hyades-4x/issues/208)** | juicy mode's style (§7.2), including its resolution on high-density screens | OPEN — first pass built; worlds dimmed at T-151 after the author found them illegible; hexes and the works trend added at T-159 with placeholder magnitudes (§7.1); paths added at T-175; the background is the palette's `ink` (ruling 37, T-179); clusters ease to a new layout and hulls trail at T-184; at the Sector level a cluster is the hulls on one course (§7.1) | the author's judgment against recorded games |
 | **[R-UI3](https://github.com/dwindlehop-pixel/hyades-4x/issues/209)** | the glyph grammar (§6.3) | OPEN — revised at T-153: armed bodies solid and unarmed hollow; a 3×3 role mark per role; glyphs a pixel wider each side; a legend | the author's review on the deployed site |
 | **[R-UI4](https://github.com/dwindlehop-pixel/hyades-4x/issues/210)** | stacking and the tactical layer: the room a footprint keeps for counts (ruling 30 ratified places as overlapping footprints), the Galaxy-level owner markers, the display order, the place count, paths, holding bars, quiet hulls and cargo stripes (§6.4–§6.7) | OPEN — revised at T-152: glyphs only where their hulls stand (ratified), the fan replaced by a display order; holdings, colonies by color, quiet traffic and cargo composition added at the author's direction; armed hulls stay prominent (ruling 18); routes replaced by paths at T-174 (rulings 32–33), their magnitudes proposed | the author's review on the deployed site; a census of stack sizes on a long replay if counts prove unreadable |
 | **R-UI5** | watching a game live (§2) | **RESOLVED** (ruling 40, T-183): a demo runs live while it is watched — the head and its chunks (§3.1) | — |
