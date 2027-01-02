@@ -216,3 +216,26 @@ fn playing_a_run_through_never_moves_the_camera() {
     assert!(v.timeline.t < v.timeline.t1, "and came back");
     assert_eq!(v.camera, framed, "no tick moved the view");
 }
+
+/// **A fight ping appears when its encounter begins and not before** (presentation
+/// WP6, S1): on the quick `beams` demo, whose two fleets close and fire, the
+/// pings at the first recorded encounter's instant include it, and none stand
+/// an instant before the first one. Its place is the target hull's, read from
+/// the frames.
+#[test]
+fn a_fight_ping_appears_when_its_encounter_begins() {
+    use hyades_viewer::pings::{fights, live};
+    let demo = hyades_engine::demos::demo("beams", true).unwrap();
+    let mut rec = demo.recorder();
+    rec.step(usize::MAX);
+    let r = Replay::from_json(&rec.finish()).unwrap();
+    let f = fights(&r);
+    assert!(!f.is_empty(), "the demo's fleets fire");
+    let first = f[0].t;
+    assert!(live(&r, &f, first - 1e-6).is_empty(), "nothing before the first encounter");
+    let now = live(&r, &f, first);
+    assert!(!now.is_empty(), "the first encounter pings at its instant");
+    let at = r.track(f[0].hull, first, first, 1)[0].pos;
+    assert_eq!(now[0].pos, at, "at the target hull's place");
+    assert_eq!(live(&r, &f, r.frames.last().unwrap().t).len(), f.len(), "no round ends in a 1-year run");
+}

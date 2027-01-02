@@ -236,7 +236,7 @@ breaking it.
 | `holding_fields` | per holding per frame: `planet, seat, cyan … ordnance` — each material a **Band reading on the cost ladder** (a holding is a stock that can be spent), `null` where none of it is held (T-152) |
 | `frames` | `{t, owner[], pop[], works[], vehicles[[…]], holdings[[…]]}` — `holdings` lists every non-empty holding, an empire's at worlds it owns and at rocks it only mines, by planet and then seat |
 | `hull_fields`, `hulls` | static per hull: `id, owner, hull, design, beams, tubes, wrecked_at` — written once, after the frames; `wrecked_at` the year it was wrecked to six decimals, or `null` (T-158) |
-| `event_fields`, `events`, `events_truncated` | `[t, category, kind, seat, text]` for every event the run's log filter collected, in time order; past the recorder's cap the list stops and the flag says so |
+| `event_fields`, `events`, `events_truncated` | `[t, category, kind, seat, text, hull]` (`hull` the id of the hull the event is about, or −1; absent from older replays) for every event the run's log filter collected, in time order; past the recorder's cap the list stops and the flag says so |
 
 Decisions in the format:
 
@@ -357,6 +357,18 @@ and never a step or a phase.
 | `&t=<years>` opens a demo paused at that moment, and the panel copies the link | WP7: a clip link opens the client at its moment | `web/test/browser.mjs`, a link to a moment |
 | The viewer module's memory on the panel | WP5: report the memory that stored states use (R-UI6) | `web/test/browser.mjs`, the memory report |
 | Playing a run forward and back never moves the camera | S10; WP6's accept | `contract::playing_a_run_through_never_moves_the_camera` |
+
+### 4.2 Activity pings (presentation WP6)
+
+| What | Why | Test |
+|---|---|---|
+| A ring where each encounter began, from its start until its round ends | WP6: mark activity; a fight ping stays until the round ends; S1: none before its event is presented, and the same pings at a time however playback reached it | `pings::tests::a_fight_ping_stands_from_its_encounter_to_the_end_of_its_round`; `contract::a_fight_ping_appears_when_its_encounter_begins` |
+| An off-screen ping held at the screen's edge, dashed | WP6: mark activity at the screen edge | `pings::tests::an_off_screen_ping_is_held_at_the_edge_and_keeps_its_place` |
+| Nearby pings grouped with a count | WP6: many simultaneous pings are grouped by location | `pings::tests::nearby_pings_group_with_a_count_and_far_ones_stand_apart` |
+| Selecting a ping centers the view on it and offers slow playback (×1/64) from the encounter's start; nothing else moves the view | WP6: selecting a ping moves the view, and a fight ping offers slow playback from its start; S10 | `web/test/browser.mjs`, activity pings; `contract::playing_a_run_through_never_moves_the_camera` |
+
+`GROUP_PX` (28 px) and `EDGE_INSET_PX` (16 px) in `viewer/src/pings.rs` are
+*placeholders*.
 
 ---
 

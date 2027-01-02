@@ -90,7 +90,7 @@ mod tests {
     use super::*;
 
     fn ev(t: f64, category: usize, kind: &str, seat: Option<usize>, text: &str) -> Event {
-        Event { t, category, kind: kind.into(), seat, text: text.into() }
+        Event { t, category, kind: kind.into(), seat, text: text.into(), hull: None }
     }
 
     fn log() -> Vec<Event> {

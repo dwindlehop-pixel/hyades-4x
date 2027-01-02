@@ -238,6 +238,26 @@ try {
   check(await moment.evaluate(() => window.hyades.hv().hv_skip_round()) === 1, "skip reports no barrier in a run shorter than the opening");
   await moment.close();
 
+  // Activity pings (presentation WP6): by the end of the beams demo its fights
+  // are pinged; selecting one offers slow playback from the fight's start.
+  const fight = await browser.newPage();
+  await fight.goto(`${base}/?replay=beams`);
+  await fight.waitForFunction(() => window.hyades?.loaded() === "beams" && !window.hyades.text(0).includes("simulated to"), null, { timeout: 30000 });
+  await fight.evaluate(() => {
+    window.hyades.hv().hv_play(0);
+    const scrub = document.getElementById("scrub");
+    scrub.value = "10000";
+    scrub.dispatchEvent(new Event("input"));
+  });
+  await fight.waitForFunction(() => document.querySelectorAll("#pings button").length > 0, null, { timeout: 10000 });
+  check(!(await fight.isVisible("#ping-offer")), "no slow playback is offered before a ping is selected");
+  await fight.click("#pings button");
+  await fight.waitForSelector("#ping-offer", { state: "visible", timeout: 5000 });
+  await fight.click("#ping-offer");
+  const [fightPlaying, fightRate] = await fight.evaluate(() => [window.hyades.hv().hv_playing(), window.hyades.hv().hv_rate()]);
+  check(fightPlaying === 1 && fightRate === 2.5 / 64, `a selected ping plays its fight from the start at ×1/64: ${fightRate} yr/s`);
+  await fight.close();
+
   // Play moves the clock; slowed, so the demo's one year outlasts the checks.
   await page.selectOption("#rate", "0.015625");
   const t0 = await page.evaluate(() => window.hyades.hv().hv_time());

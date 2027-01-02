@@ -120,7 +120,7 @@ const VEHICLE_FIELDS: [&str; 23] = [
 /// none of that material.
 const HOLDING_FIELDS: [&str; 10] =
     ["planet", "seat", "cyan", "magenta", "yellow", "red", "green", "blue", "apex", "ordnance"];
-const EVENT_FIELDS: [&str; 5] = ["t", "category", "kind", "seat", "text"];
+const EVENT_FIELDS: [&str; 6] = ["t", "category", "kind", "seat", "text", "hull"];
 
 /// Record `sim` from where it stands to its horizon, a frame every
 /// `cfg.frame_years`, with whatever events its log filter collects.
@@ -524,7 +524,7 @@ fn events(out: &mut String, sim: &Simulation, cfg: &ReplayConfig, from: usize) -
         string(out, &kind);
         out.push_str(&format!(",{},", r.event.player().map_or(-1, |p| p as i64)));
         string(out, &r.event.to_string());
-        out.push(']');
+        out.push_str(&format!(",{}]", r.event.vehicle().map_or(-1, |v| v.0 as i64)));
     }
     out.push_str(&format!("],\"events_truncated\":{}", log.len() > cfg.max_events));
     end.max(from)
