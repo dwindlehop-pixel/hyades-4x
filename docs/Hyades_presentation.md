@@ -141,7 +141,7 @@ Checked against the repository at `b1d6387`.
 
 | ID | Gap | Status |
 |---|---|---|
-| **G1** | `src/log.rs` has no event for card steps, elimination or win-object progress. Fire is logged (`EncounterBegan`, `HullWrecked`, `CourseChanged { Withdraw }`, `MissileResolved`, `PicketIntercept`), and `CardPlayed` records a card and its round. | Open. WP1. |
+| **G1** | `src/log.rs` has no event for card steps, elimination or win-object progress. Fire is logged (`EncounterBegan`, `HullWrecked`, `CourseChanged { Withdraw }`, `MissileResolved`, `PicketIntercept`), and `CardPlayed` records a card, its round and its target. | Open. WP1. |
 | **G2** | `src/snapshot.rs` has no win-object progress, elimination state or played cards. Armed hulls are present (`VehicleSnapshot` carries beams, tubes, damage, `wrecked_at`, `withdrawing`). | Open. WP1. |
 | **G3** | No standing indicator exists. | Open. WP2. |
 | **G4** | What may a spectator see? | **Defined:** anything a player can see, by choice, except hidden new cards (S5). |

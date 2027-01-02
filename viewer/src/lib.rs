@@ -22,6 +22,7 @@ pub mod palette;
 pub mod paths;
 pub mod raster;
 pub mod replay;
+pub mod rounds;
 pub mod stage;
 pub mod swarm;
 pub mod tactical;

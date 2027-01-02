@@ -152,3 +152,67 @@ fn a_live_run_read_as_it_arrives_is_the_run_read_whole() {
         assert!(v.append(&r.chunk()).is_err(), "{}: nothing appends to a finished run", d.name);
     }
 }
+
+/// **A round's cards read as player, card and target** (presentation S2, S3,
+/// WP5): the header carries the barrier schedule, the status names the round,
+/// and the cards panel lists every seat at its barrier, a seat with no card as
+/// such. The barrier is brought to 100 yr, as the engine's own play test does.
+#[test]
+fn the_viewer_reads_each_rounds_cards_as_player_card_and_target() {
+    use hyades_engine::cards::{CardId, Order, Target};
+    use hyades_viewer::rounds::{round_cards, Rounds};
+    let mut g = GalaxyConfig::new(3, 5);
+    g.planet_count = 150;
+    let galaxy = Galaxy::generate(g).unwrap();
+    let mut cfg = SimConfig::new(5);
+    cfg.horizon_years = 120.0;
+    cfg.years_to_first_round = 100.0;
+    let mut sim = Simulation::with_baseline(galaxy.clone(), cfg);
+    sim.set_log_filter(LogFilter::none().with(LogCategory::Cards));
+    let plays = vec![
+        Order { seat: PlayerId(1), card: Some(CardId(1)), target: Target::Player(PlayerId(2)) },
+        Order { seat: PlayerId(2), card: Some(CardId(3)), target: Target::None },
+    ];
+    let rc = ReplayConfig {
+        frame_years: 10.0,
+        dense: None,
+        plays: vec![(100.0, plays)],
+        max_events: 100_000,
+        label: "rounds".into(),
+        focus: None,
+    };
+    let r = Replay::from_json(&record_run(&galaxy, sim, &rc)).unwrap();
+    let rounds = Rounds::of(&r).expect("the header carries the round schedule");
+    assert_eq!((rounds.first, rounds.every), (100.0, 400.0));
+    assert_eq!(round_cards(&r, 99.0), "", "the opening has no cards");
+    assert_eq!(
+        round_cards(&r, 110.0),
+        "Round 1 · cards at 100 yr\n\
+         P0\tno card\n\
+         P1\tP1 played Politics Balanced (card 1) on P2, round 1\n\
+         P2\tP2 played Growth Inscrutable (card 3), no target, round 1\n"
+    );
+}
+
+/// **The camera never moves without the viewer** (presentation S10, WP6's
+/// accept): a whole recorded run played through, forward and back, leaves the
+/// view where it was framed.
+#[test]
+fn playing_a_run_through_never_moves_the_camera() {
+    use hyades_viewer::app::Viewer;
+    let (json, _) = recorded();
+    let mut v = Viewer::load(&json, 800.0, 600.0).unwrap();
+    let framed = v.camera;
+    v.timeline.play();
+    for _ in 0..400 {
+        v.tick(0.1);
+    }
+    assert!(v.timeline.t >= v.timeline.t1, "the clock reached the end: {}", v.timeline.t);
+    v.timeline.set_rate(-40.0);
+    v.timeline.play();
+    for _ in 0..40 {
+        v.tick(0.1);
+    }
+    assert!(v.timeline.t < v.timeline.t1, "and came back");
+    assert_eq!(v.camera, framed, "no tick moved the view");
+}

@@ -330,13 +330,12 @@ function refreshLegend() {
   document.querySelectorAll('#seats label').forEach((l, i) => { if (seats[i]) l.style.color = seats[i][1]; });
 }
 
-async function copy(textValue, button) {
+async function copy(textValue, button, fallback = () => $("tune-text").select()) {
   try {
     await navigator.clipboard.writeText(textValue);
     button.textContent = "Copied";
   } catch {
-    $("tune-text").select();
-    button.textContent = "Selected — copy it";
+    button.textContent = fallback() ?? "Selected — copy it";
   }
   setTimeout(() => { button.textContent = button.dataset.label; }, 1500);
 }
@@ -372,8 +371,10 @@ function load(data, label, name) {
   setRate();
   buildFilters();
   $("label").textContent = text(8);
+  shownCards = null;
   dirty = true;
   updateLog();
+  updateRound();
 }
 
 /// Fetches `url`, trying again on a server error or a dropped connection:
@@ -465,6 +466,15 @@ async function openRecorded(name) {
       showMessage(`No demo game is named ${name}.`);
       return;
     }
+    // A link to a moment (WP7) opens there, paused, once the engine has run
+    // that far; without one the replay plays from its start.
+    const at = Number(new URLSearchParams(location.search).get("t"));
+    let pending = Number.isFinite(at) && at > 0 ? at : null;
+    const reach = () => {
+      if (pending === null) return;
+      hv.hv_seek(pending);
+      if (hv.hv_time() >= pending - 1e-6) pending = null;
+    };
     const w = new Worker("sim-worker.js");
     live = w;
     w.onerror = (e) => fail(new Error(e.message || "the engine's worker failed"));
@@ -472,11 +482,13 @@ async function openRecorded(name) {
       if (live !== w) return;
       if (data.type === "head") {
         load(new Uint8Array(data.bytes), name, name);
-        if (loaded === name) playToward(1);
+        if (loaded === name && pending === null) playToward(1);
+        else reach();
       } else if (data.type === "chunk") {
         if (loaded !== name) return;
         put(new Uint8Array(data.bytes));
         if (hv.hv_append() !== 0) return fail(new Error(text(3)));
+        reach();
         dirty = true;
         if (data.done) stopLive();
       } else if (data.type === "error") {
@@ -589,6 +601,51 @@ function updateLog() {
   });
   spacer.replaceChildren(...lines);
   if (follow) logBox.scrollTop = Math.max(0, Number(start) * ROW + rows * ROW - logBox.clientHeight - 2 * ROW);
+}
+
+/// The round's cards (presentation WP5, S3): every seat's card at the round's
+/// barrier, one sentence each, in the seat's color. Only the round the clock
+/// is in; the next round's cards are not transmitted yet (S1).
+let shownCards = null;
+function updateRound() {
+  if (!loaded) return;
+  const out = text(13);
+  if (out !== shownCards) {
+    shownCards = out;
+    const [head, ...rows] = out.split("\n").filter(Boolean);
+    $("cards-head").textContent = head ?? "Cards";
+    const seats = text(4).split("\n").filter(Boolean).map((l) => l.split("\t"));
+    const items = rows.map((row) => {
+      const [seat, sentence] = row.split("\t");
+      const li = document.createElement("li");
+      const b = document.createElement("b");
+      b.textContent = seat;
+      const color = seats[Number(seat.slice(1))]?.[1];
+      if (color) b.style.color = color;
+      const span = document.createElement("span");
+      span.textContent = sentence;
+      if (sentence === "no card") span.className = "dim";
+      li.append(b, span);
+      return li;
+    });
+    if (!items.length) {
+      const li = document.createElement("li");
+      li.className = "dim";
+      li.textContent = "No round has opened.";
+      items.push(li);
+    }
+    $("cards").replaceChildren(...items);
+  }
+  // Playback reads stored states; the memory they take is reported (WP5).
+  $("memory").textContent = `Viewer memory ${(hv.memory.buffer.byteLength / 1048576).toFixed(0)} MB`;
+}
+
+/// A link that opens this replay at this moment (presentation WP7): `t=` in
+/// simulated years beside `replay=`.
+function momentLink() {
+  const url = new URL(location);
+  url.searchParams.set("t", hv.hv_time().toFixed(3));
+  return url.href;
 }
 
 logBox.addEventListener("click", (e) => {
@@ -719,6 +776,7 @@ function frame(now) {
         lastTime = t;
         lastLog = now;
         updateLog();
+        updateRound();
       }
     }
   }
@@ -758,6 +816,12 @@ $("play").addEventListener("click", act(() => playToward(1)));
 $("rewind").addEventListener("click", act(() => playToward(-1)));
 $("back").addEventListener("click", act(() => hv.hv_step(-1)));
 $("step").addEventListener("click", act(() => hv.hv_step(1)));
+$("skip").addEventListener("click", act(() => hv.hv_skip_round()));
+$("moment-link").dataset.label = $("moment-link").textContent;
+$("moment-link").addEventListener("click", () => { if (loaded) copy(momentLink(), $("moment-link"), () => {
+  history.replaceState(null, "", momentLink());
+  return "In the address bar — copy it";
+}); });
 $("rate").addEventListener("change", act(setRate));
 $("scrub").addEventListener("input", act(() => hv.hv_seek_fraction(Number($("scrub").value) / 10000)));
 $("mode-tactical").addEventListener("click", act(() => setMode(0)));
@@ -849,6 +913,7 @@ window.addEventListener("keydown", (e) => {
     j: () => { direction = -1; setRate(); hv.hv_play(1); },
     ArrowLeft: () => hv.hv_step(-1),
     ArrowRight: () => hv.hv_step(1),
+    n: () => hv.hv_skip_round(),
     t: () => setMode(hv.hv_mode() === 1 ? 0 : 1),
     f: () => hv.hv_fit(),
     g: () => hv.hv_focus(),

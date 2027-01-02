@@ -129,6 +129,10 @@
     </section>
 
     <aside id="side" class="sheet">
+      <h2 id="cards-head">Cards</h2>
+      <ul id="cards" class="cards"><li class="dim">No round has opened.</li></ul>
+      <button id="moment-link" title="Copy a link that opens this replay at this moment">Copy link to this moment</button>
+      <p id="memory" class="dim"></p>
       <h2>Selection</h2>
       <pre id="inspector">Nothing selected.</pre>
       <button id="follow" title="Center on the selection (C)">Center on selection</button>
@@ -165,6 +169,7 @@
         <dt>Space</dt><dd>pause, or play forward</dd>
         <dt>J K L</dt><dd>rewind · pause · play</dd>
         <dt>← →</dt><dd>step a frame</dd>
+        <dt>N</dt><dd>skip to the end of the round</dd>
         <dt>T</dt><dd>tactical / juicy</dd>
         <dt>F G C</dt><dd>fit · focus · center</dd>
         <dt>Esc</dt><dd>menu</dd>
@@ -180,6 +185,7 @@
       <button id="rewind" title="Play backward / pause (J)">◀</button>
       <button id="play" title="Play forward / pause (L, Space)">▶</button>
       <button id="step" title="Step forward a frame (→)">⏭</button>
+      <button id="skip" title="Skip to the end of this round (N)">⏭|</button>
       <select id="rate" aria-label="Rate">
         <option value="0.00390625">×1/256</option>
         <option value="0.015625">×1/64</option>
