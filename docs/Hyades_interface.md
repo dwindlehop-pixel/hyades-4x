@@ -841,7 +841,7 @@ works out only what changed:
 
 | part | what | worked out |
 |---|---|---|
-| still | worlds, hex lines, territory glow | when the camera, the palette or the replay frame changes |
+| still | worlds, hex lines, territory glow | when the camera or the palette changes, and 16 times a replay interval, because a hex line brightens with its work-years |
 | swarm (`viewer/src/swarm.rs`) | every hull at the Galaxy and Sector levels, with its plume and trail | once per replay interval |
 | moving | the selected hull's path, wrecks, rings about hits; at the System level every hull on screen | every frame |
 

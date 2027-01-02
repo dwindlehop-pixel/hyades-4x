@@ -2,7 +2,7 @@
 //! between frames, so a frame works out only what changed.
 //!
 //! - **Still** ([`Stage::still`]): worlds, glow and hex lines, worked out when
-//!   the camera, the palette or the replay frame changes.
+//!   the camera or the palette changes, and every sixteenth of a replay interval.
 //! - **The swarm** ([`Stage::swarm`]): every hull, packed once per replay
 //!   interval and moved by the renderer ([`crate::swarm`]).
 //! - **Moving** ([`Stage::moving`]): the few lights worked out every frame —
@@ -22,6 +22,10 @@ use std::sync::atomic::{AtomicU32, Ordering};
 /// How far outside the screen a hull still counts at the system level, px: a
 /// hull just off it can share a place with one just on it.
 const CLOSE_MARGIN_PX: f64 = 200.0;
+/// How often in a replay interval the still lights are worked out again while
+/// it plays: a hex line brightens with the work-years in it, so it rises in
+/// steps of a sixteenth of the interval's.
+const STILL_STEPS: f64 = 16.0;
 
 fn new_version() -> u32 {
     static NEXT: AtomicU32 = AtomicU32::new(1);
@@ -41,7 +45,7 @@ pub struct Stage {
     /// version holds.
     pub still_version: u32,
     pub swarm_version: u32,
-    still_for: Option<(usize, Camera, Palette)>,
+    still_for: Option<(f64, Camera, Palette)>,
     tween: Tween,
     /// Wall seconds ticked; at the last frame, and when the swarm's layout last
     /// changed.
@@ -127,18 +131,18 @@ impl Stage {
     }
 
     fn place_still(&mut self, s: &Scene) {
+        let step = (self.swarm.share(s.view.t) * STILL_STEPS).floor() / STILL_STEPS;
+        let t = s.replay.frames[s.view.frame].t + step * self.swarm.span();
         let unchanged = self
             .still_for
             .as_ref()
-            .is_some_and(|(frame, camera, palette)| (*frame, camera, palette) == (s.view.frame, s.camera, s.palette));
+            .is_some_and(|(at, camera, palette)| (*at, camera, palette) == (t, s.camera, s.palette));
         if !unchanged {
-            // The works in a hex are the frame's, so its lines hold still to
-            // the next one.
-            let view = View { t: s.replay.frames[s.view.frame].t, frame: s.view.frame, hulls: Vec::new() };
+            let view = View { t, frame: s.view.frame, hulls: Vec::new() };
             self.still = juicy::still_lights(&Scene { view: &view, ..*s }, &self.swarm.hexes);
             self.still_version = new_version();
             self.tints = swarm::tints(s.palette);
-            self.still_for = Some((s.view.frame, *s.camera, s.palette.clone()));
+            self.still_for = Some((t, *s.camera, s.palette.clone()));
         }
     }
 
@@ -262,12 +266,15 @@ mod tests {
         v.prepare_lights();
         let versions = |v: &Viewer| (v.stage.still_version, v.stage.swarm_version);
         let first = versions(&v);
-        play(&mut v, 1.0);
-        assert_eq!(versions(&v), first, "playing inside an interval changes neither");
+        play(&mut v, 0.5);
+        assert_eq!(versions(&v), first, "playing within a sixteenth of the interval changes neither");
+        play(&mut v, 0.5);
+        let stepped = versions(&v);
+        assert!(stepped.0 != first.0 && stepped.1 == first.1, "the next sixteenth redraws the still layer only");
         v.camera.pan(3.0, 0.0);
         v.prepare_lights();
         let panned = versions(&v);
-        assert!(panned.0 != first.0 && panned.1 == first.1, "a pan redraws the still layer only");
+        assert!(panned.0 != stepped.0 && panned.1 == first.1, "a pan redraws the still layer only");
         play(&mut v, 9.5);
         let next = versions(&v);
         assert!(next.0 != panned.0 && next.1 != panned.1, "the next replay frame changes both");

@@ -842,7 +842,7 @@ development container; medians of 15 to 21 runs, 126,826 ships:
 | part | native | wasm32 |
 |---|---|---|
 | pack one replay interval | 19 ms | 21–25 ms |
-| still layer, when the camera moves | 0.4 ms | 0.7–0.8 ms |
+| still layer, when the camera moves and 16 times an interval | 0.4 ms | 0.7–0.8 ms |
 | a frame that changes neither | under 0.01 ms | under 0.01 ms |
 | the inspector, one hull selected | 0.4 ms | not measured |
 
