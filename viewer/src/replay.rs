@@ -80,6 +80,13 @@ pub struct Row {
     pub mix: [f64; 8],
 }
 
+impl Row {
+    /// Carries cargo or settlers.
+    pub fn laden(&self) -> bool {
+        self.cargo > 0.0 || self.settlers > 0.0
+    }
+}
+
 /// The materials on the Exchange's books, in the order a replay writes them,
 /// by their in-game names (galaxy §4.1). The replay carries the engine's
 /// color names; the client shows the ratified ones. The supers' names are
@@ -113,6 +120,13 @@ pub struct Frame {
     /// Each seat's works in each hex, by hex and then seat (T-162): filled
     /// when the replay is read, from `works_kt` and `owner`.
     pub hex_works: Vec<HexWorks>,
+}
+
+impl Frame {
+    /// The hull's row, if it is in the theater at this frame.
+    pub fn row(&self, id: u64) -> Option<&Row> {
+        self.rows.binary_search_by_key(&id, |r| r.id).ok().map(|k| &self.rows[k])
+    }
 }
 
 /// **One seat's works in one hex at one frame** (T-162).
@@ -571,41 +585,57 @@ impl Replay {
     /// frame instead of jumping, and a constant acceleration — the drive's
     /// whole leg — is reproduced exactly.
     pub fn view_at(&self, t: f64) -> View {
+        self.view_where(t, |_| true)
+    }
+
+    /// **The hulls at `t` that can be within `[x0, y0, x1, y1]`**, ly: those
+    /// whose frame puts them no farther out than light travels to the next.
+    pub fn view_within(&self, t: f64, [x0, y0, x1, y1]: [f64; 4]) -> View {
         let i = self.frame_at(t);
-        let f = &self.frames[i];
-        let next = self.frames.get(i + 1);
-        let prev = if i > 0 { self.frames.get(i - 1) } else { None };
-        let span = next.map_or(0.0, |n| n.t - f.t);
-        let frac = if span > 0.0 { ((t - f.t) / span).clamp(0.0, 1.0) } else { 0.0 };
-        let find = |fr: &Frame, id: u64| fr.rows.binary_search_by_key(&id, |r| r.id).ok().map(|k| fr.rows[k]);
-        let hulls = f
-            .rows
-            .iter()
-            .map(|r| {
-                let mut row = *r;
-                if let Some(n) = next.and_then(|n| find(n, r.id)) {
-                    (row.pos, row.vel) = hermite(r.pos, r.vel, n.pos, n.vel, span, frac);
-                }
-                let mut hit =
-                    prev.and_then(|p| find(p, r.id)).is_some_and(|p| r.damage > p.damage || (r.wrecked && !p.wrecked));
-                let hull = self.hull_table.get(&r.id).copied().unwrap_or(Hull {
-                    id: r.id,
-                    owner: 0,
-                    hull: 0,
-                    design: self.designs.len().saturating_sub(1),
-                    beams: 0,
-                    tubes: 0,
-                    wrecked_at: None,
-                });
-                // A wreck between frames shows from the instant it happened,
-                // not from the next frame (T-158).
-                if !row.wrecked && hull.wrecked_at.is_some_and(|w| w <= t) {
-                    (row.wrecked, row.damage, hit) = (true, 1.0, true);
-                }
-                HullView { hull, row, hit, laden: r.cargo > 0.0 || r.settlers > 0.0 }
-            })
-            .collect();
-        View { t, frame: i, hulls }
+        let reach = self.frames.get(i + 1).map_or(0.0, |n| n.t - self.frames[i].t);
+        let (x, y) = ((x0 - reach)..=(x1 + reach), (y0 - reach)..=(y1 + reach));
+        self.view_where(t, |r| x.contains(&r.pos[0]) && y.contains(&r.pos[1]))
+    }
+
+    /// The hulls at `t` whose row in the frame passes `keep`.
+    pub fn view_where(&self, t: f64, keep: impl Fn(&Row) -> bool) -> View {
+        let frame = self.frame_at(t);
+        let hulls = self.frames[frame].rows.iter().filter(|r| keep(r)).map(|r| self.hull_view(frame, t, r)).collect();
+        View { t, frame, hulls }
+    }
+
+    /// **One hull at `t`**, or none when it is not in the theater.
+    pub fn hull_at(&self, t: f64, id: u64) -> Option<HullView> {
+        let frame = self.frame_at(t);
+        self.frames[frame].row(id).map(|r| self.hull_view(frame, t, r))
+    }
+
+    /// The hull of row `r` of frame `frame`, at `t` between it and the next.
+    pub fn hull_view(&self, frame: usize, t: f64, r: &Row) -> HullView {
+        let f = &self.frames[frame];
+        let mut row = *r;
+        if let Some((n, end)) = self.frames.get(frame + 1).and_then(|n| n.row(r.id).map(|e| (n, e))) {
+            let span = n.t - f.t;
+            let frac = if span > 0.0 { ((t - f.t) / span).clamp(0.0, 1.0) } else { 0.0 };
+            (row.pos, row.vel) = hermite(r.pos, r.vel, end.pos, end.vel, span, frac);
+        }
+        let prev = frame.checked_sub(1).and_then(|i| self.frames[i].row(r.id));
+        let mut hit = prev.is_some_and(|p| r.damage > p.damage || (r.wrecked && !p.wrecked));
+        let hull = self.hull_table.get(&r.id).copied().unwrap_or(Hull {
+            id: r.id,
+            owner: 0,
+            hull: 0,
+            design: self.designs.len().saturating_sub(1),
+            beams: 0,
+            tubes: 0,
+            wrecked_at: None,
+        });
+        // A wreck between frames shows from the instant it happened, not from
+        // the next frame (T-158).
+        if !row.wrecked && hull.wrecked_at.is_some_and(|w| w <= t) {
+            (row.wrecked, row.damage, hit) = (true, 1.0, true);
+        }
+        HullView { hull, row, hit, laden: r.laden() }
     }
 }
 

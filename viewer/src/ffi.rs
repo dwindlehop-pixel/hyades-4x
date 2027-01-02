@@ -119,34 +119,78 @@ pub extern "C" fn hv_render() -> *const u8 {
     with(|v| Some(v.render().px.as_ptr())).unwrap_or(std::ptr::null())
 }
 
-/// Works out the juicy mode's lights for the GPU renderer. Layer 0 is the
-/// scene, layer 1 the territory; each is [`hv_lights_len`] lights of
-/// [`crate::juicy::LIGHT_FLOATS`] `f32`s from [`hv_lights_ptr`]:
-/// `x, y, radius` in screen pixels, then linear `r, g, b` times intensity.
+/// Brings the juicy mode to the current instant for the GPU renderer
+/// ([`crate::stage::Stage`]). The renderer then reads the light lists
+/// ([`hv_lights_ptr`]), the ships ([`hv_ships_ptr`]) and the motion they are
+/// drawn with ([`hv_motion_ptr`]), and keeps what has not changed
+/// ([`hv_version`]).
 #[no_mangle]
 pub extern "C" fn hv_prepare_lights() {
-    with(|v| {
-        v.prepare_lights();
-    })
+    with(|v| v.prepare_lights())
 }
 
+/// A light list: layer 0 moves every frame, 1 is the still scene and 2 the
+/// still territory. Each is [`hv_lights_len`] lights of
+/// [`crate::juicy::LIGHT_FLOATS`] `f32`s: `x, y, radius` in screen pixels,
+/// then linear `r, g, b` times intensity.
 #[no_mangle]
 pub extern "C" fn hv_lights_ptr(layer: i32) -> *const f32 {
-    with(|v| {
-        let l = if layer == 1 { &v.lights.territory } else { &v.lights.scene };
-        Some(l.as_ptr() as *const f32)
-    })
-    .unwrap_or(std::ptr::null())
+    with(|v| Some(layer_of(v, layer).as_ptr() as *const f32)).unwrap_or(std::ptr::null())
 }
 
 #[no_mangle]
 pub extern "C" fn hv_lights_len(layer: i32) -> usize {
-    with(|v| if layer == 1 { v.lights.territory.len() } else { v.lights.scene.len() })
+    with(|v| layer_of(v, layer).len())
+}
+
+fn layer_of(v: &Viewer, layer: i32) -> &[crate::juicy::Light] {
+    match layer {
+        0 => &v.stage.moving,
+        1 => &v.stage.still.scene,
+        _ => &v.stage.still.territory,
+    }
+}
+
+/// The version of the still lights (0) or of the ships (1): new each time they
+/// are worked out.
+#[no_mangle]
+pub extern "C" fn hv_version(which: i32) -> u32 {
+    with(|v| if which == 0 { v.stage.still_version } else { v.stage.swarm_version })
+}
+
+/// **The swarm's ships** ([`crate::swarm::Ship`]), [`hv_ships_len`] of them:
+/// the whole list (`plumed` 0) or how many of its first may carry a plume
+/// (`plumed` 1). None at the system level, where layer 0 holds every hull.
+#[no_mangle]
+pub extern "C" fn hv_ships_ptr() -> *const u8 {
+    with(|v| Some(v.stage.swarm.ships.as_ptr() as *const u8)).unwrap_or(std::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn hv_ships_len(plumed: i32) -> usize {
+    with(|v| match plumed {
+        _ if !crate::stage::Stage::swarms(&v.camera) => 0,
+        1 => v.stage.swarm.plumed,
+        _ => v.stage.swarm.ships.len(),
+    })
+}
+
+/// The [`crate::swarm::Motion`] the ships are drawn with, as `f32`s.
+#[no_mangle]
+pub extern "C" fn hv_motion_ptr() -> *const f32 {
+    with(|v| Some(&v.stage.motion as *const crate::swarm::Motion as *const f32)).unwrap_or(std::ptr::null())
+}
+
+/// The ships' colors by number: linear `r, g, b` each, as `f32`s.
+#[no_mangle]
+pub extern "C" fn hv_tints_ptr() -> *const f32 {
+    with(|v| Some(v.stage.tints.as_ptr() as *const f32)).unwrap_or(std::ptr::null())
 }
 
 /// The juicy mode's constants the GPU renderer must share with the CPU one:
 /// 0 bloom downsample, 1 bloom weight, 2 exposure, 3 blur radius, 4 blur
-/// passes.
+/// passes, 5 a hull's light, 6 a quiet hull's, 7 a plume's, 8 the shortest
+/// trail, 9 the bytes of a ship, 10 the number of ship colors.
 #[no_mangle]
 pub extern "C" fn hv_juicy_constant(which: i32) -> f64 {
     use crate::juicy::*;
@@ -156,6 +200,12 @@ pub extern "C" fn hv_juicy_constant(which: i32) -> f64 {
         2 => EXPOSURE as f64,
         3 => BLUR_RADIUS as f64,
         4 => BLUR_PASSES as f64,
+        5 => HULL as f64,
+        6 => QUIET_HULL as f64,
+        7 => PLUME as f64,
+        8 => TRAIL_MIN_PX,
+        9 => crate::swarm::SHIP_BYTES as f64,
+        10 => crate::swarm::TINTS as f64,
         _ => 0.0,
     }
 }
@@ -284,9 +334,8 @@ pub extern "C" fn hv_pick(x: f64, y: f64, radius: f64) -> i32 {
 #[no_mangle]
 pub extern "C" fn hv_follow() {
     with(|v| {
-        let view = v.view();
         let at = match v.selected {
-            Some(crate::tactical::Pick::Hull(id)) => view.hulls.iter().find(|h| h.hull.id == id).map(|h| h.row.pos),
+            Some(crate::tactical::Pick::Hull(id)) => v.replay.hull_at(v.timeline.t, id).map(|h| h.row.pos),
             Some(crate::tactical::Pick::World(id)) => v.replay.planets.get(id as usize).map(|p| p.pos),
             None => None,
         };

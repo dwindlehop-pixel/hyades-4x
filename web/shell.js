@@ -5,7 +5,7 @@
 // shown as text is formatted by the module; the client lays it out. Juicy
 // mode is drawn on the GPU from the module's light list when the browser runs
 // WebGL2 (gpu.js), and by the module otherwise.
-import { createGpu } from "./gpu.js";
+import { createGpu, juicyConstants, juicyStage } from "./gpu.js";
 
 const $ = (id) => document.getElementById(id);
 const stage = $("stage");
@@ -658,11 +658,7 @@ function draw() {
   if (gpu) {
     try {
       if (juicy) {
-        hv.hv_prepare_lights();
-        const scene = new Float32Array(hv.memory.buffer, hv.hv_lights_ptr(0), hv.hv_lights_len(0) * 6);
-        const terr = new Float32Array(hv.memory.buffer, hv.hv_lights_ptr(1), hv.hv_lights_len(1) * 6);
-        const ground = [0, 1, 2].map((ch) => hv.hv_juicy_ground(ch));
-        gpu.juicy(scene, hv.hv_lights_len(0), terr, hv.hv_lights_len(1), w, h, ground);
+        gpu.juicy(juicyStage(hv, gpu.constants), w, h);
       } else {
         const ptr = hv.hv_render();
         gpu.frame(bytes(ptr, hv.hv_frame_w() * hv.hv_frame_h() * 4), hv.hv_frame_w(), hv.hv_frame_h(), gpu.NEAREST);
@@ -875,15 +871,11 @@ async function start() {
   hv = instance.exports;
   const fromLink = new URLSearchParams(location.hash.slice(1)).get("palette");
   if (!(fromLink && setPalette(fromLink))) setPalette(text(9));
-  const constants = {
-    downsample: hv.hv_juicy_constant(0), weight: hv.hv_juicy_constant(1), exposure: hv.hv_juicy_constant(2),
-    radius: hv.hv_juicy_constant(3), passes: hv.hv_juicy_constant(4),
-  };
-  gpu = new URLSearchParams(location.search).get("gpu") === "0" ? null : createGpu(canvas, constants);
+  gpu = new URLSearchParams(location.search).get("gpu") === "0" ? null : createGpu(canvas, juicyConstants(hv));
   if (!gpu) ctx2d = canvas.getContext("2d");
   else canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); fallBackToCpu("context lost"); });
   document.body.dataset.renderer = gpu ? "webgl2" : "cpu";
-  window.hyades = { hv: () => hv, gpu: () => gpu, draw: () => draw(), text, loaded: () => loaded };
+  window.hyades = { hv: () => hv, gpu: () => gpu, stage: () => juicyStage(hv, gpu.constants), draw: () => draw(), text, loaded: () => loaded };
   startSim();
   phone.addEventListener("change", () => {
     document.body.classList.toggle("side-open", !phone.matches);

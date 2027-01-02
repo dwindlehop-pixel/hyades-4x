@@ -4,11 +4,12 @@
 //! reads from here, so the shell formats nothing.
 
 use crate::camera::Camera;
-use crate::juicy::{self, Hdr, Lights, ToneLut, Tween};
+use crate::juicy::{self, Hdr, ToneLut};
 use crate::logview::{self, LogQuery};
 use crate::palette::Palette;
 use crate::raster::Raster;
-use crate::replay::{Replay, View};
+use crate::replay::{HullView, Replay, View};
+use crate::stage::Stage;
 use crate::tactical::{self, GlyphCache, Op, Pick, Scene};
 use crate::timeline::Timeline;
 use std::fmt::Write as _;
@@ -40,19 +41,11 @@ pub struct Viewer {
     pub query: LogQuery,
     pub selected: Option<Pick>,
     pub out: Raster,
-    /// The juicy mode's lights at the current instant, for the GPU renderer.
-    pub lights: Lights,
+    /// What the juicy mode draws, as last set by [`Self::prepare_lights`].
+    pub stage: Stage,
     hdr: Hdr,
     lut: ToneLut,
     glyphs: GlyphCache,
-    /// The juicy hulls' eased offsets (T-184); the wall seconds ticked, and
-    /// the wall time they were last eased to; the game time they were last
-    /// eased at, and the game time played since by ticks.
-    tween: Tween,
-    wall: f64,
-    eased_at: f64,
-    eased_t: f64,
-    played: f64,
 }
 
 impl Viewer {
@@ -72,15 +65,10 @@ impl Viewer {
             query: LogQuery::default(),
             selected: None,
             out: Raster::new(1, 1),
-            lights: Lights::default(),
+            stage: Stage::default(),
             hdr: Hdr::new(1, 1),
             lut: ToneLut::new(Palette::default().roles.ink),
             glyphs: GlyphCache::default(),
-            tween: Tween::default(),
-            wall: 0.0,
-            eased_at: 0.0,
-            eased_t: f64::NAN,
-            played: 0.0,
             replay,
         };
         v.focus();
@@ -120,28 +108,13 @@ impl Viewer {
     pub fn tick(&mut self, dt: f64) {
         let before = self.timeline.t;
         self.timeline.tick(dt);
-        self.played += self.timeline.t - before;
-        self.wall += dt;
+        self.stage.tick(dt, self.timeline.t - before);
     }
 
     /// Whether a juicy light is still easing to its place (T-184): the next
     /// frame differs with nothing else changed, so the shell draws it.
     pub fn animating(&self) -> bool {
-        self.mode == Mode::Juicy && self.tween.moving()
-    }
-
-    /// The juicy mode's lights at the current instant, each hull's eased on
-    /// by the wall time since they were last worked out — unless the clock
-    /// moved by anything but playing (a seek, a step, a log row), which is not
-    /// motion: then every light is where its layout puts it, with no trail.
-    fn eased_lights(&mut self, view: &View, ops: &[Op]) -> Lights {
-        let jumped = self.eased_t.is_nan() || (self.timeline.t - self.eased_t - self.played).abs() > 1e-9;
-        let dt = if jumped { f64::INFINITY } else { self.wall - self.eased_at };
-        (self.eased_at, self.eased_t, self.played) = (self.wall, self.timeline.t, 0.0);
-        let mut tween = std::mem::take(&mut self.tween);
-        let lights = juicy::lights_eased(&self.scene(view), ops, &mut tween, dt);
-        self.tween = tween;
-        lights
+        self.mode == Mode::Juicy && self.stage.animating(&self.camera)
     }
 
     pub fn view(&self) -> View {
@@ -153,6 +126,26 @@ impl Viewer {
         let view = self.view();
         let s = self.scene(&view);
         let ops = tactical::plan(&s);
+        (view, ops)
+    }
+
+    /// The plan of the hulls that can share a place with `h`. The tactical mode
+    /// gathers places over the whole screen; the juicy mode draws the hulls on
+    /// one course as one cluster, and close in gathers what overlaps.
+    fn planned_about(&self, h: &HullView) -> (View, Vec<Op>) {
+        if self.mode == Mode::Tactical {
+            return self.planned();
+        }
+        let (r, t) = (&self.replay, self.timeline.t);
+        let view = if Stage::swarms(&self.camera) {
+            let from = r.frames[r.frame_at(t)].row(h.hull.id).map(|row| row.pos);
+            let mut view = r.view_where(t, |row| Some(row.pos) == from);
+            view.hulls.retain(|o| o.row.pos == h.row.pos);
+            view
+        } else {
+            Stage::close_view(&self.scene(&self.instant()))
+        };
+        let ops = tactical::plan_hulls(&self.scene(&view));
         (view, ops)
     }
 
@@ -169,29 +162,37 @@ impl Viewer {
 
     /// Draws the current instant in the current mode into [`Self::out`].
     pub fn render(&mut self) -> &Raster {
+        match self.mode {
+            Mode::Tactical => self.render_tactical(),
+            Mode::Juicy => self.render_juicy(),
+        }
+        &self.out
+    }
+
+    fn render_tactical(&mut self) {
+        let (view, ops) = self.planned();
+        let (mut out, mut glyphs) = (std::mem::take(&mut self.out), std::mem::take(&mut self.glyphs));
+        let w = (self.camera.width / tactical::PIXEL).ceil() as usize;
+        let h = (self.camera.height / tactical::PIXEL).ceil() as usize;
+        out.resize(w.max(1), h.max(1));
+        tactical::paint_with(&self.scene(&view), &ops, &mut out, &mut glyphs);
+        (self.out, self.glyphs) = (out, glyphs);
+    }
+
+    fn render_juicy(&mut self) {
         // The juicy background is the palette's ink, which the editor moves.
-        if self.mode == Mode::Juicy && self.lut.ground() != juicy::linear(self.palette.roles.ink) {
+        if self.lut.ground() != juicy::linear(self.palette.roles.ink) {
             self.lut = ToneLut::new(self.palette.roles.ink);
         }
-        let (view, ops) = self.planned();
-        let lights = (self.mode == Mode::Juicy).then(|| self.eased_lights(&view, &ops));
-        let (mut out, mut hdr, mut glyphs) =
-            (std::mem::take(&mut self.out), std::mem::take(&mut self.hdr), std::mem::take(&mut self.glyphs));
-        let s = self.scene(&view);
-        match self.mode {
-            Mode::Tactical => {
-                let w = (self.camera.width / tactical::PIXEL).ceil() as usize;
-                let h = (self.camera.height / tactical::PIXEL).ceil() as usize;
-                out.resize(w.max(1), h.max(1));
-                tactical::paint_with(&s, &ops, &mut out, &mut glyphs);
-            }
-            Mode::Juicy => {
-                let (w, h) = juicy::frame_size(&self.camera);
-                juicy::rasterize(&lights.unwrap_or_default(), w, h, &mut hdr, &mut out, &self.lut);
-            }
-        }
-        (self.out, self.hdr, self.glyphs) = (out, hdr, glyphs);
-        &self.out
+        self.prepare_lights();
+        let lights = self.stage.lights(&self.scene(&self.instant()));
+        let (w, h) = juicy::frame_size(&self.camera);
+        juicy::rasterize(&lights, w, h, &mut self.hdr, &mut self.out, &self.lut);
+    }
+
+    /// The current instant with no hulls in it, for what reads only the clock.
+    fn instant(&self) -> View {
+        View { t: self.timeline.t, frame: self.replay.frame_at(self.timeline.t), hulls: Vec::new() }
     }
 
     /// Every drawn hull glyph or marker as `id \t x \t y \t count`, in screen
@@ -208,12 +209,12 @@ impl Viewer {
         out
     }
 
-    /// Works out the juicy mode's lights at the current instant into
-    /// [`Self::lights`], for a renderer outside the module to draw.
-    pub fn prepare_lights(&mut self) -> &Lights {
-        let (view, ops) = self.planned();
-        self.lights = self.eased_lights(&view, &ops);
-        &self.lights
+    /// Brings the juicy mode's [`Stage`] to the current instant, for a renderer
+    /// outside the module to draw.
+    pub fn prepare_lights(&mut self) {
+        let mut stage = std::mem::take(&mut self.stage);
+        stage.set(&self.scene(&self.instant()));
+        self.stage = stage;
     }
 
     /// Selects the drawn hull, else the world, nearest screen point `(x, y)`
@@ -303,8 +304,7 @@ impl Viewer {
                 }
             }
             Some(Pick::Hull(id)) => {
-                let view = self.view();
-                let Some(h) = view.hulls.iter().find(|h| h.hull.id == id) else {
+                let Some(h) = r.hull_at(self.timeline.t, id) else {
                     let _ = write!(out, "Hull {id} is not in the theater at this time.");
                     return out;
                 };
@@ -312,7 +312,7 @@ impl Viewer {
                 let row = &h.row;
                 let speed = (row.vel[0].powi(2) + row.vel[1].powi(2) + row.vel[2].powi(2)).sqrt();
                 let _ = writeln!(out, "Hull {id} · P{}", h.hull.owner);
-                let (_, ops) = self.planned();
+                let (view, ops) = self.planned_about(&h);
                 // The makeup of the place the hull's glyph tops, or of its stack.
                 let members = ops.iter().find_map(|o| match o {
                     Op::Hull { id: i, place, .. } if *i == id && place.len() > 1 => Some(place.clone()),
@@ -526,23 +526,13 @@ mod tests {
         v.prepare_lights();
         v.tick(1.0 / 60.0);
         v.timeline.seek(15.0);
-        let eased = v.prepare_lights().clone();
-        let (view, ops) = v.planned();
-        assert_eq!(eased, juicy::lights(&v.scene(&view), &ops), "a seek snaps");
+        v.prepare_lights();
+        let eased = v.stage.lights(&v.scene(&v.instant()));
+        let mut fresh = viewer();
+        fresh.timeline.seek(15.0);
+        fresh.prepare_lights();
+        assert_eq!(eased, fresh.stage.lights(&fresh.scene(&fresh.instant())), "a seek snaps");
         assert!(!v.animating());
-    }
-
-    #[test]
-    fn prepared_lights_are_what_the_cpu_renderer_draws() {
-        let mut v = viewer();
-        v.timeline.seek(10.0);
-        let l = v.prepare_lights().clone();
-        assert!(!l.scene.is_empty() && !l.territory.is_empty());
-        v.mode = Mode::Juicy;
-        let cpu = v.render().clone();
-        let (mut hdr, mut out) = (Hdr::default(), Raster::default());
-        juicy::rasterize(&l, 320, 200, &mut hdr, &mut out, &ToneLut::new(Palette::default().roles.ink));
-        assert_eq!(cpu, out);
     }
 
     #[test]

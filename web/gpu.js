@@ -1,9 +1,12 @@
 // The GPU renderer (docs/Hyades_interface.md §7.3): WebGL2.
 //
-// Juicy mode draws the module's light list (hv_prepare_lights) the way the
+// Juicy mode draws what the module prepares (hv_prepare_lights) the way the
 // CPU renderer in viewer/src/juicy.rs does, pass for pass:
 //   1. every scene light, additively, into a half-float target at the camera's
-//      size, with the same falloff 1/(1+q)^2 cut at q = 16;
+//      size, with the same falloff 1/(1+q)^2 cut at q = 16. The worlds, hex
+//      lines and glow are kept as pictures until the module says they changed.
+//      The ships are uploaded once per replay interval and placed by the vertex
+//      shader (viewer/src/swarm.rs does the same arithmetic on the CPU);
 //   2. that target averaged in k×k blocks into a target k times coarser;
 //   3. a separable box blur, BLUR_PASSES times, the last pass scaled by
 //      BLOOM_WEIGHT;
@@ -49,6 +52,119 @@ void main() {
   if (q > 16.0) discard;
   float k = 1.0 / ((1.0 + q) * (1.0 + q));
   o = vec4(col * k, 1.0);
+}`;
+
+// Where a ship's light stands: viewer/src/swarm.rs, `Ship::place`.
+const SHIP = `#version 300 es
+precision highp float;
+precision highp int;
+layout(location = 1) in vec4 from; // x, y (ly), vx, vy (ly/yr) at the interval's start
+layout(location = 2) in vec4 to;   // and at its end
+layout(location = 3) in vec4 slide; // its light's offset before, and in this layout
+layout(location = 4) in uvec4 kind; // color, flags, the hulls it stands for, when it is wrecked
+uniform vec2 size;
+uniform vec2 center;
+uniform vec2 view; // px per ly; light radius, px
+uniform vec2 when; // years in the interval; the share of it gone
+uniform vec2 layout_; // how much of a slide is left; 1 where stacks open into clusters
+uniform vec3 tints[TINTS];
+vec2 velocity(float s) {
+  if ((kind.y & 16u) != 0u || when.x <= 0.0) return from.zw;
+  return (6.0*s*s - 6.0*s) / when.x * (from.xy - to.xy) + (3.0*s*s - 4.0*s + 1.0) * from.zw + (3.0*s*s - 2.0*s) * to.zw;
+}
+vec2 place(float s) {
+  vec2 p = from.xy - center;
+  if ((kind.y & 16u) == 0u && when.x > 0.0) {
+    float s2 = s * s, s3 = s2 * s;
+    p = (2.0*s3 - 3.0*s2 + 1.0) * p + (s3 - 2.0*s2 + s) * when.x * from.zw
+      + (3.0*s2 - 2.0*s3) * (to.xy - center) + (s3 - s2) * when.x * to.zw;
+  }
+  return size * 0.5 + vec2(p.x, -p.y) * view.x + layout_.y * view.y / 64.0 * mix(slide.zw, slide.xy, layout_.x);
+}
+// The light of its dot; none past a cluster's most dots, or once it is a wreck.
+vec3 glow() {
+  float n = layout_.y > 0.0 ? float(kind.z) / 16.0 : 1.0;
+  if (kind.w > 0u && (when.y >= 1.0 || 1u + uint(max(when.y, 0.0) * 250.0) >= kind.w)) n = 0.0;
+  return tints[kind.x] * ((kind.y & 1u) != 0u ? QUIET : HULL) * n;
+}
+vec4 clip(vec2 p) { return vec4(p.x / size.x * 2.0 - 1.0, 1.0 - p.y / size.y * 2.0, 0.0, 1.0); }
+const vec4 NOWHERE = vec4(2.0, 2.0, 0.0, 1.0);
+`;
+
+// A ship's light: one point, with the same falloff as LIGHT_FS.
+const DOT_VS = `${SHIP}
+flat out vec2 at;
+flat out vec3 col;
+flat out float rr;
+void main() {
+  vec2 p = place(when.y);
+  at = vec2(p.x, size.y - p.y);
+  rr = max(view.y, 0.35);
+  col = glow();
+  gl_PointSize = 8.0 * rr + 1.0;
+  gl_Position = col == vec3(0.0) ? NOWHERE : clip(p);
+}`;
+
+const DOT_FS = `#version 300 es
+precision highp float;
+flat in vec2 at;
+flat in vec3 col;
+flat in float rr;
+out vec4 o;
+void main() {
+  vec2 d = gl_FragCoord.xy - at;
+  float q = dot(d, d) / (rr * rr);
+  if (q > 16.0) discard;
+  o = vec4(col / ((1.0 + q) * (1.0 + q)), 1.0);
+}`;
+
+// A streak of light, fading along its length: a plume, or with TRAIL a trail.
+// One quad carries the line integral of the lights the CPU renderer lays along
+// it (viewer/src/juicy.rs, `streak`).
+const STREAK_VS = `${SHIP}
+layout(location = 0) in vec2 corner;
+uniform vec2 trail; // the share gone when the last frame was drawn; the longest trail, px
+out vec2 d;
+flat out vec3 col;
+flat out float len;
+void main() {
+  float r = max(view.y, 0.35);
+  vec2 p = place(when.y), along;
+  bool on;
+#ifdef TRAIL
+  along = place(trail.x) - p;
+  len = length(along);
+  on = len > SHORTEST && len <= trail.y;
+  col = glow() * 2.0;
+#else
+  vec2 v = velocity(when.y);
+  float speed = length(v);
+  uint drive = (kind.y >> 2) & 3u;
+  along = drive == 2u ? vec2(v.x, -v.y) : vec2(-v.x, v.y);
+  len = 6.0 + 12.0 * min(speed, 1.0);
+  // One plume a cluster, its first hull's.
+  on = speed > 0.0 && !(layout_.y > 0.0 && (kind.y & 32u) != 0u) && glow() != vec3(0.0);
+  col = tints[uint(DRIVES) + drive] * PLUME;
+#endif
+  len /= r;
+  col *= 1.5707963 / len;
+  vec2 dir = on ? normalize(along) : vec2(0.0);
+  d = vec2(corner.x < 0.0 ? -4.0 : len + 4.0, corner.y * 4.0);
+  gl_Position = on ? clip(p + r * (dir * d.x + vec2(-dir.y, dir.x) * d.y)) : NOWHERE;
+}`;
+
+const STREAK_FS = `#version 300 es
+precision highp float;
+in vec2 d;
+flat in vec3 col;
+flat in float len;
+out vec4 o;
+void main() {
+  float f = clamp(d.x / len, 0.0, 1.0), q = 1.0 + d.y * d.y;
+  // The share of an endless line's light that lies between this one's ends.
+  float u = (len - d.x) / sqrt(q), w = -d.x / sqrt(q);
+  float part = 0.5 * (u / sqrt(1.0 + u * u) - w / sqrt(1.0 + w * w));
+  o = vec4(col * (1.0 - f) * part / (q * sqrt(q)), 1.0);
 }`;
 
 const FULL_VS = `#version 300 es
@@ -116,6 +232,12 @@ void main() {
   o = vec4(encode(t.r), encode(t.g), encode(t.b), 1.0);
 }`;
 
+const COPY_FS = `#version 300 es
+precision highp float;
+uniform sampler2D src;
+out vec4 o;
+void main() { o = texelFetch(src, ivec2(gl_FragCoord.xy), 0); }`;
+
 const BLIT_FS = `#version 300 es
 precision highp float;
 uniform sampler2D src;
@@ -143,6 +265,37 @@ function program(gl, vs, fs) {
   return { p, u };
 }
 
+/// The constants the module shares with the renderer (hv_juicy_constant).
+export function juicyConstants(hv) {
+  const names = ["downsample", "weight", "exposure", "radius", "passes", "hull", "quiet", "plume", "shortestTrail", "shipBytes", "tints"];
+  return Object.fromEntries(names.map((k, i) => [k, hv.hv_juicy_constant(i)]));
+}
+
+/// Brings the module's juicy mode to this instant and gives what it prepared,
+/// as views of the module's memory: good until the next call into it.
+export function juicyStage(hv, constants) {
+  hv.hv_prepare_lights();
+  const ground = [0, 1, 2].map((ch) => hv.hv_juicy_ground(ch));
+  const count = hv.hv_ships_len(0), plumed = hv.hv_ships_len(1);
+  // Every call into the module comes before the first view: a call can move
+  // its memory.
+  const at = [0, 1, 2].map((k) => [hv.hv_lights_ptr(k), hv.hv_lights_len(k) * 6]);
+  const ships = hv.hv_ships_ptr(), motion = hv.hv_motion_ptr(), tints = hv.hv_tints_ptr();
+  const versions = [hv.hv_version(0), hv.hv_version(1)];
+  const memory = hv.memory.buffer;
+  const [moving, scene, territory] = at.map(([p, n]) => new Float32Array(memory, p, n));
+  return {
+    ground, moving,
+    still: { version: versions[0], scene, territory },
+    swarm: {
+      version: versions[1], count, plumed,
+      bytes: new Uint8Array(memory, ships, count * constants.shipBytes),
+      motion: new Float32Array(memory, motion, 10),
+      tints: new Float32Array(memory, tints, constants.tints * 3),
+    },
+  };
+}
+
 /// A WebGL2 renderer on `canvas`, or null when the browser cannot run one
 /// (no WebGL2, or no renderable half-float target).
 export function createGpu(canvas, constants) {
@@ -153,6 +306,15 @@ export function createGpu(canvas, constants) {
   const blur = program(gl, FULL_VS, BLUR_FS);
   const composite = program(gl, FULL_VS, COMPOSITE_FS);
   const blit = program(gl, FULL_VS, BLIT_FS);
+  const copy = program(gl, FULL_VS, COPY_FS);
+  const constant = (source, extra = "") => {
+    const float = (x) => (Number.isInteger(x) ? `${x}.0` : String(x));
+    const names = { TINTS: constants.tints, DRIVES: constants.tints - 4, HULL: float(constants.hull), QUIET: float(constants.quiet), PLUME: float(constants.plume), SHORTEST: float(constants.shortestTrail) };
+    return source.replace("\n", "\n" + extra + Object.entries(names).map(([k, v]) => `#define ${k} ${v}\n`).join(""));
+  };
+  const dot = program(gl, constant(DOT_VS), DOT_FS);
+  const plume = program(gl, constant(STREAK_VS), STREAK_FS);
+  const trail = program(gl, constant(STREAK_VS, "#define TRAIL\n"), STREAK_FS);
 
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
@@ -177,6 +339,29 @@ export function createGpu(canvas, constants) {
   gl.enableVertexAttribArray(2);
   gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 24, 12);
   gl.vertexAttribDivisor(2, 1);
+
+  // The ships: once as points, once as the instances of a quad.
+  const ships = gl.createBuffer();
+  const shipVao = (per) => {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    if (per) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, ships);
+    gl.vertexAttribPointer(1, 4, gl.FLOAT, false, constants.shipBytes, 0);
+    gl.vertexAttribPointer(2, 4, gl.FLOAT, false, constants.shipBytes, 16);
+    gl.vertexAttribPointer(3, 4, gl.SHORT, false, constants.shipBytes, 32);
+    gl.vertexAttribIPointer(4, 4, gl.UNSIGNED_BYTE, constants.shipBytes, 40);
+    for (const i of [1, 2, 3, 4]) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribDivisor(i, per);
+    }
+    return vao;
+  };
+  const dotVao = shipVao(0), streakVao = shipVao(1);
   gl.bindVertexArray(null);
 
   const targets = {};
@@ -233,18 +418,69 @@ export function createGpu(canvas, constants) {
   const K = constants.downsample, WEIGHT = constants.weight, EXPOSURE = constants.exposure;
   const RADIUS = constants.radius, PASSES = constants.passes;
 
-  /// Draws the juicy mode at `w × h` (the camera's size) over `ground` (the
-  /// palette's ink, linear RGB, from hv_juicy_ground) into `out`: null for
-  /// the canvas, or a target name to read back.
-  function juicy(scene, sceneCount, territory, territoryCount, w, h, ground, out = null) {
+  function add(t) {
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    fullscreen(copy, [["src", t.tex]]);
+    gl.disable(gl.BLEND);
+  }
+
+  /// Takes the ships when `swarm.version` is new, and draws them.
+  let shipsVersion = -1;
+  function drawShips({ version, bytes, count, plumed, motion, tints }, w, h) {
+    if (version !== shipsVersion) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, ships);
+      gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.DYNAMIC_DRAW);
+      shipsVersion = version;
+    }
+    const [cx, cy, scale, radius, span, share, shareWas, keep, spread, longest] = motion;
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    const pass = (prog, vao, draw) => {
+      const u = prog.u;
+      gl.useProgram(prog.p);
+      gl.uniform2f(u.size, w, h);
+      gl.uniform2f(u.center, cx, cy);
+      gl.uniform2f(u.view, scale, radius);
+      gl.uniform2f(u.when, span, share);
+      gl.uniform2f(u.layout_, keep, spread);
+      gl.uniform2f(u.trail ?? null, shareWas, longest);
+      gl.uniform3fv(u["tints[0]"], tints);
+      gl.bindVertexArray(vao);
+      draw();
+    };
+    const streaks = (n) => () => gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+    pass(plume, streakVao, streaks(plumed));
+    if (longest > 0) pass(trail, streakVao, streaks(count));
+    pass(dot, dotVao, () => gl.drawArrays(gl.POINTS, 0, count));
+    gl.disable(gl.BLEND);
+  }
+
+  /// Draws the juicy mode at `w × h` (the camera's size) into `out`: null for
+  /// the canvas, or a target name to read back. `stage` is what the module
+  /// prepared (`juicyStage`).
+  let stillVersion = "";
+  function juicy(stage, w, h, out = null) {
     const hdr = target("hdr", w, h, "half", gl.LINEAR);
     const bw = Math.ceil(w / K), bh = Math.ceil(h / K);
     let a = target("bloomA", bw, bh, "half", gl.LINEAR);
     let b = target("bloomB", bw, bh, "half", gl.LINEAR);
-    bindTarget(hdr);
+    const still = target("still", w, h, "half", gl.NEAREST);
+    const glow = target("glow", bw, bh, "half", gl.NEAREST);
     gl.clearColor(0, 0, 0, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    lights(scene, sceneCount, w, h, 1);
+    const version = `${stage.still.version} ${w} ${h}`;
+    if (version !== stillVersion) {
+      for (const [t, list, scale] of [[still, stage.still.scene, 1], [glow, stage.still.territory, 1 / K]]) {
+        bindTarget(t);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        lights(list, list.length / 6, t.w, t.h, scale);
+      }
+      stillVersion = version;
+    }
+    bindTarget(hdr);
+    fullscreen(copy, [["src", still.tex]]);
+    lights(stage.moving, stage.moving.length / 6, w, h, 1);
+    if (stage.swarm.count) drawShips(stage.swarm, w, h);
     bindTarget(a);
     fullscreen(down, [["src", hdr.tex]], (u) => gl.uniform1i(u.k, K));
     for (let pass = 0; pass < PASSES; pass++) {
@@ -260,12 +496,12 @@ export function createGpu(canvas, constants) {
       }
     }
     bindTarget(a);
-    lights(territory, territoryCount, bw, bh, 1 / K);
+    add(glow);
     const dest = out ? target(out, w, h, "byte", gl.NEAREST) : null;
     bindTarget(dest);
     fullscreen(composite, [["scene", hdr.tex], ["bloom", a.tex]], (u) => {
       gl.uniform1f(u.exposure, EXPOSURE);
-      gl.uniform3f(u.ground, ground[0], ground[1], ground[2]);
+      gl.uniform3f(u.ground, ...stage.ground);
     });
     return dest;
   }
@@ -293,5 +529,5 @@ export function createGpu(canvas, constants) {
     return flipped;
   }
 
-  return { gl, juicy, frame, read, NEAREST: gl.NEAREST, LINEAR: gl.LINEAR };
+  return { gl, constants, juicy, frame, read, NEAREST: gl.NEAREST, LINEAR: gl.LINEAR };
 }

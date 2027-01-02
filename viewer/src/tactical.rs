@@ -14,7 +14,7 @@ use crate::color::{mix, Rgb};
 use crate::glyph::{self, glyph, role_mark, Family, Glyph, Size};
 use crate::palette::{Palette, Status, PEOPLE};
 use crate::raster::Raster;
-use crate::replay::{Replay, View};
+use crate::replay::{Hull, Replay, View};
 use std::collections::BTreeMap;
 
 /// Screen pixels per tactical pixel.
@@ -239,8 +239,24 @@ pub fn display_order(wrecked: bool, quiet: bool, role: &str, size: Size, from_ho
     (tier << 60) | (role << 56) | (size << 52) | distance
 }
 
+/// **A quiet hull** (§6.6): a scout, or an unarmed Systems or Contact hull
+/// with nothing aboard. It is drawn faint in both modes.
+pub fn is_quiet(r: &Replay, kind: usize, laden: bool, hull: Option<&Hull>) -> bool {
+    let code = hull.and_then(|h| r.hulls.get(h.hull)).map_or("", String::as_str);
+    let armed = hull.is_some_and(|h| h.beams > 0 || h.tubes > 0);
+    r.kinds.get(kind).is_some_and(|k| k == "Scout")
+        || (!laden && !armed && matches!(glyph::family(code), Family::Systems | Family::Contact))
+}
+
 /// One [`Op`] per world and one per hull in the view, each at its position.
 pub fn plan(s: &Scene) -> Vec<Op> {
+    let mut ops = plan_worlds(s);
+    ops.extend(plan_hulls(s));
+    ops
+}
+
+/// One [`Op`] per world.
+fn plan_worlds(s: &Scene) -> Vec<Op> {
     let (r, f, pal) = (s.replay, &s.replay.frames[s.view.frame], s.palette);
     let screen = |p: [f64; 3]| s.camera.project(p);
     let lod = s.camera.lod();
@@ -249,7 +265,7 @@ pub fn plan(s: &Scene) -> Vec<Op> {
         Lod::Sector => 1.0,
         Lod::System => 2.0,
     };
-    let mut ops = Vec::with_capacity(r.planets.len() + s.view.hulls.len());
+    let mut ops = Vec::with_capacity(r.planets.len());
     for p in &r.planets {
         let owner = f.owner.get(p.id as usize).copied().flatten();
         let color = owner.map_or(pal.roles.world_dim, |o| pal.seat(o));
@@ -277,23 +293,26 @@ pub fn plan(s: &Scene) -> Vec<Op> {
             selected: s.selected == Some(Pick::World(p.id)),
         });
     }
-    let first_hull = ops.len();
+    ops
+}
+
+/// One [`Op`] per hull in the view, in the view's order, stacked.
+pub fn plan_hulls(s: &Scene) -> Vec<Op> {
+    let (r, pal) = (s.replay, s.palette);
+    let mut ops = Vec::with_capacity(s.view.hulls.len());
     // A mix runs through OKLab, a cube root and a power per channel, so each
     // seat's dimmed fill is worked out once a plan, not once a hull.
     let mut fills: BTreeMap<usize, Rgb> = BTreeMap::new();
     let wreck_fill = mix(pal.status(Status::Wreck), pal.roles.ground, pal.fill_dim());
     for h in &s.view.hulls {
         let row = &h.row;
-        let sp = screen(row.pos);
+        let sp = s.camera.project(row.pos);
         let here = pixel_of(s.camera, row.pos);
         let key =
             GlyphKey { hull: h.hull.hull, design: h.hull.design, beams: h.hull.beams > 0, tubes: h.hull.tubes > 0 };
         let role = r.kinds.get(row.kind).map_or("", String::as_str);
         let code = r.hulls.get(h.hull.hull).map_or("", String::as_str);
-        let armed = h.hull.beams > 0 || h.hull.tubes > 0;
-        let quiet = !row.wrecked
-            && (role == "Scout"
-                || (!h.laden && !armed && matches!(glyph::family(code), Family::Systems | Family::Contact)));
+        let quiet = !row.wrecked && is_quiet(r, row.kind, h.laden, Some(&h.hull));
         let seat = pal.seat(h.hull.owner);
         let (outline, core, marks) = if row.wrecked {
             (pal.status(Status::Wreck), pal.roles.grid, pal.roles.grid)
@@ -340,7 +359,7 @@ pub fn plan(s: &Scene) -> Vec<Op> {
             selected: s.selected == Some(Pick::Hull(h.hull.id)),
         });
     }
-    stack(&mut ops[first_hull..], s);
+    stack(&mut ops, s);
     ops
 }
 
@@ -583,7 +602,7 @@ pub fn drawing_order(ops: &[Op]) -> Vec<usize> {
     drawn
 }
 
-/// Draws the hex grid, the [paths](crate::paths), the worlds with their
+/// Draws the hex grid, the [path](crate::paths), the worlds with their
 /// holdings, and then the hulls in [`display_order`], with glyphs from
 /// `cache` (kept between frames).
 pub fn paint_with(s: &Scene, ops: &[Op], r: &mut Raster, cache: &mut GlyphCache) {
@@ -597,7 +616,7 @@ pub fn paint_with(s: &Scene, ops: &[Op], r: &mut Raster, cache: &mut GlyphCache)
         let q = subpixel_of(s.camera, p);
         [q[0] - 0.5, q[1] - 0.5]
     };
-    for path in crate::paths::paths(s, ops) {
+    if let Some(path) = crate::paths::flown(s) {
         for w in path.points.windows(2) {
             r.line_aa(center(w[0].pos), center(w[1].pos), w[0].color, w[0].alpha);
         }
