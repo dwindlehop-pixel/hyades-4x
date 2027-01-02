@@ -812,18 +812,24 @@ phone with a target of 30 frames a second. Zoom 2 is the two fullest hexes, zoom
 3 the whole map; "moving" pans the camera every frame. Counts past the sample
 repeat it with shifts of up to 3 ly. A count passes when the page draws at least
 95% of the target rate and at most 5% of frames come late, in three runs of four.
-One search per view, stopped at 131,072 ships, so each count is a lower bound; the
-times are estimates.
+One search per view, stopped at 315,626 ships, so each count is a lower bound; the
+times are estimates. Each run crosses one replay frame.
 
 | view | ships | processor time a frame | longest frame's processor time |
 |---|---|---|---|
-| zoom 2 | at least 131,072 | 1.8 ms | 29 ms |
-| zoom 2, moving | at least 131,072 | 4.0 ms | 30 ms |
-| zoom 3 | at least 131,072 | 2.0 ms | 30 ms |
-| zoom 3, moving | at least 131,072 | 3.9 ms | 34 ms |
+| zoom 2 | at least 315,626 | 3.0 ms | 9–13 ms |
+| zoom 2, moving | at least 315,626 | 4.9 ms | 12–15 ms |
+| zoom 3 | at least 315,626 | 3.5 ms | 10–14 ms |
+| zoom 3, moving | at least 315,626 | 5.1 ms | 13–16 ms |
 
-The longest frame grows with the count: 8–10 ms at 16,384 ships, 11–16 at 32,768,
-19–23 at 65,536 and 24–34 at 131,072, the range over the four views, against a
-frame of 33.3 ms. Extended in a straight line, 315,626 ships would take 50–65 ms
-in one frame every 2 s; that is an extrapolation. Not measured: a desktop at 60
-frames a second.
+Two runs failed and passed when repeated: zoom 2's first at 315,626 ships (23.6
+frames a second, 22.6% late) and zoom 3's first at 131,072 (28.5, 4.8% late).
+Their longest frames took 13 and 15 ms of processor time, so that work does not
+account for them; the cause is not established. At 315,626 ships 16 of 17 runs
+passed.
+
+**Why the work is spread over frames.** With each replay interval's ships prepared
+in the one frame that needs them, that frame took 24–34 ms at 131,072 ships on the
+same phone, of a 33.3 ms frame, and grew with the count.
+
+Not measured: a desktop at 60 frames a second.

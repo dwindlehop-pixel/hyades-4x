@@ -153,14 +153,15 @@ try {
       // A frame's play at a speed that leaves trails.
       const rate = hv.hv_rate();
       hv.hv_play(1);
-      // Play drawn into the next replay interval, whose ships are taken ahead.
-      const now = window.hyades.stage().swarm.version;
-      let ahead = 0;
+      // Play drawn through a whole replay interval and into the next, whose
+      // ships are taken ahead; the first may start a moment before its end.
+      let now = window.hyades.stage().swarm.version, ahead = 0, crossed = 0;
       for (let i = 0; i < 999; i++) {
         hv.hv_tick(1 / 60);
         const s = window.hyades.stage();
         gpu.juicy(s, w, h, "check");
-        if (s.swarm.version !== now) { aheadDrawn = s.swarm.version === ahead; break; }
+        if (s.swarm.version !== now && ++crossed === 2) { aheadDrawn = s.swarm.version === ahead; break; }
+        now = s.swarm.version;
         ahead = s.next.version;
       }
       hv.hv_set_rate(rate * 64);
