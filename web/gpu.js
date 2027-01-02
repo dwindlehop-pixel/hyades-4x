@@ -265,6 +265,10 @@ function program(gl, vs, fs) {
   return { p, u };
 }
 
+/// The next ships are taken in at most `TAKE_FRAMES` frames, at least
+/// `TAKE_BYTES` in each.
+const TAKE_FRAMES = 8, TAKE_BYTES = 1 << 20;
+
 /// The constants the module shares with the renderer (hv_juicy_constant).
 export function juicyConstants(hv) {
   const names = ["downsample", "weight", "exposure", "radius", "passes", "hull", "quiet", "plume", "shortestTrail", "shipBytes", "tints"];
@@ -276,20 +280,23 @@ export function juicyConstants(hv) {
 export function juicyStage(hv, constants) {
   hv.hv_prepare_lights();
   const ground = [0, 1, 2].map((ch) => hv.hv_juicy_ground(ch));
-  const count = hv.hv_ships_len(0), plumed = hv.hv_ships_len(1);
   // Every call into the module comes before the first view: a call can move
   // its memory.
   const at = [0, 1, 2].map((k) => [hv.hv_lights_ptr(k), hv.hv_lights_len(k) * 6]);
-  const ships = hv.hv_ships_ptr(), motion = hv.hv_motion_ptr(), tints = hv.hv_tints_ptr();
-  const versions = [hv.hv_version(0), hv.hv_version(1)];
+  const ships = [0, 1].map((next) => [0, 1].map((part) => [hv.hv_ships_ptr(next, part), hv.hv_ships_len(next, part)]));
+  const motion = hv.hv_motion_ptr(), tints = hv.hv_tints_ptr();
+  const versions = [0, 1, 2].map((k) => hv.hv_version(k));
   const memory = hv.memory.buffer;
+  const [now, next] = ships.map((parts, k) => ({
+    version: versions[k + 1], count: parts[0][1] + parts[1][1], plumed: parts[0][1],
+    parts: parts.map(([p, n]) => new Uint8Array(memory, p, n * constants.shipBytes)),
+  }));
   const [moving, scene, territory] = at.map(([p, n]) => new Float32Array(memory, p, n));
   return {
-    ground, moving,
+    ground, moving, next,
     still: { version: versions[0], scene, territory },
     swarm: {
-      version: versions[1], count, plumed,
-      bytes: new Uint8Array(memory, ships, count * constants.shipBytes),
+      ...now,
       motion: new Float32Array(memory, motion, 10),
       tints: new Float32Array(memory, tints, constants.tints * 3),
     },
@@ -340,9 +347,9 @@ export function createGpu(canvas, constants) {
   gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 24, 12);
   gl.vertexAttribDivisor(2, 1);
 
-  // The ships: once as points, once as the instances of a quad.
-  const ships = gl.createBuffer();
-  const shipVao = (per) => {
+  // Ships in one buffer, drawn once as points and once as the instances of a
+  // quad. Two buffers: one is drawn while the other takes the next ships.
+  const shipVao = (ships, per) => {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     if (per) {
@@ -361,7 +368,11 @@ export function createGpu(canvas, constants) {
     }
     return vao;
   };
-  const dotVao = shipVao(0), streakVao = shipVao(1);
+  const fleet = () => {
+    const buffer = gl.createBuffer();
+    return { buffer, dots: shipVao(buffer, 0), streaks: shipVao(buffer, 1), version: 0, size: 0, taken: 0 };
+  };
+  let drawn = fleet(), spare = fleet();
   gl.bindVertexArray(null);
 
   const targets = {};
@@ -425,14 +436,38 @@ export function createGpu(canvas, constants) {
     gl.disable(gl.BLEND);
   }
 
-  /// Takes the ships when `swarm.version` is new, and draws them.
-  let shipsVersion = -1;
-  function drawShips({ version, bytes, count, plumed, motion, tints }, w, h) {
-    if (version !== shipsVersion) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, ships);
-      gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.DYNAMIC_DRAW);
-      shipsVersion = version;
+  /// Takes up to `most` more bytes of a swarm's ships into a fleet's buffer.
+  function take(fleet, { version, parts }, most) {
+    const total = parts[0].length + parts[1].length;
+    gl.bindBuffer(gl.ARRAY_BUFFER, fleet.buffer);
+    if (fleet.version !== version) {
+      [fleet.version, fleet.taken] = [version, 0];
+      // New storage, so a frame still being drawn keeps the old; with room to
+      // grow, since a fleet does.
+      if (fleet.size < total) fleet.size = Math.ceil(total * 1.25);
+      gl.bufferData(gl.ARRAY_BUFFER, fleet.size, gl.DYNAMIC_DRAW);
     }
+    for (let start = 0, i = 0; i < parts.length; start += parts[i++].length) {
+      const from = Math.max(0, fleet.taken - start), to = Math.min(parts[i].length, from + most);
+      if (from >= to) continue;
+      gl.bufferSubData(gl.ARRAY_BUFFER, start + from, parts[i], from, to - from);
+      fleet.taken += to - from;
+      most -= to - from;
+    }
+  }
+
+  /// Takes some of the next interval's ships, so none wait on the frame that
+  /// first draws them.
+  function takeAhead(next) {
+    if (!next.version || next.version === drawn.version) return;
+    take(spare, next, Math.max(TAKE_BYTES, Math.ceil((next.count * constants.shipBytes) / TAKE_FRAMES)));
+  }
+
+  /// Draws the ships, taking first what it has not taken ahead.
+  function drawShips(swarm, w, h) {
+    if (swarm.version !== drawn.version) [drawn, spare] = [spare, drawn];
+    take(drawn, swarm, Infinity);
+    const { count, plumed, motion, tints } = swarm;
     const [cx, cy, scale, radius, span, share, shareWas, keep, spread, longest] = motion;
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
@@ -450,9 +485,9 @@ export function createGpu(canvas, constants) {
       draw();
     };
     const streaks = (n) => () => gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
-    pass(plume, streakVao, streaks(plumed));
-    if (longest > 0) pass(trail, streakVao, streaks(count));
-    pass(dot, dotVao, () => gl.drawArrays(gl.POINTS, 0, count));
+    pass(plume, drawn.streaks, streaks(plumed));
+    if (longest > 0) pass(trail, drawn.streaks, streaks(count));
+    pass(dot, drawn.dots, () => gl.drawArrays(gl.POINTS, 0, count));
     gl.disable(gl.BLEND);
   }
 
@@ -481,6 +516,7 @@ export function createGpu(canvas, constants) {
     fullscreen(copy, [["src", still.tex]]);
     lights(stage.moving, stage.moving.length / 6, w, h, 1);
     if (stage.swarm.count) drawShips(stage.swarm, w, h);
+    takeAhead(stage.next);
     bindTarget(a);
     fullscreen(down, [["src", hdr.tex]], (u) => gl.uniform1i(u.k, K));
     for (let pass = 0; pass < PASSES; pass++) {

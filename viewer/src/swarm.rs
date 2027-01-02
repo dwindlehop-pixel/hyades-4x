@@ -101,9 +101,8 @@ pub struct Swarm {
     frame: usize,
     t: f64,
     span: f64,
-    /// Ships with a plume first.
-    pub ships: Vec<Ship>,
-    pub plumed: usize,
+    /// Ships with a plume, then the rest.
+    pub ships: [Vec<Ship>; 2],
     hits: Vec<Hit>,
     /// Rows of hulls wrecked by the interval's end: from then on they are drawn
     /// one by one, outside the swarm.
@@ -123,40 +122,96 @@ type Offsets = (u64, [i16; 2], [i16; 2]);
 /// and whether it is heading home, and its row.
 type Stood = ([u32; 4], (usize, bool), usize);
 
-impl Swarm {
-    /// **Packs the interval from `frame`** to the next. `before` is the layout
-    /// last shown, with how much of its own slide was still to go: each light
-    /// slides from there. Without it, and for a hull new to the theater, a
-    /// light starts at its place.
-    pub fn pack(replay: &Replay, frame: usize, before: Option<(&Swarm, f64)>) -> Swarm {
+/// Hulls read in one step, at least: a few milliseconds of a phone's frame.
+const STEP_ROWS: usize = 8192;
+/// Offsets worked out in one step for each hull read in one: that part costs
+/// about a quarter as much a hull.
+const OFFSET_STEP: usize = 4;
+
+/// **An interval being packed**, a step at a time: a 12-seat game's hulls take
+/// longer than a frame, so the next interval's are packed while this one plays.
+#[derive(Clone, Debug)]
+pub struct Packing {
+    out: Swarm,
+    /// A ship per row of the frame, none for a wreck.
+    ships: Vec<Option<Ship>>,
+    stood: Vec<Stood>,
+    /// Rows of hulls hit in the interval before.
+    hits: BTreeSet<usize>,
+    hex: Option<(i64, i64)>,
+    /// Rows read, and rows whose offsets are worked out.
+    read: usize,
+    placed: usize,
+    laid_out: bool,
+}
+
+impl Packing {
+    /// The interval from `frame` to the next, with nothing packed yet.
+    pub fn new(replay: &Replay, frame: usize) -> Packing {
         let f = &replay.frames[frame];
-        let next = replay.frames.get(frame + 1);
-        let prev = frame.checked_sub(1).map(|i| &replay.frames[i]);
-        let mut out = Swarm { frame, t: f.t, span: next.map_or(0.0, |n| n.t - f.t), ..Swarm::default() };
+        let span = replay.frames.get(frame + 1).map_or(0.0, |n| n.t - f.t);
+        let hexes = replay.planets.iter().map(|p| replay.hex_of(p.pos)).collect();
+        Packing {
+            out: Swarm { frame, t: f.t, span, hexes, ..Swarm::default() },
+            ships: Vec::with_capacity(f.rows.len()),
+            stood: Vec::new(),
+            hits: BTreeSet::new(),
+            hex: None,
+            read: 0,
+            placed: 0,
+            laid_out: false,
+        }
+    }
+
+    /// **Packs `share` of the interval's hulls further**, whole at 1, and
+    /// whether it is done. `before` is the layout shown until this one, with
+    /// how much of its own slide will still be to go: each light slides from
+    /// there. Without it, and for a hull new to the theater, a light starts at
+    /// its place.
+    pub fn step(&mut self, replay: &Replay, share: f64, before: Option<(&Swarm, f64)>) -> bool {
+        let n = replay.frames[self.out.frame].rows.len();
+        let rows = ((n as f64 * share).ceil() as usize).max(STEP_ROWS);
+        if self.read < n {
+            self.read_rows(replay, rows);
+        } else if !self.laid_out {
+            self.lay_out_places();
+        } else if self.placed < n {
+            self.place(replay, rows * OFFSET_STEP, before);
+        }
+        self.laid_out && self.placed == n
+    }
+
+    /// Packs all that is left.
+    pub fn finish(mut self, replay: &Replay, before: Option<(&Swarm, f64)>) -> Swarm {
+        while !self.step(replay, 1.0, before) {}
+        self.out
+    }
+
+    fn read_rows(&mut self, replay: &Replay, most: usize) {
+        let out = &mut self.out;
+        let f = &replay.frames[out.frame];
+        let Some(from) = f.rows.get(self.read).map(|r| r.id) else { return };
         // Every list is in id order, so each is walked once beside the rows.
-        let mut ends = Walk::new(next.map_or(&[][..], |n| &n.rows), |r: &Row| r.id);
-        let mut befores = Walk::new(prev.map_or(&[][..], |p| &p.rows), |r: &Row| r.id);
-        let mut table = replay.hull_table.iter().peekable();
-        let mut stood: Vec<Stood> = Vec::new();
-        let mut hits: BTreeSet<usize> = BTreeSet::new();
-        let mut ships: Vec<Option<Ship>> = Vec::with_capacity(f.rows.len());
-        out.hexes = replay.planets.iter().map(|p| replay.hex_of(p.pos)).collect();
-        let mut hex = None;
-        for (i, r) in f.rows.iter().enumerate() {
+        let mut ends = Walk::new(replay.frames.get(out.frame + 1).map_or(&[], |n| &n.rows), from, |r: &Row| r.id);
+        let prev = out.frame.checked_sub(1).map(|i| &replay.frames[i]);
+        let mut befores = Walk::new(prev.map_or(&[], |p| &p.rows), from, |r: &Row| r.id);
+        let mut table = replay.hull_table.range(from..).peekable();
+        for (i, r) in f.rows.iter().enumerate().skip(self.read).take(most) {
+            self.read = i + 1;
             while table.next_if(|(id, _)| **id < r.id).is_some() {}
             let hull = table.peek().filter(|(id, _)| **id == r.id).map(|(_, h)| **h);
             let end = ends.at(r.id);
             let here = replay.hex_of(r.pos);
-            if hex != Some(here) {
+            if self.hex != Some(here) {
                 out.hexes.insert(here);
-                hex = Some(here);
+                self.hex = Some(here);
             }
             let wrecked_at = hull.and_then(|h| h.wrecked_at);
             if r.wrecked || wrecked_at.is_some_and(|w| w < f.t + out.span) {
                 out.wrecks.push(i);
             }
             if r.wrecked || wrecked_at.is_some_and(|w| w <= f.t) {
-                ships.push(None);
+                self.ships.push(None);
                 continue;
             }
             let hit = befores.at(r.id).is_some_and(|p| r.damage > p.damage);
@@ -168,23 +223,37 @@ impl Swarm {
                 }
             } else {
                 if hit {
-                    hits.insert(i);
+                    self.hits.insert(i);
                 }
                 let course = [ship.from[0], ship.from[1], ship.to[0], ship.to[1]].map(f32::to_bits);
-                stood.push((course, (hull.map_or(0, |h| h.owner), r.withdrawing), i));
+                self.stood.push((course, (hull.map_or(0, |h| h.owner), r.withdrawing), i));
             }
-            ships.push(Some(ship));
+            self.ships.push(Some(ship));
         }
-        // One place after another, in it one side after another, in id order.
-        stood.sort_unstable();
-        for place in stood.chunk_by(|a, b| a.0 == b.0) {
-            out.lay_out(place, &hits, &mut ships);
+    }
+
+    /// One place after another, in it one side after another, in id order.
+    fn lay_out_places(&mut self) {
+        self.stood.sort_unstable();
+        for place in self.stood.chunk_by(|a, b| a.0 == b.0) {
+            self.out.lay_out(place, &self.hits, &mut self.ships);
         }
-        let mut shown = Walk::new(before.map_or(&[][..], |(b, _)| &b.offsets), |o: &Offsets| o.0);
-        let mut there = Walk::new(before.map_or(&[][..], |(b, _)| &replay.frames[b.frame].rows), |r: &Row| r.id);
+        let plumed = self.ships.iter().flatten().filter(|s| s.kind[1] & PLUMED != 0).count();
+        self.out.ships = [plumed, self.ships.len() - plumed].map(Vec::with_capacity);
+        self.laid_out = true;
+    }
+
+    /// Sets where each light slides from, and sorts the ships by plume.
+    fn place(&mut self, replay: &Replay, most: usize, before: Option<(&Swarm, f64)>) {
+        let out = &mut self.out;
+        let rows = &replay.frames[out.frame].rows;
+        let Some(from) = rows.get(self.placed).map(|r| r.id) else { return };
+        let mut shown = Walk::new(before.map_or(&[], |(b, _)| &b.offsets), from, |o: &Offsets| o.0);
+        let mut there = Walk::new(before.map_or(&[], |(b, _)| &replay.frames[b.frame].rows), from, |r: &Row| r.id);
         let left = before.map_or(0.0, |(_, keep)| keep);
-        for (r, s) in f.rows.iter().zip(&mut ships) {
-            let Some(s) = s else { continue };
+        for (r, s) in rows.iter().zip(&self.ships).skip(self.placed).take(most) {
+            self.placed += 1;
+            let Some(mut s) = *s else { continue };
             s.was = match (shown.at(r.id), there.at(r.id)) {
                 (Some(o), _) => [0, 1].map(|c| (o.2[c] as f64 + (o.1[c] - o.2[c]) as f64 * left).round() as i16),
                 (None, Some(_)) => [0, 0],
@@ -194,15 +263,22 @@ impl Swarm {
                 out.offsets.push((r.id, s.was, s.at));
                 out.slides |= s.was != s.at;
             }
+            out.ships[(s.kind[1] & PLUMED == 0) as usize].push(s);
         }
-        let (plumed, plain): (Vec<Ship>, Vec<Ship>) =
-            ships.into_iter().flatten().partition(|s| s.kind[1] & PLUMED != 0);
-        out.plumed = plumed.len();
-        out.ships = plumed;
-        out.ships.extend(plain);
-        out
     }
 
+    /// The frame the interval starts at.
+    pub fn frame(&self) -> usize {
+        self.out.frame
+    }
+
+    /// What is packed, once it is done.
+    pub fn swarm(&self) -> &Swarm {
+        &self.out
+    }
+}
+
+impl Swarm {
     /// **Lays out one place**: each seat's hulls a sunflower spiral of dots in
     /// id order, and where seats share the place, each spiral to its own side.
     fn lay_out(&mut self, place: &[Stood], hits: &BTreeSet<usize>, ships: &mut [Option<Ship>]) {
@@ -276,7 +352,7 @@ impl Swarm {
         let on = |p: [f64; 2], margin: f64| {
             p[0] > -margin && p[1] > -margin && p[0] < size[0] + margin && p[1] < size[1] + margin
         };
-        for (i, s) in self.ships.iter().enumerate() {
+        for (s, plumed) in self.ships.iter().zip([true, false]).flat_map(|(part, p)| part.iter().map(move |s| (s, p))) {
             if s.kind[3] > 0 && until(m.share as f64) >= s.kind[3] {
                 continue;
             }
@@ -294,7 +370,7 @@ impl Swarm {
                     streak(out, p, then, r, color, 2.0 * TRAIL_SHARE);
                 }
             }
-            if i < self.plumed && !(clustered && s.kind[1] & FOLLOWS != 0) && on(p, 24.0) {
+            if plumed && !(clustered && s.kind[1] & FOLLOWS != 0) && on(p, 24.0) {
                 let speed = v[0].hypot(v[1]);
                 if speed > 0.0 {
                     let drive = (s.kind[1] >> DRIVE_SHIFT & 3) as usize;
@@ -390,8 +466,10 @@ struct Walk<'a, T, K: Fn(&T) -> u64> {
 }
 
 impl<'a, T, K: Fn(&T) -> u64> Walk<'a, T, K> {
-    fn new(list: &'a [T], id: K) -> Self {
-        Walk { list, id, at: 0 }
+    /// The list from id `from` on.
+    fn new(list: &'a [T], from: u64, id: K) -> Self {
+        let at = list.partition_point(|x| id(x) < from);
+        Walk { list, id, at }
     }
 
     fn at(&mut self, id: u64) -> Option<&'a T> {
