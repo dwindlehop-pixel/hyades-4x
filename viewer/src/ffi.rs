@@ -23,6 +23,33 @@ thread_local! {
     static ERROR: RefCell<String> = const { RefCell::new(String::new()) };
     /// The palette the author is tuning; kept across replays.
     static PALETTE: RefCell<Option<Palette>> = const { RefCell::new(None) };
+    /// The loaded replay's fight starts, and how many events they were read
+    /// from: a live run's appended events extend them.
+    static FIGHTS: RefCell<(usize, Vec<crate::pings::Fight>)> = const { RefCell::new((0, Vec::new())) };
+}
+
+/// The pings' groups at the clock, on the current view.
+fn ping_groups(v: &Viewer) -> Vec<crate::pings::Group> {
+    FIGHTS.with(|f| {
+        let mut f = f.borrow_mut();
+        if f.0 != v.replay.events.len() {
+            *f = (v.replay.events.len(), crate::pings::fights(&v.replay));
+        }
+        crate::pings::groups(&crate::pings::live(&v.replay, &f.1, v.timeline.t), &v.camera)
+    })
+}
+
+/// **Selects ping group `i`** of the last text 14 (presentation WP6): the view
+/// centers on its first fight, and the fight's start is returned, for the
+/// shell to offer slow playback from it. −1 when there is no such group.
+#[no_mangle]
+pub extern "C" fn hv_ping_go(i: i32) -> f64 {
+    with(|v| {
+        let g = *ping_groups(v).get(usize::try_from(i).ok()?)?;
+        v.camera.center = [g.world[0], g.world[1]];
+        Some(g.first)
+    })
+    .unwrap_or(-1.0)
 }
 
 fn palette() -> Palette {
@@ -64,6 +91,7 @@ pub extern "C" fn hv_load(w: f64, h: f64) -> i32 {
         *b = Vec::new();
         v
     });
+    FIGHTS.with(|f| *f.borrow_mut() = (0, Vec::new()));
     match loaded {
         Ok(mut v) => {
             v.palette = palette();
@@ -441,6 +469,7 @@ pub extern "C" fn hv_palette_set() -> i32 {
 /// | 11 | the role marks, for a legend: `role \t mark \t accent`, the mark nine `0`/`1` row-major |
 /// | 12 | the cargo stripes' colors, for a legend: `material \t color`, by in-game name |
 /// | 13 | the round's cards — see [`crate::rounds::round_cards`] |
+/// | 14 | the activity pings on the current view — see [`crate::pings::text`] |
 #[no_mangle]
 pub extern "C" fn hv_text(which: i32, first: i32, rows: usize) -> *const u8 {
     let s = match which {
@@ -465,6 +494,7 @@ pub extern "C" fn hv_text(which: i32, first: i32, rows: usize) -> *const u8 {
             6 => crate::logview::kinds(&v.replay.events).join("\n"),
             8 => format!("{} · seed {} · {} seats", v.replay.meta.label, v.replay.meta.seed, v.replay.meta.seats),
             13 => crate::rounds::round_cards(&v.replay, v.timeline.t),
+            14 => crate::pings::text(&ping_groups(v)),
             _ => String::new(),
         }),
     };

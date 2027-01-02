@@ -372,6 +372,8 @@ function load(data, label, name) {
   buildFilters();
   $("label").textContent = text(8);
   shownCards = null;
+  shownPings = null;
+  $("ping-offer").hidden = true;
   dirty = true;
   updateLog();
   updateRound();
@@ -640,6 +642,62 @@ function updateRound() {
   $("memory").textContent = `Viewer memory ${(hv.memory.buffer.byteLength / 1048576).toFixed(0)} MB`;
 }
 
+/// **Activity pings** (presentation WP6): a ring where a fight began, held
+/// at the screen's edge when it is off the view, grouped with a count. A ping
+/// moves the view only when selected; selecting one centers on it and offers
+/// slow playback from the fight's start.
+let shownPings = null;
+function updatePings() {
+  const out = text(14);
+  if (out === shownPings) return;
+  shownPings = out;
+  const box = $("pings");
+  const rows = out.split("\n").filter(Boolean);
+  while (box.children.length > rows.length) box.lastChild.remove();
+  rows.forEach((row, i) => {
+    const [x, y, count, edge] = row.split("\t");
+    let b = box.children[i];
+    if (!b) {
+      b = document.createElement("button");
+      b.addEventListener("click", () => selectPing(Number(b.dataset.i)));
+      box.append(b);
+    }
+    b.dataset.i = String(i);
+    b.style.left = `${x}px`;
+    b.style.top = `${y}px`;
+    b.className = edge === "1" ? "edge" : "";
+    // The count stands beside the ring, so the ring leaves the hulls in it
+    // visible.
+    b.replaceChildren();
+    if (count !== "1") {
+      const n = document.createElement("span");
+      n.textContent = count;
+      b.append(n);
+    }
+    b.title = `${count === "1" ? "An encounter" : `${count} encounters`}: select to go there`;
+  });
+}
+
+let offeredStart = null;
+function selectPing(i) {
+  if (!loaded) return;
+  const start = hv.hv_ping_go(i);
+  if (start < 0) return;
+  offeredStart = start;
+  $("ping-offer").hidden = false;
+  dirty = true;
+}
+$("ping-offer").addEventListener("click", () => {
+  if (!loaded || offeredStart === null) return;
+  $("ping-offer").hidden = true;
+  hv.hv_seek(offeredStart);
+  $("rate").value = "0.015625";
+  direction = 1;
+  setRate();
+  hv.hv_play(1);
+  dirty = true;
+});
+
 /// A link that opens this replay at this moment (presentation WP7): `t=` in
 /// simulated years beside `replay=`.
 function momentLink() {
@@ -754,6 +812,7 @@ function frame(now) {
     if (hv.hv_playing() || hv.hv_animating()) dirty = true;
     if (dirty) {
       draw();
+      updatePings();
       dirty = false;
       lastDraw = now;
       drawnTimes.push(now);

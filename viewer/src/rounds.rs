@@ -137,6 +137,7 @@ mod tests {
             kind: "CardPlayed".into(),
             seat: Some(seat),
             text: text.into(),
+            hull: None,
         };
         let events = [ev(200.0, 1, "P1 played Growth Balanced (card 4), no target, round 1"), ev(600.0, 0, "later")];
         let plays = rounds().plays(1, 3, &events);

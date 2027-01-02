@@ -154,6 +154,8 @@ pub struct Event {
     pub kind: String,
     pub seat: Option<usize>,
     pub text: String,
+    /// The hull the event is about, when it names one.
+    pub hull: Option<u64>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -468,6 +470,8 @@ impl Replay {
         let ef = &self.fields.event;
         let (t_at, cat_at, kind_at, seat_at, text_at) =
             (ef.at("t")?, ef.at("category")?, ef.at("kind")?, ef.at("seat")?, ef.at("text")?);
+        // A replay recorded before events named their hull has no `hull`.
+        let hull_at = ef.at("hull").ok();
         for e in v.get("events").and_then(Value::as_arr).unwrap_or(&[]) {
             let e = e.as_arr().ok_or("an event is not an array")?;
             let n = |i: usize| e.get(i).and_then(Value::as_f64).unwrap_or(-1.0);
@@ -478,6 +482,7 @@ impl Replay {
                 kind: s(kind_at),
                 seat: seat_of(n(seat_at)),
                 text: s(text_at),
+                hull: hull_at.map(n).filter(|&h| h >= 0.0).map(|h| h as u64),
             });
         }
         self.events_truncated = v.get("events_truncated").and_then(Value::as_bool).unwrap_or(false);

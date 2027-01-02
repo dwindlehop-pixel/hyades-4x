@@ -20,6 +20,7 @@ pub mod juicy;
 pub mod logview;
 pub mod palette;
 pub mod paths;
+pub mod pings;
 pub mod raster;
 pub mod replay;
 pub mod rounds;
