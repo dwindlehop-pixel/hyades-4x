@@ -39,8 +39,11 @@ pub const HOME_CORE: f32 = 0.9;
 pub const WORLD_HALO: f32 = 0.03;
 pub const TERRITORY_HOME: f32 = 0.12;
 pub const TERRITORY_WORLD: f32 = 0.025;
-/// A quiet hull's light (a scout, unladen traffic), against 2.0 for the rest.
+/// A hull's light, and a quiet one's (a scout, unladen traffic).
+pub const HULL: f32 = 2.0;
 pub const QUIET_HULL: f32 = 0.5;
+/// A plume's light, along its whole length.
+pub const PLUME: f32 = 2.5;
 /// **A stack below the galaxy level is a cluster** (T-163, proposed, R-UI2):
 /// a dot of radius `CLUSTER_DOT_R` hull radii per hull, `CLUSTER_DOT_SPACING`
 /// hull radii apart in a sunflower spiral, up to `CLUSTER_MAX_DOTS` (more
@@ -334,13 +337,13 @@ pub struct Lights {
     pub territory: Vec<Light>,
 }
 
-fn light(x: f64, y: f64, r: f64, color: [f32; 3], intensity: f32) -> Light {
+pub(crate) fn light(x: f64, y: f64, r: f64, color: [f32; 3], intensity: f32) -> Light {
     Light { x: x as f32, y: y as f32, r: r as f32, color: color.map(|c| c * intensity) }
 }
 
 /// A streak of lights from `a` to `b`, fading toward `b`, carrying
 /// `intensity` in all.
-fn streak(out: &mut Vec<Light>, a: [f64; 2], b: [f64; 2], r: f64, color: [f32; 3], intensity: f32) {
+pub(crate) fn streak(out: &mut Vec<Light>, a: [f64; 2], b: [f64; 2], r: f64, color: [f32; 3], intensity: f32) {
     let n = ((b[0] - a[0]).hypot(b[1] - a[1]) / r.max(0.5)).ceil().max(1.0) as usize;
     for i in 0..=n {
         let f = i as f64 / n as f64;
@@ -427,54 +430,66 @@ impl Tween {
     }
 }
 
-/// The scene's lights with no easing: every light where its layout puts it.
-/// `ops` is the tactical plan: the same entities at the same positions, so
-/// the two modes cannot disagree about where anything is.
-pub fn lights(s: &Scene, ops: &[Op]) -> Lights {
-    lights_eased(s, ops, &mut Tween::default(), f64::INFINITY)
+/// **What holds still between replay frames**: the worlds, the empires' glow
+/// and the lines of `hexes`. They move only with the camera, so the page keeps
+/// the picture of them and asks again when the camera or the frame changes.
+/// What falls wholly off screen is left out.
+pub fn still_lights(s: &Scene, hexes: &std::collections::BTreeSet<(i64, i64)>) -> Lights {
+    let mut out = Lights::default();
+    let (core, halo, glow, _) = light_scale(s.camera.lod());
+    let star = linear(s.palette.roles.text_bright);
+    let (w, h) = (s.camera.width, s.camera.height);
+    let owners = &s.replay.frames[s.view.frame].owner;
+    let mut seats: std::collections::BTreeMap<usize, [f32; 3]> = Default::default();
+    for world in &s.replay.planets {
+        let q = s.camera.project(world.pos);
+        let reach = 4.0 * glow * PIXEL;
+        if q[0] < -reach || q[1] < -reach || q[0] > w + reach || q[1] > h + reach {
+            continue;
+        }
+        let p = [q[0] / PIXEL, q[1] / PIXEL];
+        let owner = owners.get(world.id as usize).copied().flatten();
+        if let Some(seat) = owner {
+            let color = *seats.entry(seat).or_insert_with(|| linear(s.palette.seat(seat)));
+            out.territory.push(light(
+                p[0],
+                p[1],
+                glow,
+                color,
+                if world.home { TERRITORY_HOME } else { TERRITORY_WORLD },
+            ));
+        }
+        let share = if owner.is_some() { 1.0 } else { UNOWNED_SHARE };
+        out.scene.push(light(p[0], p[1], halo, star, WORLD_HALO * share));
+        out.scene.push(light(p[0], p[1], core, star, if world.home { HOME_CORE } else { WORLD_CORE * share }));
+    }
+    hex_lights(s, hexes, &mut out.scene);
+    out
 }
 
-/// **The scene's lights, each hull's eased** `dt` wall seconds on from where
-/// `tween` last showed it ([`Tween`]).
-pub fn lights_eased(s: &Scene, ops: &[Op], tween: &mut Tween, dt: f64) -> Lights {
-    let mut out = Lights::default();
-    let (core, halo, glow, hull_r) = light_scale(s.camera.lod());
-    let star = linear(s.palette.roles.text_bright);
+/// **The lights of the hulls in `ops`**, a tactical plan of the view's hulls
+/// ([`crate::tactical::plan_hulls`]), each eased `dt` wall seconds on from
+/// where `tween` last showed it ([`Tween`]).
+pub fn hull_lights(s: &Scene, ops: &[Op], tween: &mut Tween, dt: f64, out: &mut Vec<Light>) {
+    let hull_r = light_scale(s.camera.lod()).3;
     let pos = |s: [f64; 2]| [s[0] / PIXEL, s[1] / PIXEL];
-    for op in ops {
-        if let Op::World { s: sp, color, ring, .. } = op {
-            let p = pos(*sp);
-            let owned = *color != s.palette.roles.world_dim;
-            if owned {
-                let strength = if ring.is_some() { TERRITORY_HOME } else { TERRITORY_WORLD };
-                out.territory.push(light(p[0], p[1], glow, linear(*color), strength));
-            }
-            let share = if owned { 1.0 } else { UNOWNED_SHARE };
-            out.scene.push(light(p[0], p[1], halo, star, WORLD_HALO * share));
-            out.scene.push(light(p[0], p[1], core, star, if ring.is_some() { HOME_CORE } else { WORLD_CORE * share }));
-        }
-    }
-    hex_lights(s, &mut out.scene);
-    path_lights(s, ops, hull_r, &mut out.scene);
-    // Below the galaxy level a stack is a cluster of dots, one per hull, so
-    // its count reads and a hit does not hide whose it is (T-163).
-    let clustered = s.camera.lod() != Lod::Galaxy;
+    // A stack is a cluster of dots, one per hull, so its count reads and a hit
+    // does not hide whose it is (T-163).
     // Keyed by the tactical place (§6.4), seat, and whether the hulls are
     // heading home.
     let mut groups: std::collections::BTreeMap<(usize, usize, bool), Vec<usize>> = Default::default();
-    let hull_ops: Vec<&Op> = ops.iter().filter(|o| matches!(o, Op::Hull { .. })).collect();
     // Each hull's light: its hull's id and place, where its layout puts it,
     // and its light at that place — eased together once all are laid out.
     let mut hulls: Vec<(u64, [f64; 2], [f64; 3], Light)> = Vec::new();
-    for (i, (op, h)) in hull_ops.iter().zip(&s.view.hulls).enumerate() {
+    for (i, (op, h)) in ops.iter().zip(&s.view.hulls).enumerate() {
         let Op::Hull { s: sp, at, outline, vector, hit, quiet, wreck, site, .. } = op else { continue };
         let p = pos(*sp);
-        if clustered && wreck.is_none() && !*quiet {
+        if wreck.is_none() && !*quiet {
             groups.entry((*site, h.hull.owner, h.row.withdrawing)).or_default().push(i);
             continue;
         }
         if let Some((end, c)) = vector {
-            plume(&mut out.scene, s, p, *at, *end, *c, hull_r);
+            plume(out, s, p, *at, *end, *c, hull_r);
         }
         // A quiet hull — a scout, unladen traffic — is a faint point, as in
         // tactical mode. A wreck is a dim ember that narrows to a pinpoint as
@@ -485,11 +500,11 @@ pub fn lights_eased(s: &Scene, ops: &[Op], tween: &mut Tween, dt: f64) -> Lights
                 WRECK_EMBER,
                 WRECK_PINPOINT_R + (hull_r - WRECK_PINPOINT_R).max(0.0) * share,
             ),
-            None => (linear(*outline), if *quiet { QUIET_HULL } else { 2.0 }, hull_r),
+            None => (linear(*outline), if *quiet { QUIET_HULL } else { HULL }, hull_r),
         };
         hulls.push((h.hull.id, p, h.row.pos, light(p[0], p[1], r, c, k)));
         if *hit {
-            ring(&mut out.scene, p, 3.0 * hull_r, hull_r, linear(s.palette.status(Status::Hit)));
+            ring(out, p, 3.0 * hull_r, hull_r, linear(s.palette.status(Status::Hit)));
         }
     }
     // The clusters: each place's hulls of one seat about their mean
@@ -501,7 +516,7 @@ pub fn lights_eased(s: &Scene, ops: &[Op], tween: &mut Tween, dt: f64) -> Lights
     let mean = |members: &[usize]| {
         let mut c = [0.0, 0.0];
         for &i in members {
-            if let Op::Hull { s: sp, .. } = hull_ops[i] {
+            if let Op::Hull { s: sp, .. } = &ops[i] {
                 let p = pos(*sp);
                 (c[0], c[1]) = (c[0] + p[0], c[1] + p[1]);
             }
@@ -543,9 +558,9 @@ pub fn lights_eased(s: &Scene, ops: &[Op], tween: &mut Tween, dt: f64) -> Lights
         let m = seats.len();
         let apart = if m > 1 { (widest + CLUSTER_GAP * hull_r) / (std::f64::consts::PI / m as f64).sin() } else { 0.0 };
         let all: Vec<usize> = seats.values().flatten().copied().collect();
-        let at = |i: usize| match hull_ops[i] {
+        let at = |i: usize| match &ops[i] {
             Op::Hull { s: sp, .. } => pos(*sp),
-            Op::World { .. } => unreachable!("hull_ops holds hulls"),
+            Op::World { .. } => unreachable!("the plan holds hulls"),
         };
         let middle = mean(&all);
         for (k, ((seat, back), members)) in seats.iter().enumerate() {
@@ -556,7 +571,7 @@ pub fn lights_eased(s: &Scene, ops: &[Op], tween: &mut Tween, dt: f64) -> Lights
             let color = linear(if *back { s.palette.status(Status::Retreat) } else { s.palette.seat(*seat) });
             let n = members.len();
             let dots = n.min(CLUSTER_MAX_DOTS);
-            let k_dot = 2.0 * n as f32 / dots as f32;
+            let k_dot = HULL * n as f32 / dots as f32;
             // A dot per hull, in id order, so a hull keeps its dot while the
             // cluster's membership holds (past the most dots, the rest
             // brighten them).
@@ -569,11 +584,11 @@ pub fn lights_eased(s: &Scene, ops: &[Op], tween: &mut Tween, dt: f64) -> Lights
                 let dot = light(c[0] + r * cos, c[1] + r * sin, CLUSTER_DOT_R * hull_r, color, k_dot);
                 hulls.push((s.view.hulls[i].hull.id, at(i), s.view.hulls[i].row.pos, dot));
             }
-            if let Some(Op::Hull { at, vector: Some((end, col)), .. }) = members.first().map(|&i| hull_ops[i]) {
-                plume(&mut out.scene, s, c, *at, *end, *col, hull_r);
+            if let Some(Op::Hull { at, vector: Some((end, col)), .. }) = members.first().map(|&i| &ops[i]) {
+                plume(out, s, c, *at, *end, *col, hull_r);
             }
-            if members.iter().any(|&i| matches!(hull_ops[i], Op::Hull { hit: true, .. })) {
-                ring(&mut out.scene, c, radius(n) + 2.0 * hull_r, hull_r, linear(s.palette.status(Status::Hit)));
+            if members.iter().any(|&i| matches!(&ops[i], Op::Hull { hit: true, .. })) {
+                ring(out, c, radius(n) + 2.0 * hull_r, hull_r, linear(s.palette.status(Status::Hit)));
             }
         }
     }
@@ -583,7 +598,7 @@ pub fn lights_eased(s: &Scene, ops: &[Op], tween: &mut Tween, dt: f64) -> Lights
     let mut trail_lights = 0;
     for ((_, p, _, l), (o, was)) in hulls.iter().zip(tween.ease(&targets, dt)) {
         let now = [p[0] + o[0], p[1] + o[1]];
-        out.scene.push(Light { x: now[0] as f32, y: now[1] as f32, ..*l });
+        out.push(Light { x: now[0] as f32, y: now[1] as f32, ..*l });
         // Where this light was drawn last frame, through this frame's camera,
         // so a pan or a zoom draws no trail.
         let Some((o0, at0)) = was else { continue };
@@ -596,7 +611,7 @@ pub fn lights_eased(s: &Scene, ops: &[Op], tween: &mut Tween, dt: f64) -> Lights
                 let f = i as f64 / (n + 1) as f64;
                 let k = TRAIL_SHARE * 2.0 * (1.0 - f as f32) / (n + 1) as f32;
                 let c = l.color.map(|c| c * k);
-                out.scene.push(Light {
+                out.push(Light {
                     x: (now[0] + (then[0] - now[0]) * f) as f32,
                     y: (now[1] + (then[1] - now[1]) * f) as f32,
                     r: l.r,
@@ -606,7 +621,6 @@ pub fn lights_eased(s: &Scene, ops: &[Op], tween: &mut Tween, dt: f64) -> Lights
             }
         }
     }
-    out
 }
 
 /// A drive's plume from `p`: behind the vector for a drive, ahead of it when
@@ -616,12 +630,12 @@ fn plume(out: &mut Vec<Light>, s: &Scene, p: [f64; 2], at: [i64; 2], end: [i64; 
     let k = crate::tactical::PIXEL / PIXEL;
     let e = [p[0] + (end[0] - at[0]) as f64 * k, p[1] + (end[1] - at[1]) as f64 * k];
     let tail = if c == s.palette.status(Status::Braking) { e } else { [2.0 * p[0] - e[0], 2.0 * p[1] - e[1]] };
-    streak(out, p, tail, r, linear(c), 2.5);
+    streak(out, p, tail, r, linear(c), PLUME);
 }
 
 /// A hit: a thin ring of lights of radius `radius` about `c`, so what was hit
 /// still shows inside it in its own color.
-fn ring(out: &mut Vec<Light>, c: [f64; 2], radius: f64, hull_r: f64, color: [f32; 3]) {
+pub(crate) fn ring(out: &mut Vec<Light>, c: [f64; 2], radius: f64, hull_r: f64, color: [f32; 3]) {
     let n = ((std::f64::consts::TAU * radius / (1.5 * hull_r)).ceil() as usize).max(8);
     for i in 0..n {
         let (sin, cos) = (std::f64::consts::TAU * i as f64 / n as f64).sin_cos();
@@ -635,7 +649,7 @@ fn ring(out: &mut Vec<Light>, c: [f64; 2], radius: f64, hull_r: f64, color: [f32
 /// grid's line dashed bright where a world holds `Band IV` works. Only the
 /// part of a line on screen is lit, so a hex many screens wide costs what
 /// one does.
-pub fn hex_lights(s: &Scene, out: &mut Vec<Light>) {
+pub fn hex_lights(s: &Scene, hexes: &std::collections::BTreeSet<(i64, i64)>, out: &mut Vec<Light>) {
     if !crate::tactical::hexes_shown(s) {
         return;
     }
@@ -665,7 +679,7 @@ pub fn hex_lights(s: &Scene, out: &mut Vec<Light>) {
             }
         }
     };
-    for hex in crate::tactical::active_hexes(s) {
+    for &hex in hexes {
         let corners = crate::tactical::hex_corners(s, hex).map(|p| [p[0] / PIXEL, p[1] / PIXEL]);
         let l = lines.get(&hex).unwrap_or(&none);
         let Some(edge) = crate::tactical::inset_corners(corners, HEX_INSET_PX) else { continue };
@@ -696,9 +710,10 @@ pub const PATH_LIGHT_R: f64 = 0.5;
 pub const PATH_LIGHT: f32 = 0.6;
 pub const PATH_MAX_LIGHTS: usize = 2000;
 
-/// **The paths, as lights**: marched along each path at an even spacing that
-/// carries across its segments, so a path reads as one line of light.
-fn path_lights(s: &Scene, ops: &[Op], hull_r: f64, out: &mut Vec<Light>) {
+/// **The selected hull's path, as lights**: marched along it at an even
+/// spacing that carries across its segments, so it reads as one line of light.
+pub fn path_lights(s: &Scene, out: &mut Vec<Light>) {
+    let hull_r = light_scale(s.camera.lod()).3;
     let (w, h) = (s.camera.width / PIXEL, s.camera.height / PIXEL);
     let m = 4.0 * PATH_LIGHT_R * hull_r;
     let at = |p: [f64; 3]| {
@@ -707,7 +722,7 @@ fn path_lights(s: &Scene, ops: &[Op], hull_r: f64, out: &mut Vec<Light>) {
     };
     let step = PATH_LIGHT_SPACING * hull_r;
     let mut lit = 0;
-    for path in crate::paths::paths(s, ops) {
+    if let Some(path) = crate::paths::flown(s) {
         let mut carry = 0.0;
         for seg in path.points.windows(2) {
             let (a, b) = (at(seg[0].pos), at(seg[1].pos));
@@ -768,6 +783,18 @@ mod tests {
 
     /// The scene drawn by the CPU renderer, every light where its layout
     /// puts it.
+    /// Every light of a scene, with no easing, hull by hull.
+    fn lights(s: &Scene, ops: &[Op]) -> Lights {
+        lights_eased(s, ops, &mut Tween::default(), f64::INFINITY)
+    }
+
+    fn lights_eased(s: &Scene, ops: &[Op], tween: &mut Tween, dt: f64) -> Lights {
+        let mut out = still_lights(s, &crate::tactical::active_hexes(s));
+        path_lights(s, &mut out.scene);
+        hull_lights(s, &ops[s.replay.planets.len()..], tween, dt, &mut out.scene);
+        out
+    }
+
     fn render(s: &Scene, ops: &[Op], hdr: &mut Hdr, out: &mut Raster, lut: &ToneLut) {
         let (w, h) = frame_size(s.camera);
         rasterize(&lights(s, ops), w, h, hdr, out, lut);
@@ -916,7 +943,7 @@ mod tests {
             let s =
                 crate::tactical::Scene { replay: r, view: &view, camera, palette: &palette, selected: None, rate: 1.0 };
             let mut out = Vec::new();
-            hex_lights(&s, &mut out);
+            hex_lights(&s, &crate::tactical::active_hexes(&s), &mut out);
             out
         };
         let mut camera = Camera::new(320.0, 200.0);
@@ -1182,7 +1209,7 @@ mod tests {
                 rate: 1.0,
             };
             let mut out = Vec::new();
-            hex_lights(&s, &mut out);
+            hex_lights(&s, &crate::tactical::active_hexes(&s), &mut out);
             out.iter().map(|g| [g.x as f64, g.y as f64]).collect::<Vec<_>>()
         };
         let (w, h) = (camera.width / PIXEL, camera.height / PIXEL);
@@ -1294,7 +1321,7 @@ mod tests {
         let path_of = |selected| {
             let s = Scene { replay: &replay, view: &view, camera: &camera, palette: &palette, selected, rate: 1.0 };
             let mut out = Vec::new();
-            path_lights(&s, &plan(&s), hull_r, &mut out);
+            path_lights(&s, &mut out);
             out
         };
         assert!(path_of(None).is_empty(), "no large stack, no selection: no path");

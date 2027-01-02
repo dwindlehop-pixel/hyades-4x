@@ -133,7 +133,7 @@ try {
   // GPU juicy against the module's CPU juicy, frame by frame — on the
   // palette as it opened, and on one whose ink is light enough to see, so the
   // background (the palette's ink, T-179) is compared too.
-  const compareJuicy = (line) => page.evaluate((line) => {
+  const compareJuicy = (line, level = null) => page.evaluate(([line, level]) => {
     const hv = window.hyades.hv(), gpu = window.hyades.gpu();
     const was = window.hyades.text(9);
     const setLine = (l) => {
@@ -142,16 +142,25 @@ try {
       return hv.hv_palette_set();
     };
     if (line && setLine(line) !== 0) return { error: `palette ${line} refused` };
-    const ground = [0, 1, 2].map((ch) => hv.hv_juicy_ground(ch));
     hv.hv_seek_fraction(0.3);
     hv.hv_set_mode(1);
     const c = document.getElementById("view");
     const w = Math.max(1, c.clientWidth), h = Math.max(1, c.clientHeight);
-    hv.hv_prepare_lights();
-    const n0 = hv.hv_lights_len(0), n1 = hv.hv_lights_len(1);
-    const scene = new Float32Array(hv.memory.buffer, hv.hv_lights_ptr(0), n0 * 6).slice();
-    const terr = new Float32Array(hv.memory.buffer, hv.hv_lights_ptr(1), n1 * 6).slice();
-    gpu.juicy(scene, n0, terr, n1, w, h, ground, "check");
+    if (level) {
+      const levels = ["System", "Sector", "Galaxy"], at = () => levels.findIndex((l) => window.hyades.text(0).includes(l));
+      for (let i = 0; i < 99 && at() !== levels.indexOf(level); i++) hv.hv_zoom(w / 2, h / 2, at() < levels.indexOf(level) ? 0.8 : 1.25);
+      // A frame's play at a speed that leaves trails.
+      const rate = hv.hv_rate();
+      hv.hv_set_rate(rate * 64);
+      hv.hv_play(1);
+      window.hyades.stage();
+      hv.hv_tick(1 / 60);
+      hv.hv_play(0);
+      hv.hv_set_rate(rate);
+    }
+    const stage = window.hyades.stage();
+    const lights = (stage.moving.length + stage.still.scene.length + stage.still.territory.length) / 6, ships = stage.swarm.count;
+    gpu.juicy(stage, w, h, "check");
     const g = gpu.read("check");
     const p = hv.hv_render();
     const cpu = new Uint8Array(hv.memory.buffer, p, hv.hv_frame_w() * hv.hv_frame_h() * 4).slice();
@@ -172,8 +181,8 @@ try {
       for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] < best[0] + best[1] + best[2]) best = [px[i], px[i + 1], px[i + 2]];
       return best;
     };
-    return { lights: n0 + n1, lit, mean: sum / d.length, p99: d[Math.floor(d.length * 0.99)], max: d[d.length - 1], dark: [darkest(cpu), darkest(g)] };
-  }, line);
+    return { lights, ships, lit, mean: sum / d.length, p99: d[Math.floor(d.length * 0.99)], max: d[d.length - 1], dark: [darkest(cpu), darkest(g)] };
+  }, [line, level]);
   const matches = (d) => !d.error && d.mean < 1.0 && d.p99 <= 4 && d.max <= 24;
   const diff = await compareJuicy(null);
   console.log("     GPU against CPU juicy:", JSON.stringify(diff));
@@ -183,7 +192,14 @@ try {
   console.log("     ... with ink=0.25:", JSON.stringify(inked));
   check(matches(inked), "GPU juicy matches the CPU reference over a visible ink");
   check(!inked.error && inked.dark.every(([r, g, b]) => r > 20 && Math.abs(r - g) <= 2 && Math.abs(g - b) <= 2), "the juicy background is the palette's ink, a neutral, on both renderers");
-  await page.evaluate(() => window.hyades.draw());
+  // Zoomed out, the graphics chip moves the ships (§7.3): still the same
+  // picture, a frame into playing.
+  for (const level of ["Sector", "Galaxy"]) {
+    const d = await compareJuicy(null, level);
+    console.log(`     ... at the ${level} level:`, JSON.stringify(d));
+    check(d.ships > 0 && matches(d), `GPU juicy matches the CPU reference with the ships on the GPU, ${level} level`);
+  }
+  await page.evaluate(() => { window.hyades.hv().hv_focus(); window.hyades.draw(); });
   if (shots) await page.screenshot({ path: path.join(shots, "juicy.png") });
 
   // The opening rate of a 3-year fight demo (interface §4), and a menu that

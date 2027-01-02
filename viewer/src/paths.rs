@@ -1,28 +1,22 @@
 //! **Paths** (`docs/Hyades_interface.md` §6.7, T-174, the author's ruling):
-//! where each large stack is going over the next [`PATH_AHEAD_YEARS`], and,
-//! for the selected hull only, where it has been. Both modes draw the same
-//! paths, each in its own style.
+//! where the selected hull has been. Both modes draw the same path, each in
+//! its own style.
 //!
 //! **A path's color is its drive** ([`drive_color`]): a dim gray where the
 //! hull coasts, moved toward [`Status::BlueShift`] where the drive gains
 //! speed and toward [`Status::RedShift`] where it sheds it, the farther the
-//! harder it burns. A path fades toward its far end, and ends where its hull
-//! is wrecked.
+//! harder it burns. A path fades toward its start.
 
 use crate::color::{mix, Rgb};
 use crate::palette::{Palette, Status};
 use crate::replay::TrackPoint;
-use crate::tactical::{Op, Pick, Scene};
+use crate::tactical::{Pick, Scene};
 
-/// Hulls a stack needs for its path to be drawn (proposed, R-UI4).
-pub const PATH_MIN_STACK: u32 = 5;
-/// How far ahead a path reaches, years (the author's ruling).
-pub const PATH_AHEAD_YEARS: f64 = 5.0;
-/// Instants sampled along a path ahead, and along the selected hull's past.
-pub const PATH_SAMPLES: usize = 64;
-pub const PATH_PAST_SAMPLES: usize = 128;
-/// A path's opacity where it leaves its hull (proposed, R-UI4).
+/// Instants sampled along a path.
+pub const PATH_SAMPLES: usize = 128;
+/// A path's opacity at its hull, and at its start (proposed, R-UI4).
 pub const PATH_ALPHA: f64 = 0.7;
+pub const PATH_START_ALPHA: f64 = 0.25 * PATH_ALPHA;
 /// The coasting gray: this share of the way from the ground to the text
 /// color (proposed, R-UI4).
 pub const PATH_COAST: f64 = 0.45;
@@ -58,10 +52,10 @@ pub fn drive_color(pal: &Palette, accel: f64, burn: i8) -> Rgb {
     mix(coast, end, accel / (accel + PATH_ACCEL_HALF))
 }
 
-/// A track as a path, faded from `PATH_ALPHA` at `near` to `PATH_ALPHA·far_alpha`
-/// at `far`. Points that share a drive share a color, which is worked out
+/// A track as a path, faded from [`PATH_ALPHA`] at `near` to
+/// [`PATH_START_ALPHA`] at `far`. Points that share a drive share a color, which is worked out
 /// once for them.
-fn path(pal: &Palette, track: Vec<TrackPoint>, near: f64, far: f64, far_alpha: f64) -> Path {
+fn path(pal: &Palette, track: Vec<TrackPoint>, near: f64, far: f64) -> Path {
     let mut last: Option<(f64, i8, Rgb)> = None;
     let span = far - near;
     let points = track
@@ -73,48 +67,21 @@ fn path(pal: &Palette, track: Vec<TrackPoint>, near: f64, far: f64, far_alpha: f
             };
             last = Some((p.accel, p.burn, color));
             let share = if span != 0.0 { ((p.t - near) / span).clamp(0.0, 1.0) } else { 0.0 };
-            PathPoint { pos: p.pos, color, alpha: PATH_ALPHA * (1.0 - share * (1.0 - far_alpha)) }
+            PathPoint { pos: p.pos, color, alpha: PATH_ALPHA + (PATH_START_ALPHA - PATH_ALPHA) * share }
         })
         .collect();
     Path { points }
 }
 
-/// **The paths to draw at this instant**: ahead, for every drawn stack of at
-/// least [`PATH_MIN_STACK`] hulls that is not a wreck, from its lead hull;
-/// and for the selected hull, its past and, if its stack drew none, its way
-/// ahead.
-pub fn paths(s: &Scene, ops: &[Op]) -> Vec<Path> {
+/// **The selected hull's path to this instant**, from its first frame to the
+/// clock: nothing ahead of the clock is drawn (the author's ruling on rule S1,
+/// `docs/Hyades_presentation.md`).
+pub fn flown(s: &Scene) -> Option<Path> {
+    let Some(Pick::Hull(id)) = s.selected else { return None };
     let t = s.view.t;
-    // Ahead ends where the hull is wrecked: a wreck coasts on, but on no
-    // course of its own.
-    let ahead = |id: u64| {
-        let end = s.replay.hull_table.get(&id).and_then(|h| h.wrecked_at).map_or(f64::INFINITY, |w| w.max(t));
-        let to = (t + PATH_AHEAD_YEARS).min(end);
-        path(s.palette, s.replay.track(id, t, to, PATH_SAMPLES), t, t + PATH_AHEAD_YEARS, 0.0)
-    };
-    let selected = match s.selected {
-        Some(Pick::Hull(id)) => Some(id),
-        _ => None,
-    };
-    let mut out = Vec::new();
-    let mut selected_ahead = false;
-    for op in ops {
-        let Op::Hull { id, count, members, wreck: None, .. } = op else { continue };
-        if *count < PATH_MIN_STACK {
-            continue;
-        }
-        selected_ahead |= selected.is_some_and(|sel| sel == *id || members.contains(&sel));
-        out.push(ahead(*id));
-    }
-    if let Some(sel) = selected {
-        let start = s.replay.first_frame.get(&sel).map_or(t, |&i| s.replay.frames[i].t);
-        out.push(path(s.palette, s.replay.track(sel, start, t, PATH_PAST_SAMPLES), t, start, 0.25));
-        if !selected_ahead {
-            out.push(ahead(sel));
-        }
-    }
-    out.retain(|p| p.points.len() > 1);
-    out
+    let start = s.replay.first_frame.get(&id).map_or(t, |&i| s.replay.frames[i].t);
+    let p = path(s.palette, s.replay.track(id, start, t, PATH_SAMPLES), t, start);
+    (p.points.len() > 1).then_some(p)
 }
 
 #[cfg(test)]
@@ -140,38 +107,22 @@ mod tests {
         assert!((delta_e(coast, half) - delta_e(half, red)).abs() < 0.02, "half way at PATH_ACCEL_HALF");
     }
 
-    /// **Only large stacks draw a path ahead, and only the selected hull its
-    /// past** (T-174): in the fixture no stack is large, so nothing draws
-    /// until a hull is selected; selected, it draws its past from its first
-    /// frame, fading toward the start, and its way ahead, fading out.
+    /// **Only the selected hull draws a path, and none of it is ahead of the
+    /// clock** (rule S1): it runs from the hull's first frame to this instant,
+    /// fading toward its start.
     #[test]
-    fn only_large_stacks_and_the_selection_draw_paths() {
+    fn only_the_selection_draws_a_path_and_none_of_it_is_ahead() {
         let r = Replay::from_json(TINY).unwrap();
-        let mut camera = Camera::new(320.0, 200.0);
-        camera.fit(r.planets.iter().map(|p| p.pos), 20.0);
+        let camera = Camera::new(320.0, 200.0);
         let palette = Palette::default();
         let view = r.view_at(5.0);
         let scene =
             |selected| Scene { replay: &r, view: &view, camera: &camera, palette: &palette, selected, rate: 1.0 };
-        let s = scene(None);
-        assert!(paths(&s, &crate::tactical::plan(&s)).is_empty(), "small stacks draw nothing");
-        let s = scene(Some(Pick::Hull(5)));
-        let drawn = paths(&s, &crate::tactical::plan(&s));
-        assert_eq!(drawn.len(), 2, "its past and its way ahead");
-        let (past, ahead) = (&drawn[0], &drawn[1]);
-        assert!(past.points.last().unwrap().alpha > past.points[0].alpha, "the past fades toward its start");
-        assert!(ahead.points[0].alpha > ahead.points.last().unwrap().alpha, "ahead fades out");
-        assert!((ahead.points.last().unwrap().alpha).abs() < 1e-12);
-        // Five copies of hull 5 at its place are a large stack: it draws ahead
-        // with nothing selected.
-        let mut crowd = r.view_at(5.0);
-        let five = *crowd.hulls.iter().find(|h| h.hull.id == 5).unwrap();
-        for k in 0..4 {
-            let mut c = five;
-            (c.hull.id, c.row.id) = (100 + k, 100 + k);
-            crowd.hulls.push(c);
-        }
-        let s = Scene { replay: &r, view: &crowd, camera: &camera, palette: &palette, selected: None, rate: 1.0 };
-        assert_eq!(paths(&s, &crate::tactical::plan(&s)).len(), 1, "a stack of five draws its way ahead");
+        assert_eq!(flown(&scene(None)), None, "nothing selected draws nothing");
+        let p = flown(&scene(Some(Pick::Hull(5)))).expect("its past");
+        assert!(p.points.last().unwrap().alpha > p.points[0].alpha, "the past fades toward its start");
+        let now = view.hulls.iter().find(|h| h.hull.id == 5).unwrap().row.pos;
+        assert_eq!(p.points.last().unwrap().pos, now, "and ends at the hull");
+        assert_eq!(p.points[0].pos, r.view_at(0.0).hulls.iter().find(|h| h.hull.id == 5).unwrap().row.pos);
     }
 }
