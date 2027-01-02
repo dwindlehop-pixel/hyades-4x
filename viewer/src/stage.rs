@@ -189,3 +189,159 @@ impl Stage {
         out
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::{Mode, Viewer};
+    use crate::replay::tests::TINY;
+    use crate::replay::Hull;
+
+    /// The tiny replay in the juicy mode at the galaxy level, whole map in view.
+    fn viewer() -> Viewer {
+        let mut v = Viewer::load(TINY, 320.0, 200.0).unwrap();
+        v.mode = Mode::Juicy;
+        v.fit();
+        v.camera.scale = 1.9;
+        assert_eq!(v.camera.lod(), Lod::Galaxy);
+        v
+    }
+
+    /// Plays `years` in one drawn frame of a sixtieth of a second.
+    fn play(v: &mut Viewer, years: f64) {
+        v.timeline.play();
+        v.timeline.rate = years * 60.0;
+        v.tick(1.0 / 60.0);
+        v.prepare_lights();
+    }
+
+    /// The swarm's own lights, as the vertex shaders draw them.
+    fn swarm_lights(v: &Viewer) -> Vec<Light> {
+        let mut out = Vec::new();
+        let size = [v.camera.width, v.camera.height].map(|x| x / PIXEL);
+        v.stage.swarm.lights(&v.stage.motion, &v.stage.tints, size, &mut out);
+        out
+    }
+
+    fn lit(lights: &[Light], at: [f64; 2], within: f64) -> bool {
+        let at = at.map(|x| x / PIXEL);
+        lights.iter().any(|l| (l.x as f64 - at[0]).hypot(l.y as f64 - at[1]) < within)
+    }
+
+    #[test]
+    fn a_ship_the_renderer_moves_stands_where_the_replay_puts_it() {
+        let mut v = viewer();
+        for t in [0.0, 1.0, 5.0, 9.0, 10.0] {
+            v.timeline.seek(t);
+            v.prepare_lights();
+            let lights = swarm_lights(&v);
+            for h in &v.view().hulls {
+                let at = v.camera.project(h.row.pos);
+                assert!(h.row.wrecked || lit(&lights, at, 1e-3), "hull {} at {t}", h.hull.id);
+            }
+        }
+    }
+
+    /// The swarm drops a hull the instant it is wrecked, to the 250th of an
+    /// interval, and from then on it is a light worked out every frame.
+    #[test]
+    fn a_wreck_leaves_the_swarm_when_it_happens() {
+        let mut v = viewer();
+        for (t, wrecked) in [(9.4, false), (9.55, true), (10.0, true)] {
+            v.timeline.seek(t);
+            v.prepare_lights();
+            let at = v.camera.project(v.replay.hull_at(t, 6).unwrap().row.pos);
+            assert_eq!(lit(&swarm_lights(&v), at, 1e-3), !wrecked, "in the swarm at {t}");
+            assert_eq!(lit(&v.stage.moving, at, 1.0), wrecked, "drawn as a wreck at {t}");
+        }
+    }
+
+    #[test]
+    fn the_still_layer_and_the_swarm_are_worked_out_again_only_when_they_change() {
+        let mut v = viewer();
+        v.prepare_lights();
+        let versions = |v: &Viewer| (v.stage.still_version, v.stage.swarm_version);
+        let first = versions(&v);
+        play(&mut v, 1.0);
+        assert_eq!(versions(&v), first, "playing inside an interval changes neither");
+        v.camera.pan(3.0, 0.0);
+        v.prepare_lights();
+        let panned = versions(&v);
+        assert!(panned.0 != first.0 && panned.1 == first.1, "a pan redraws the still layer only");
+        play(&mut v, 9.5);
+        let next = versions(&v);
+        assert!(next.0 != panned.0 && next.1 != panned.1, "the next replay frame changes both");
+        v.palette.roles.ink = v.palette.roles.text;
+        v.prepare_lights();
+        assert!(versions(&v).0 != next.0, "and a palette change the still layer");
+    }
+
+    #[test]
+    fn a_ship_trails_while_it_plays_and_not_after_a_seek_or_a_pan() {
+        let mut v = viewer();
+        v.timeline.seek(5.0);
+        v.prepare_lights();
+        let still = swarm_lights(&v).len();
+        play(&mut v, 4.0);
+        assert!(swarm_lights(&v).len() > still, "4 years of play leave a trail");
+        v.tick(0.0);
+        v.camera.pan(40.0, 0.0);
+        v.prepare_lights();
+        assert_eq!(swarm_lights(&v).len(), still, "a pan leaves none");
+        v.timeline.seek(5.0);
+        v.prepare_lights();
+        assert_eq!(swarm_lights(&v).len(), still, "nor a seek");
+    }
+
+    /// Below the system level hulls on one course open into a cluster, and when
+    /// a replay frame changes who is in it every light slides to its new place.
+    #[test]
+    fn a_cluster_opens_at_the_sector_level_and_slides_when_it_changes() {
+        let mut v = viewer();
+        let last = crate::replay::Frame { t: 20.0, ..v.replay.frames[1].clone() };
+        v.replay.frames.push(last);
+        v.timeline.arrived(20.0, true);
+        // Five more of hull 5 in the first frame, and eight more in the later
+        // ones; none burns, so no plume is drawn.
+        for (frame, more) in [(0, 5), (1, 8), (2, 8)] {
+            let row = v.replay.frames[frame].rows.iter_mut().find(|r| r.id == 5).unwrap();
+            (row.in_flight, row.burn) = (false, 0);
+            let five = *row;
+            for k in 0..more {
+                let id = 100 + k;
+                v.replay.frames[frame].rows.push(crate::replay::Row { id, ..five });
+                let hull = Hull { id, owner: (k % 2) as usize, ..v.replay.hull_table[&5] };
+                v.replay.hull_table.insert(id, hull);
+            }
+        }
+        v.camera.scale = 30.0;
+        v.camera.center = [10.0, 0.0];
+        v.timeline.seek(9.9);
+        v.prepare_lights();
+        let shown = |v: &Viewer| {
+            let t = v.timeline.t;
+            let five = v.camera.project(v.replay.hull_at(t, 5).unwrap().row.pos).map(|x| x / PIXEL);
+            let near = swarm_lights(v).into_iter().map(|l| [l.x as f64 - five[0], l.y as f64 - five[1]]);
+            near.filter(|d| d[0].hypot(d[1]) < 60.0).collect::<Vec<_>>()
+        };
+        let apart = |a: &[[f64; 2]], b: &[[f64; 2]]| {
+            a.iter()
+                .map(|p| b.iter().map(|q| (p[0] - q[0]).hypot(p[1] - q[1])).fold(f64::MAX, f64::min))
+                .fold(0.0, f64::max)
+        };
+        let before = shown(&v);
+        assert!(before.len() >= 6 && apart(&before, &[[0.0, 0.0]]) > 2.0, "six hulls stand apart: {before:?}");
+        // Slow enough for no trail.
+        v.timeline.seek(9.9999);
+        v.prepare_lights();
+        play(&mut v, 0.0002);
+        let start = shown(&v);
+        assert!(v.animating(), "the layout is new");
+        for _ in 0..240 {
+            play(&mut v, 1e-6);
+        }
+        let end = shown(&v);
+        assert!(!v.animating(), "settled");
+        assert!(apart(&before, &start) < 0.1 && apart(&before, &end) > 0.5, "{before:?} {start:?} {end:?}");
+    }
+}

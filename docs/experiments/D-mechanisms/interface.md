@@ -792,3 +792,65 @@ one window each, and glyph positions are rounded to the tactical mode's pixel.
 `palette`'s densely recorded first year passes in 0.4 s. At the menu's ×1/64
 (0.039 yr/s) the two 3-year demos last 77 s; the author chose that opening for
 them on 2026-12-30.
+
+## D.72 How many ships the juicy mode draws at the target frame rate
+
+Supports interface §7.3 (the stage and the swarm) and ruling 31 (30 or 60 frames
+a second by platform). Every count is an estimate from one run of the search
+unless it is marked as a bound.
+
+**Bed.** A 12-seat game, seed 1, no cards, sampled at years 400 and 405. "Zoom 2"
+is the two fullest neighboring hexes; "zoom 3" is the whole map. Counts past the
+sample repeat it with shifts of up to 3 ly. A count passes when the page draws at
+least 95% of the target rate and at most 5% of frames come late; the search
+doubles, halves the ratio four times, and its final count passes three runs of
+four. The benchmark page is not in the repository.
+
+### D.72.1 How many ships a game has
+
+| year | on the map | in the fullest two hexes |
+|---|---|---|
+| 300 | 37,150 | 5,969 |
+| 400 | 126,826 | 28,187 |
+| 600 | 193,185 | 59,769 |
+| 900 | 315,626 | 133,666 |
+
+Exact counts for that one run.
+
+### D.72.2 The renderer before the swarm, and a prototype
+
+A phone, 30 frames a second, one run of each search:
+
+| view | viewer before | processor time a frame | prototype | processor time a frame |
+|---|---|---|---|---|
+| zoom 2 | 6,889 | 24 ms | at least 524,288 (the search's cap) | 4.9 ms |
+| zoom 3 | 5,313 | 21 ms | at least 524,288 (the search's cap) | 2.1 ms |
+
+At the old viewer's limit the processor used 21–24 ms of each 33 ms frame.
+Inference: its limit was the processor's work per hull, not the graphics chip.
+Confidence is high, because moving that work to the graphics chip raised the
+count at least 76-fold on the same phone; a graphics chip that limited the old
+viewer would have limited the prototype near the same count. The prototype left
+out trails, hit rings, wrecks, paths, clusters and the hex lines that follow
+hulls.
+
+### D.72.3 What the processor still does in the built version
+
+`viewer/examples/stage_cost` and the same module in wasm32 under node, on the
+development container; medians of 15 to 21 runs, 126,826 ships:
+
+| part | native | wasm32 |
+|---|---|---|
+| pack one replay interval | 19 ms | 21–25 ms |
+| still layer, when the camera moves | 0.4 ms | 0.7–0.8 ms |
+| a frame that changes neither | under 0.01 ms | under 0.01 ms |
+| the inspector, one hull selected | 0.4 ms | not measured |
+
+The container took 41.7 ms for the old viewer's frame at 6,889 hulls where the
+phone took 24 ms. Packing happens once per replay interval: every 2 s at 2.5 yr/s
+with 5 years between frames.
+
+Loading still grows with the count: 660 ms native for three frames of 126,826
+ships, 35 MB of JSON. A live run reads each frame as it arrives, so at that size
+each new frame costs about a third of that, in one stretch (an estimate from the
+load, not measured live).

@@ -1308,7 +1308,7 @@ mod tests {
 
     /// **Juicy draws the paths tactical draws, as lights** (T-175): none while
     /// no stack is large and nothing is selected; for a selected hull, lights
-    /// along its past and its way ahead, never farther apart than the
+    /// along its past, never farther apart than the
     /// spacing, and none off screen.
     #[test]
     fn juicy_draws_a_selected_hulls_path_as_a_string_of_lights() {
