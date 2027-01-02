@@ -854,3 +854,32 @@ Loading still grows with the count: 660 ms native for three frames of 126,826
 ships, 35 MB of JSON. A live run reads each frame as it arrives, so at that size
 each new frame costs about a third of that, in one stretch (an estimate from the
 load, not measured live).
+
+### D.72.4 The built version on the phone
+
+The same phone, 30 frames a second, one run of each search, with trails, hit
+rings, wrecks and clusters drawn. The search stopped at 131,072 ships, so every
+count is a lower bound. Play starts at year 403.5, so every run crosses one
+replay frame and packs one interval. "Moving" pans the camera every frame.
+
+| view | ships | processor time a frame | longest frame's processor time |
+|---|---|---|---|
+| zoom 2 | at least 131,072 | 1.8 ms | 29 ms |
+| zoom 2, moving | at least 131,072 | 4.0 ms | 30 ms |
+| zoom 3 | at least 131,072 | 2.0 ms | 30 ms |
+| zoom 3, moving | at least 131,072 | 3.9 ms | 34 ms |
+
+One of 17 runs at 131,072 ships failed (27.8 frames a second, 5.9% late); the
+other 16 passed.
+
+**The longest frame grows with the count**: 8–10 ms at 16,384 ships, 11–16 at
+32,768, 19–23 at 65,536 and 24–34 at 131,072, the range over the four tests. The
+frame budget is 33.3 ms. Inference: it is the frame that packs the next replay
+interval, because packing is the one part whose cost follows the ship count
+(§D.72.3). Confidence is high; a log of which frame took longest would settle it.
+
+Extended in a straight line from the last two counts, a year-900 map of 315,626
+ships would take 50–65 ms in that frame: one or two late frames every 2 s at
+2.5 yr/s with 5 years between replay frames. That is an extrapolation, not a
+measurement. Not measured: a desktop at 60 frames a second, whose budget is
+16.7 ms, so the packing frame can be late there at fewer ships.
