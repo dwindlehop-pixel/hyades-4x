@@ -13150,6 +13150,7 @@ mod tests {
             cost: 0.8,
             effects: Box::leak(Box::new([CardEffect::WriteWorks(w)])),
             needs_subject: false,
+            status: cards::Status::Provisional { r_code: "R-CARD-fixture" },
         };
         // Multiplicative *and* additive writes, with factors chosen so the
         // permutations genuinely differ in float order — an order-insensitive

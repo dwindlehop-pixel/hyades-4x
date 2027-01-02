@@ -236,6 +236,29 @@ pub enum Target {
     Player(PlayerId),
 }
 
+/// **Whether a card's design is ratified** (`Hyades_provisional_cards.md` §0).
+///
+/// Every card in the table is `Provisional` until the author ratifies it, and
+/// each carries its own R-code so the ratification has one place to happen.
+/// The status is bookkeeping for readers of the table: nothing in the
+/// simulation reads it, so ratifying a card changes no run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Status {
+    /// Subject to ratification under the named R-code (`R-CARD<n>`).
+    Provisional { r_code: &'static str },
+    /// Ratified under the named R-code, which is closed.
+    Ratified { r_code: &'static str },
+}
+
+impl Status {
+    /// The R-code the card's ratification is tracked under.
+    pub const fn r_code(&self) -> &'static str {
+        match self {
+            Status::Provisional { r_code } | Status::Ratified { r_code } => r_code,
+        }
+    }
+}
+
 /// One tier-0 card.
 #[derive(Clone, Copy, Debug)]
 pub struct Card {
@@ -265,6 +288,8 @@ pub struct Card {
     pub effects: &'static [CardEffect],
     /// Whether the card needs a `Target::Player`. Checked in coercion.
     pub needs_subject: bool,
+    /// Provisional or ratified, and the R-code that decides it.
+    pub status: Status,
 }
 
 impl Card {
@@ -284,7 +309,18 @@ impl Card {
     }
 }
 
+/// **Each tier-0 card's R-code**, by index: `TIER0[i]` is `R_CODES[i]`
+/// (`Hyades_provisional_cards.md` §2).
+const R_CODES: [&str; 18] = [
+    "R-CARD1", "R-CARD2", "R-CARD3", "R-CARD4", "R-CARD5", "R-CARD6", "R-CARD7", "R-CARD8", "R-CARD9", "R-CARD10",
+    "R-CARD11", "R-CARD12", "R-CARD13", "R-CARD14", "R-CARD15", "R-CARD16", "R-CARD17", "R-CARD18",
+];
+
 /// **The 18 tier-0 cards — 3 slants × 6 trees (std §1).**
+///
+/// **Every card is Provisional** ([`Status`]): each is an open decision under
+/// its own R-code (`Hyades_provisional_cards.md` §2), and the drafted trees
+/// they are the mouths of are in the same document.
 ///
 /// **Scaffolding, not a proposal.** The count and the tree/slant grid are
 /// ratified; the flavour names, the costs, and which effect sits in which slot
@@ -299,7 +335,15 @@ pub const TIER0: [Card; 18] = {
         effects: &'static [CardEffect],
         needs_subject: bool,
     ) -> Card {
-        Card { id: CardId(i), tree, slant, cost, effects, needs_subject }
+        Card {
+            id: CardId(i),
+            tree,
+            slant,
+            cost,
+            effects,
+            needs_subject,
+            status: Status::Provisional { r_code: R_CODES[i as usize] },
+        }
     }
     use CardEffect::*;
     use Slant::*;
@@ -791,6 +835,21 @@ mod tests {
                 assert_eq!(n, 1, "{tree:?}/{slant:?} should have exactly one card, found {n}");
             }
         }
+    }
+
+    #[test]
+    fn every_card_is_provisional_under_its_own_r_code() {
+        // The author's ruling: no card is ratified until its own R-code is
+        // closed, so a card that shares a code, or arrives ratified, is a
+        // ratification nobody made.
+        let mut codes: Vec<&str> = TIER0.iter().map(|c| c.status.r_code()).collect();
+        for c in &TIER0 {
+            assert!(matches!(c.status, Status::Provisional { .. }), "{:?} is not provisional", c.id);
+            assert!(c.status.r_code().starts_with("R-CARD"), "{:?}", c.id);
+        }
+        codes.sort_unstable();
+        codes.dedup();
+        assert_eq!(codes.len(), TIER0.len(), "two cards share an R-code");
     }
 
     #[test]
