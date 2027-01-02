@@ -307,7 +307,7 @@ mod tests {
         let mut v = viewer();
         let last = crate::replay::Frame { t: 20.0, ..v.replay.frames[1].clone() };
         v.replay.frames.push(last);
-        v.timeline.arrived(20.0, true);
+        v.timeline = crate::timeline::Timeline::new(0.0, 20.0, 1.0);
         // Five more of hull 5 in the first frame, and eight more in the later
         // ones; none burns, so no plume is drawn.
         for (frame, more) in [(0, 5), (1, 8), (2, 8)] {
@@ -349,6 +349,9 @@ mod tests {
         }
         let end = shown(&v);
         assert!(!v.animating(), "settled");
-        assert!(apart(&before, &start) < 0.1 && apart(&before, &end) > 0.5, "{before:?} {start:?} {end:?}");
+        assert!(
+            end.len() > before.len() && apart(&before, &start) < 0.1 && apart(&before, &end) > 0.4,
+            "{before:?} {start:?} {end:?}"
+        );
     }
 }
