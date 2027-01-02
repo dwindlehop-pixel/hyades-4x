@@ -17,7 +17,7 @@ use crate::juicy::{
 use crate::palette::{Palette, Status};
 use crate::replay::{hermite, Hull, Replay, Row};
 use crate::tactical::{is_quiet, HOT_ACCEL};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::BTreeSet;
 
 /// The colors a ship or its plume is drawn in, by number: each seat's, the
 /// retreat color, then coasting, drive, braking and hot drive.
@@ -119,8 +119,9 @@ pub struct Swarm {
 
 /// A hull's id, and its light's offset before and in a layout.
 type Offsets = (u64, [i16; 2], [i16; 2]);
-/// The seat's hulls in one place, or its hulls there heading home.
-type Side = (usize, bool);
+/// A hull as a place sorts it: the course it is on over the interval, its seat
+/// and whether it is heading home, and its row.
+type Stood = ([u32; 4], (usize, bool), usize);
 
 impl Swarm {
     /// **Packs the interval from `frame`** to the next. `before` is the layout
@@ -136,8 +137,7 @@ impl Swarm {
         let mut ends = Walk::new(next.map_or(&[][..], |n| &n.rows), |r: &Row| r.id);
         let mut befores = Walk::new(prev.map_or(&[][..], |p| &p.rows), |r: &Row| r.id);
         let mut table = replay.hull_table.iter().peekable();
-        let mut places: HashMap<[u64; 4], BTreeMap<Side, Vec<usize>>> = HashMap::new();
-        let mut order: Vec<[u64; 4]> = Vec::new();
+        let mut stood: Vec<Stood> = Vec::new();
         let mut hits: BTreeSet<usize> = BTreeSet::new();
         let mut ships: Vec<Option<Ship>> = Vec::with_capacity(f.rows.len());
         out.hexes = replay.planets.iter().map(|p| replay.hex_of(p.pos)).collect();
@@ -170,17 +170,15 @@ impl Swarm {
                 if hit {
                     hits.insert(i);
                 }
-                let key = [ship.from[0], ship.from[1], ship.to[0], ship.to[1]].map(|v| v.to_bits() as u64);
-                let at = places.entry(key).or_insert_with(|| {
-                    order.push(key);
-                    BTreeMap::new()
-                });
-                at.entry((hull.map_or(0, |h| h.owner), r.withdrawing)).or_default().push(i);
+                let course = [ship.from[0], ship.from[1], ship.to[0], ship.to[1]].map(f32::to_bits);
+                stood.push((course, (hull.map_or(0, |h| h.owner), r.withdrawing), i));
             }
             ships.push(Some(ship));
         }
-        for key in order {
-            out.lay_out(&places[&key], &hits, &mut ships);
+        // One place after another, in it one side after another, in id order.
+        stood.sort_unstable();
+        for place in stood.chunk_by(|a, b| a.0 == b.0) {
+            out.lay_out(place, &hits, &mut ships);
         }
         let mut shown = Walk::new(before.map_or(&[][..], |(b, _)| &b.offsets), |o: &Offsets| o.0);
         let mut there = Walk::new(before.map_or(&[][..], |(b, _)| &replay.frames[b.frame].rows), |r: &Row| r.id);
@@ -207,17 +205,18 @@ impl Swarm {
 
     /// **Lays out one place**: each seat's hulls a sunflower spiral of dots in
     /// id order, and where seats share the place, each spiral to its own side.
-    fn lay_out(&mut self, sides: &BTreeMap<Side, Vec<usize>>, hits: &BTreeSet<usize>, ships: &mut [Option<Ship>]) {
+    fn lay_out(&mut self, place: &[Stood], hits: &BTreeSet<usize>, ships: &mut [Option<Ship>]) {
         let radius = |n: usize| CLUSTER_DOT_SPACING * (n.min(CLUSTER_MAX_DOTS) as f64).sqrt();
-        let widest = sides.values().map(|m| radius(m.len())).fold(0.0, f64::max);
+        let sides: Vec<&[Stood]> = place.chunk_by(|a, b| a.1 == b.1).collect();
+        let widest = sides.iter().map(|m| radius(m.len())).fold(0.0, f64::max);
         let m = sides.len();
         let apart = if m > 1 { (widest + CLUSTER_GAP) / (std::f64::consts::PI / m as f64).sin() } else { 0.0 };
-        for (k, members) in sides.values().enumerate() {
+        for (k, members) in sides.iter().enumerate() {
             let (sin, cos) = (std::f64::consts::TAU * k as f64 / m as f64).sin_cos();
             let (n, middle) = (members.len(), [apart * cos, apart * sin]);
             let dots = n.min(CLUSTER_MAX_DOTS);
             let weight = (n as f64 / dots as f64 / WEIGHT_UNIT).round().min(255.0) as u8;
-            for (d, &i) in members.iter().enumerate() {
+            for (d, &(.., i)) in members.iter().enumerate() {
                 let Some(s) = &mut ships[i] else { continue };
                 let (sin, cos) = (GOLDEN_ANGLE * d as f64).sin_cos();
                 let r = CLUSTER_DOT_SPACING * (d as f64).sqrt();
@@ -229,8 +228,8 @@ impl Swarm {
                     s.kind[1] |= FOLLOWS;
                 }
             }
-            if members.iter().any(|i| hits.contains(i)) {
-                self.hits.extend(ships[members[0]].map(|ship| Hit { ship, middle, reach: radius(n) }));
+            if members.iter().any(|(.., i)| hits.contains(i)) {
+                self.hits.extend(ships[members[0].2].map(|ship| Hit { ship, middle, reach: radius(n) }));
             }
         }
     }

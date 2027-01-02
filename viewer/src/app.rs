@@ -8,7 +8,7 @@ use crate::juicy::{self, Hdr, ToneLut};
 use crate::logview::{self, LogQuery};
 use crate::palette::Palette;
 use crate::raster::Raster;
-use crate::replay::{Replay, View};
+use crate::replay::{HullView, Replay, View};
 use crate::stage::Stage;
 use crate::tactical::{self, GlyphCache, Op, Pick, Scene};
 use crate::timeline::Timeline;
@@ -126,6 +126,26 @@ impl Viewer {
         let view = self.view();
         let s = self.scene(&view);
         let ops = tactical::plan(&s);
+        (view, ops)
+    }
+
+    /// The plan of the hulls that can share a place with `h`. The tactical mode
+    /// gathers places over the whole screen; the juicy mode draws the hulls on
+    /// one course as one cluster, and close in gathers what overlaps.
+    fn planned_about(&self, h: &HullView) -> (View, Vec<Op>) {
+        if self.mode == Mode::Tactical {
+            return self.planned();
+        }
+        let (r, t) = (&self.replay, self.timeline.t);
+        let view = if Stage::swarms(&self.camera) {
+            let from = r.frames[r.frame_at(t)].row(h.hull.id).map(|row| row.pos);
+            let mut view = r.view_where(t, |row| Some(row.pos) == from);
+            view.hulls.retain(|o| o.row.pos == h.row.pos);
+            view
+        } else {
+            Stage::close_view(&self.scene(&self.instant()))
+        };
+        let ops = tactical::plan_hulls(&self.scene(&view));
         (view, ops)
     }
 
@@ -284,8 +304,7 @@ impl Viewer {
                 }
             }
             Some(Pick::Hull(id)) => {
-                let view = self.view();
-                let Some(h) = view.hulls.iter().find(|h| h.hull.id == id) else {
+                let Some(h) = r.hull_at(self.timeline.t, id) else {
                     let _ = write!(out, "Hull {id} is not in the theater at this time.");
                     return out;
                 };
@@ -293,7 +312,7 @@ impl Viewer {
                 let row = &h.row;
                 let speed = (row.vel[0].powi(2) + row.vel[1].powi(2) + row.vel[2].powi(2)).sqrt();
                 let _ = writeln!(out, "Hull {id} · P{}", h.hull.owner);
-                let (_, ops) = self.planned();
+                let (view, ops) = self.planned_about(&h);
                 // The makeup of the place the hull's glyph tops, or of its stack.
                 let members = ops.iter().find_map(|o| match o {
                     Op::Hull { id: i, place, .. } if *i == id && place.len() > 1 => Some(place.clone()),

@@ -14,6 +14,7 @@
 use crate::camera::{Camera, Lod};
 use crate::juicy::{self, Light, Lights, Tween, PIXEL};
 use crate::palette::{Palette, Status};
+use crate::replay::View;
 use crate::swarm::{self, Motion, Swarm, TINTS};
 use crate::tactical::{plan_hulls, Scene};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -133,8 +134,7 @@ impl Stage {
         if !unchanged {
             // The works in a hex are the frame's, so its lines hold still to
             // the next one.
-            let view =
-                crate::replay::View { t: s.replay.frames[s.view.frame].t, frame: s.view.frame, hulls: Vec::new() };
+            let view = View { t: s.replay.frames[s.view.frame].t, frame: s.view.frame, hulls: Vec::new() };
             self.still = juicy::still_lights(&Scene { view: &view, ..*s }, &self.swarm.hexes);
             self.still_version = new_version();
             self.tints = swarm::tints(s.palette);
@@ -145,7 +145,7 @@ impl Stage {
     /// Wrecks and the rings about hits: few, and wrecks fade by the clock.
     fn place_wrecks(&mut self, s: &Scene) {
         let (w, h) = (s.camera.width, s.camera.height);
-        let mut view = crate::replay::View { t: s.view.t, frame: s.view.frame, hulls: Vec::new() };
+        let mut view = View { t: s.view.t, frame: s.view.frame, hulls: Vec::new() };
         for &row in &self.swarm.wrecks {
             let hull = s.replay.hull_view(view.frame, view.t, &s.replay.frames[view.frame].rows[row]);
             let q = s.camera.project(hull.row.pos);
@@ -164,12 +164,17 @@ impl Stage {
 
     /// The hulls on screen at the system level, each laid out now.
     fn place_close(&mut self, s: &Scene, dt: f64) {
+        let view = Self::close_view(s);
+        let scene = Scene { view: &view, ..*s };
+        juicy::hull_lights(&scene, &plan_hulls(&scene), &mut self.tween, dt, &mut self.moving);
+    }
+
+    /// The hulls on screen, or near enough to share a place with one that is.
+    pub fn close_view(s: &Scene) -> View {
         let (w, h) = (s.camera.width, s.camera.height);
         let a = s.camera.unproject([-CLOSE_MARGIN_PX, h + CLOSE_MARGIN_PX]);
         let b = s.camera.unproject([w + CLOSE_MARGIN_PX, -CLOSE_MARGIN_PX]);
-        let view = s.replay.view_within(s.view.t, [a[0], a[1], b[0], b[1]]);
-        let scene = Scene { view: &view, ..*s };
-        juicy::hull_lights(&scene, &plan_hulls(&scene), &mut self.tween, dt, &mut self.moving);
+        s.replay.view_within(s.view.t, [a[0], a[1], b[0], b[1]])
     }
 
     /// **Every light as set**, the swarm's worked out here: what the CPU
