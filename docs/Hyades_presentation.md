@@ -141,7 +141,7 @@ Checked against the repository at `b1d6387`.
 
 | ID | Gap | Status |
 |---|---|---|
-| **G1** | `src/log.rs` has no event for card steps, elimination or win-object progress. Fire is logged (`EncounterBegan`, `HullWrecked`, `CourseChanged { Withdraw }`, `MissileResolved`, `PicketIntercept`), and `CardPlayed` records a card and its round. | Open. WP1. |
+| **G1** | `src/log.rs` has no event for card steps, elimination or win-object progress. Fire is logged (`EncounterBegan`, `HullWrecked`, `CourseChanged { Withdraw }`, `MissileResolved`, `PicketIntercept`), and `CardPlayed` records a card, its round and its target. | Open. WP1. |
 | **G2** | `src/snapshot.rs` has no win-object progress, elimination state or played cards. Armed hulls are present (`VehicleSnapshot` carries beams, tubes, damage, `wrecked_at`, `withdrawing`). | Open. WP1. |
 | **G3** | No standing indicator exists. | Open. WP2. |
 | **G4** | What may a spectator see? | **Defined:** anything a player can see, by choice, except hidden new cards (S5). |
@@ -263,6 +263,10 @@ years from the round barrier:
   ([#457](https://github.com/dwindlehop-pixel/hyades-4x/issues/457)).
 - The engine does not have card steps yet
   ([#432](https://github.com/dwindlehop-pixel/hyades-4x/issues/432)).
+- *Built in the viewer (interface §4.1):* the round and the years to the next
+  barrier in the status line, skip to end, the round's cards as a list with a
+  seat that played none shown as such, and a card's sentence of player, card
+  and target. Rounds only: one card per seat per barrier until #432.
 
 **Durations at the default speed.** 100 simulated years are 40 s (exact, at
 2.5 yr/s). Planning and highlight are *placeholders* (**R-PS2**, OPEN), so every

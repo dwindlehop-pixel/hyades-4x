@@ -339,6 +339,13 @@ fn header(out: &mut String, galaxy: &Galaxy, sim: &Simulation, cfg: &ReplayConfi
     write_num(out, oy, 3);
     out.push_str("],\"ground\":");
     string(out, &format!("{:?}", g.ground));
+    if let Some((first, every)) = sim.round_schedule() {
+        out.push_str(",\"rounds\":[");
+        write_num(out, first, 3);
+        out.push(',');
+        write_num(out, every, 3);
+        out.push(']');
+    }
     if let Some((x, y, r)) = cfg.focus {
         out.push_str(",\"focus\":[");
         for (i, v) in [x, y, r].into_iter().enumerate() {

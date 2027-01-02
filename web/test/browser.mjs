@@ -226,6 +226,18 @@ try {
   check(reset === 2.5, `a demo opened after sentries opens at the default rate: ${reset} yr/s`);
   await other.close();
 
+  // A link to a moment (presentation WP7) opens the demo there, paused, and
+  // the copy button writes that link; the cards panel and the memory report
+  // are on the panel (WP5).
+  const moment = await browser.newPage();
+  await moment.goto(`${base}/?replay=palette&t=1.5`);
+  await moment.waitForFunction(() => window.hyades?.loaded() === "palette" && Math.abs(window.hyades.hv().hv_time() - 1.5) < 1e-6, null, { timeout: 30000 });
+  check(!(await moment.evaluate(() => window.hyades.hv().hv_playing())), "a link to a moment opens paused at it");
+  const panel = await moment.evaluate(() => [document.getElementById("cards").textContent, document.getElementById("memory").textContent]);
+  check(panel[0].includes("No round has opened") && /Viewer memory \d+ MB/.test(panel[1]), `the cards panel and the memory report: ${JSON.stringify(panel)}`);
+  check(await moment.evaluate(() => window.hyades.hv().hv_skip_round()) === 1, "skip reports no barrier in a run shorter than the opening");
+  await moment.close();
+
   // Play moves the clock; slowed, so the demo's one year outlasts the checks.
   await page.selectOption("#rate", "0.015625");
   const t0 = await page.evaluate(() => window.hyades.hv().hv_time());

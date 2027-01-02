@@ -4,9 +4,6 @@
 //! than what has arrived: the clock plays up to the last frame it holds and
 //! waits there, still playing, for the next.
 
-/// Years of game time per second of wall time a replay opens at.
-pub const DEFAULT_RATE: f64 = 10.0;
-
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Timeline {
     /// The first frame's time, years.

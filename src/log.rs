@@ -289,8 +289,11 @@ pub enum LogEvent {
     /// contact unit's actual arrival at the world).
     ScanReceived { player: u32, planet: PlanetId },
     /// A card resolved at a round barrier. `card` is the [`crate::cards::CardId`]
-    /// index; `round` is the protocol clock, not the sim clock.
-    CardPlayed { player: u32, card: u16, round: u32 },
+    /// index; `round` is the protocol clock, not the sim clock; `target` is the
+    /// seat the card names, `None` for a card with no target. The text is the
+    /// one sentence presentation S3 asks for: player, card, target, with
+    /// rounds counted from 1.
+    CardPlayed { player: u32, card: u16, round: u32, target: Option<u32> },
 
     /// **A hull came within a shooter's fire distance** (T-133, warfare
     /// §8.19.7): the shooter's discharges begin. Logged once per pair entering
@@ -510,7 +513,17 @@ impl fmt::Display for LogEvent {
                 write!(f, "planet#{} population {population:.3} (K={k:.2})", planet.0)
             }
             ScanReceived { player, planet } => write!(f, "P{player} scan of planet#{} received", planet.0),
-            CardPlayed { player, card, round } => write!(f, "P{player} played card#{card} at round {round}"),
+            CardPlayed { player, card, round, target } => {
+                match crate::cards::card(crate::cards::CardId(*card)) {
+                    Some(c) => write!(f, "P{player} played {:?} {:?} (card {card})", c.tree, c.slant)?,
+                    None => write!(f, "P{player} played card {card}")?,
+                }
+                // Rounds are counted from 1 in text, as the viewer shows them.
+                match *target {
+                    Some(t) => write!(f, " on P{t}, round {}", round + 1),
+                    None => write!(f, ", no target, round {}", round + 1),
+                }
+            }
             EncounterBegan { shooter_seat, target_seat, .. } => {
                 write!(f, "P{shooter_seat} opens fire on a P{target_seat} hull")
             }
